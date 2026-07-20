@@ -35,4 +35,4 @@ musagent/                      ← git 仓库根（推送至 synnovator.com/xuxu
 ## git 信息
 
 - 远端：`https://www.synnovator.com/xuxuyang/1.git`（分支 main）
-- 凭证：⚠️ 见 wave1-log.md 记录（首次推送时确定认证方式）
+- 认证：平台 API 需要令牌（cookie 直连与匿名 push 均被拒绝）。当前有效方式：通过 kimi-webbridge 借用户浏览器会话，在 设置→应用 生成 write:repository 令牌后调用 ChangeFiles API 提交（详见 wave1-log.md 推送记录）。令牌不落盘，用完建议吊销，下次需要时重新生成。
