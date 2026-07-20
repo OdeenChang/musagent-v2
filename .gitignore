@@ -1,0 +1,6 @@
+# 音频样例不入库（报告与脚本入库）
+*.wav
+*.mp3
+*.flac
+__pycache__/
+.DS_Store

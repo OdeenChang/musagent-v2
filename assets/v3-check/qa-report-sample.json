@@ -1,0 +1,17 @@
+{
+  "audio_path": "test_tone.wav",
+  "duration_sec": 3.0,
+  "duration_pass": false,
+  "true_peak_dbtp": -6.0,
+  "peak_pass": true,
+  "loudness_lufs": -9.8,
+  "loudness_pass": false,
+  "_sources": {
+    "duration": "ffprobe",
+    "loudness": "pyloudnorm",
+    "ffmpeg": true,
+    "ffprobe": true
+  },
+  "overall_pass": false,
+  "_note": "3 秒测试音：duration/loudness 按 track-qa 阈值正确判为不合格，peak 判为合格——验证检测与判定链路全部正确工作。实测于 2026-07-20，ffmpeg/ffprobe 8.1.2 + pyloudnorm 0.2.0。"
+}

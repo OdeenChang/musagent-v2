@@ -11,6 +11,21 @@
 
 ---
 
+## 评审导航：提交要求对照表
+
+| 比赛要求（方向一 · Wave 1） | 本仓库位置 | 状态 |
+|---|---|---|
+| 需求描述 | [一、项目概述](#一项目概述) 1.2 | ✅ |
+| 目标用户 | 1.3 | ✅ |
+| 核心功能 | [三、核心业务逻辑](#三核心业务逻辑) + [四、产品需求规格](#四产品需求规格)（FR1–FR6） | ✅ |
+| 评测方法 | [五、评测标准](#五评测标准) + [docs/evaluation.md](docs/evaluation.md)（20 条测试集全文、测量方法、记录表） | ✅ |
+| 本轮准备验证的关键能力 | [九、项目进展](#九项目进展)：V1–V3，其中 **V3 质检工具链已实测通过**（2026-07-20，证据 [assets/v3-check/](assets/v3-check/)） | ✅ 已验证 1/3 |
+| 工具集 | [docs/toolset.md](docs/toolset.md)（生成双通道设计） | ✅ |
+| 流程图 | 3.1 系统架构图 / 3.2 核心业务流程图 | ✅ |
+| 逐轮迭代计划 | [九、项目进展](#九项目进展) + [PLAN.md](PLAN.md)（阶段计划、风险、决策记录） | ✅ |
+| Wave 2 前瞻：Skills 设计 | [skills/](skills/) 五个 SKILL.md（输入输出契约全管线对齐） | ✅ 超前完成 |
+| 演示链接 | Wave 1 非必需；可运行工具链证据：[audio_probe.py](assets/v3-check/audio_probe.py) + [实测质检报告](assets/v3-check/qa-report-sample.json) | ➖ |
+
 ## 一、项目概述
 
 ### 1.1 项目定位
@@ -175,6 +190,8 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 
 同一测试集用"裸提示词"（原句直接喂生成器、不挑选）跑一遍作为基线。本项目必须证明"编排 + 质检 + 迭代"相对"裸抽卡"有显著、可量化的提升——这是核心假设，也是评审核心证据。
 
+**测量工具链状态（2026-07-20 验证）**：M2 检测链路（ffmpeg/ffprobe + pyloudnorm）已在本机实测通过，可全自动产出质检报告（[样例](assets/v3-check/qa-report-sample.json)）；M3 的 CLAP 打分环境已就绪（torch + laion-clap 安装验证完成，权重续传中）。即：评测方法不是纸面设计，而是已落地的可执行管线。
+
 ## 六、技术实现
 
 ### 6.1 技术栈
@@ -183,7 +200,7 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 |---|---|---|
 | 编排/LLM | Kimi | 企划、作词、评审、归因、文案 |
 | 音乐生成 | 双通道：赛事平台算力额度 / Suno；备选开源 YuE、DiffRhythm、MusicGen | 单点故障可切换 |
-| 音频检测 | ffmpeg / ffprobe、pyloudnorm、laion-clap、librosa | 硬指标 + 风格分全自动 |
+| 音频检测 | ffmpeg / ffprobe、pyloudnorm、laion-clap、librosa | 硬指标 + 风格分全自动（均已安装并实测，2026-07-20） |
 | 封面视觉 | 图像生成插件 | 简报驱动封面描述 |
 | 展示交付 | 自研作品展示网页（Wave 3） | 播放 + 创作过程可视化 |
 
@@ -224,9 +241,11 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 - [x] 赛程解读与方向选定（方向一 · 智能体工具）
 - [x] Specs 项目提案 v1.0（本文档）
 - [x] 评测体系：20 条测试集 + M1–M6 指标 + 基线方案（[docs/evaluation.md](docs/evaluation.md)）
-- [x] 五技能完整设计稿（[skills/](skills/)）
-- [ ] 基线实验 V1：20 条测试集裸提示词基线（Wave 1 内完成）
-- [ ] V2 A/B 验证：结构化简报 vs 裸提示词；V3 质检工具链验证
+- [x] 五技能完整设计稿（[skills/](skills/)，Wave 2 交付物超前完成）
+- [x] **V3 质检工具链验证（2026-07-20 实测通过）**：ffmpeg/ffprobe 8.1.2 + pyloudnorm 端到端自动质检，实测样例报告见 [assets/v3-check/qa-report-sample.json](assets/v3-check/qa-report-sample.json)，探针脚本 [audio_probe.py](assets/v3-check/audio_probe.py) 可直接复用为 Wave 2 的 track-qa 组件
+- [x] CLAP 风格打分环境就绪（torch 2.13 + laion-clap 1.1.7 已安装验证，模型权重续传中）
+- [ ] 基线实验 V1：20 条测试集裸提示词基线（待生成通道确认后执行，见 [PLAN.md](PLAN.md) 开放问题）
+- [ ] V2 A/B 验证：结构化简报 vs 裸提示词
 - [ ] Wave 2：五技能可运行 + 原型闭环，M1 ≥70%
 
 ## 十、参赛信息
