@@ -190,7 +190,7 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 
 同一测试集用"裸提示词"（原句直接喂生成器、不挑选）跑一遍作为基线。本项目必须证明"编排 + 质检 + 迭代"相对"裸抽卡"有显著、可量化的提升——这是核心假设，也是评审核心证据。
 
-**测量工具链状态（2026-07-20 验证）**：M2 检测链路（ffmpeg/ffprobe + pyloudnorm）已在本机实测通过，可全自动产出质检报告（[样例](assets/v3-check/qa-report-sample.json)）；M3 的 CLAP 打分环境已就绪（torch + laion-clap 安装验证完成，权重续传中）。即：评测方法不是纸面设计，而是已落地的可执行管线。
+**测量工具链状态（2026-07-20 全部实测通过）**：M2 检测链路（ffmpeg/ffprobe + pyloudnorm）实测通过，全自动产出质检报告（[样例](assets/v3-check/qa-report-sample.json)）；M3 CLAP 打分实测通过——真实生成音频 vs 目标风格 0.4598 / 无关风格 0.0865（[冒烟测试](assets/v3-check/clap_smoke_test.py)）；开源生成→质检→打分闭环实测通过（[L1 报告](assets/v3-check/qa-report-l1.json)）。即：评测方法不是纸面设计，而是已落地的可执行管线。
 
 ## 六、技术实现
 
@@ -243,9 +243,10 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 - [x] 评测体系：20 条测试集 + M1–M6 指标 + 基线方案（[docs/evaluation.md](docs/evaluation.md)）
 - [x] 五技能完整设计稿（[skills/](skills/)，Wave 2 交付物超前完成）
 - [x] **V3 质检工具链验证（2026-07-20 实测通过）**：ffmpeg/ffprobe 8.1.2 + pyloudnorm 端到端自动质检，实测样例报告见 [assets/v3-check/qa-report-sample.json](assets/v3-check/qa-report-sample.json)，探针脚本 [audio_probe.py](assets/v3-check/audio_probe.py) 可直接复用为 Wave 2 的 track-qa 组件
-- [x] CLAP 风格打分环境就绪（torch 2.13 + laion-clap 1.1.7 已安装验证，模型权重续传中）
-- [ ] 基线实验 V1：20 条测试集裸提示词基线（待生成通道确认后执行，见 [PLAN.md](PLAN.md) 开放问题）
-- [ ] V2 A/B 验证：结构化简报 vs 裸提示词
+- [x] **CLAP 风格打分实测通过（2026-07-20）**：torch 2.13 + laion-clap 1.1.7 + 本地权重；生成音频 vs 目标风格 **0.4598** / 无关风格 **0.0865**，判别力显著
+- [x] **L1 开源生成闭环实测通过（2026-07-20）**：MusicGen-small（transformers 加载）CPU 生成 10.2s 器乐仅 85 秒 → 自动质检报告 [qa-report-l1.json](assets/v3-check/qa-report-l1.json) → CLAP 打分，全链路零人工步骤；脚本 [l1_musicgen_test.py](assets/v3-check/l1_musicgen_test.py)
+- [ ] L2 整曲验证：DiffRhythm（开源全曲+人声）试跑；16GB 内存偏紧，已备降级路径
+- [ ] 基线实验 V1：20 条测试集裸提示词基线（生成通道已定：开源方案）
 - [ ] Wave 2：五技能可运行 + 原型闭环，M1 ≥70%
 
 ## 十、参赛信息

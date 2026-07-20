@@ -1,0 +1,16 @@
+{
+  "audio_path": "l1_musicgen_test.wav",
+  "duration_sec": 10.2,
+  "duration_pass": false,
+  "true_peak_dbtp": -3.1,
+  "peak_pass": true,
+  "loudness_lufs": -19.2,
+  "loudness_pass": false,
+  "_sources": {
+    "duration": "ffprobe",
+    "loudness": "pyloudnorm",
+    "ffmpeg": true,
+    "ffprobe": true
+  },
+  "overall_pass": false
+}

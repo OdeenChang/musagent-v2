@@ -133,3 +133,38 @@
 
 - CLAP 权重续传（支持断点续传，基线实验前完成）
 - 用户回答 Q1–Q3 后启动 V1 基线实验
+
+---
+
+## 2026-07-20 · L1 开源生成闭环 + CLAP 实测通过
+
+### 背景
+
+用户确认生成通道走**开源方案**（Q2 已答）。制定三级测试策略：L0 环境核查 → L1 轻量闭环（MusicGen-small）→ L2 整曲验证（DiffRhythm）。
+
+### L0 环境核查
+
+- 16 GB 内存 / 753 GB 可用磁盘：L1 轻松；L2（DiffRhythm）可试但偏紧、预期较慢；YuE 排除（16GB 不够）。
+
+### L1 结果（✅ 闭环验证通过）
+
+- **生成**：MusicGen-small 经 transformers 加载（避开 audiocraft 的 av 编译问题），HF 走 hf-mirror 镜像；提示词 "slow emotional Chinese pop ballad instrumental, gentle piano and strings, rainy night mood, 80 bpm" → 10.2s 器乐片段，**CPU 生成仅 85 秒**（`l1_musicgen_test.py`）。
+- **质检**：探针自动产出报告 `qa-report-l1.json`：10.2s / -3.1 dBTP / -19.2 LUFS（时长与响度按阈值判不合格属预期——10 秒冒烟片段；正式作品 120–240s，响度由 Wave 2 loudness_fix 归一化）。
+- **CLAP 风格一致性**：权重经 hf-mirror 手动下载完成（urllib 直连超时，hf_hub_download 走镜像成功）。实测：生成音频 vs 目标风格 "slow emotional Chinese pop ballad..." **0.4598** vs 无关风格 "aggressive heavy metal..." **0.0865**——判别力显著，**M3 打分链路全面就绪**。
+
+### 意义
+
+- "开源生成 → 自动质检 → 风格打分"全链路在本机实测跑通，零人工步骤；
+- M2（硬指标）、M3（CLAP）两条核心测量链全部落地，评测方法从"设计"变为"已验证的系统"；
+- 网络经验（记入 toolset）：HF 资源一律走 `HF_ENDPOINT=https://hf-mirror.com`；pip 走清华镜像；urllib 直连需改为 hf_hub_download。
+
+### L2 计划（DiffRhythm 整曲+人声）
+
+- 下一步克隆 ASLP-lab/DiffRhythm + 下载权重（数 GB），时间盒内试跑整曲；
+- 若 16GB 跑不动：降级为 MusicGen-medium 长片段拼接 / 或评估云端免费 GPU（Colab 等）跑 DiffRhythm，结论如实记录。
+
+### 待办
+
+- L2 试跑（待用户确认后执行）
+- Q1（截止时间）、Q3（风格分布，默认五风格已可用）仍待用户回答
+- V1 基线实验（生成通道已定，可用 MusicGen/DiffRhythm 跑 20 条测试集）
