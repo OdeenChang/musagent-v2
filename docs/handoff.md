@@ -18,6 +18,8 @@ musagent/                      ← git 仓库根（推送至 synnovator.com/xuxu
 ├── docs/
 │   ├── evaluation.md          ← 评测细则：20 条测试集、M1–M6、记录表模板
 │   ├── toolset.md             ← 第三方 AI 工具集与依赖状态
+│   ├── teammate-onboarding.md ← 队友（Windows/32GB）上手文档，交接给队友 AI 读
+│   ├── collab-workflow.md     ← 双人协作流程：分工、看板、git 纪律
 │   ├── handoff.md             ← 本文件
 │   └── progress/              ← 阶段全程记录（wave1-log.md 等，只追加不改写）
 ├── skills/                    ← 五技能 SKILL.md（Wave 2 核心交付）

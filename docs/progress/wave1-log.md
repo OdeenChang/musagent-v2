@@ -168,3 +168,27 @@
 - L2 试跑（待用户确认后执行）
 - Q1（截止时间）、Q3（风格分布，默认五风格已可用）仍待用户回答
 - V1 基线实验（生成通道已定，可用 MusicGen/DiffRhythm 跑 20 条测试集）
+
+## 2026-07-20 · 团队协作交接包
+
+### 背景
+
+项目转为双人协作：队友机器为 **Windows + 32GB 内存**（优于本机），承担生成重活；本机（Mac）承担文档与评审材料。
+
+### 完成
+
+1. **新增 `docs/teammate-onboarding.md`**：给队友及其 AI 的上手文档——Windows 环境搭建步骤、镜像口诀（pip 清华源 / `HF_ENDPOINT=https://hf-mirror.com` / laion_clap 权重改走 hf_hub_download）、T1–T4 任务队列、验收口径。
+2. **新增 `docs/collab-workflow.md`**：双人协作流程——硬件角色分工（B 机跑生成、A 机写文档）、任务看板、git 同步纪律（先 pull、里程碑即 push、日志只追加、大文件不进 git）、文件分区表、Wave 节奏对齐。
+3. **更新 `docs/handoff.md`** 仓库结构索引，纳入两个新文档。
+4. **打包交接**：`git archive` 导出 `musagent-handoff.zip`（不含被 gitignore 的 wav/权重），交队友解压即用。
+
+### 任务分配逻辑
+
+- T1（环境+L1 复现）、T2（MusicGen-medium L2 五风格样本）→ B 机；
+- T3（V1 基线）→ B 机生成、A 机分析写 `docs/eval/v1-baseline.md`；
+- T4（五风格目标描述定稿）→ 待用户答 Q3 后共同确认。
+
+### 待办
+
+- 队友侧执行 T1→T2，结果追加进本日志；
+- Q1（截止时间）、Q3（风格分布）仍待用户回答。
