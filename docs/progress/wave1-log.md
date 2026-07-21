@@ -350,3 +350,24 @@ T3 基线在 B 机执行期间，A 机并行推进 Wave 2 交付物：把五个 
 ### 当前同步状态
 
 - A/B 双机代码资产已完全对齐；T3 套件（含 true peak 修复版 t3_baseline.py）已随 `b982fd8` 入库，新 zip 已发用户转 B 机。
+
+---
+
+## 2026-07-21 · 整曲拼接管线（run_fulltrack.py）
+
+### 完成
+
+新增 `skills/style-prompt/scripts/run_fulltrack.py`——M2 时长项（120–240s）的实现路径：
+
+1. **段计划**：按 brief.structure 分配时长（verse/chorus/hook/drop/instrumental 权重 1.0、bridge 0.75、intro/outro/buildup/breakdown 0.5，单段钳制 [8,32]s），段 prompt = style_prompt + 段型后缀（"chorus climax, full energy" 等）；`--plan-only` 可无模型打印计划（冒烟：180s 目标 → 8 段 179.9s ✓）；
+2. **拼接**：等功率交叉淡化（cos²/sin²，默认 2000ms）；合成音测试：3×5s → 11.00s 精确、无叠加削波、无爆音跳变 ✓；
+3. **后处理闭环**：拼接后自动 loudnorm + audio_probe 复检，产出 `full_track.wav` + `stitch_report.json`（seed/耗时/实测全记录）。
+
+### 诚实记录的限制
+
+transformers 版 MusicGen 无音频条件续写，各段独立生成，**段间和声/调性连续性不保证**——交叉淡化只是过渡缓冲，听感断点需 M5 人评记录；若不可接受，升级路径是 DiffRhythm 整曲通道（备用，B 机待试跑）。
+
+### 待办
+
+- B 机整曲实测（8 段 ≈ 8×10min ≈ 80 分钟/首）：建议在 T3 回传后作为 T5 排入看板；
+- T3 基线回传 → 校准 CLAP 阈值。

@@ -26,6 +26,7 @@
 | T2 | MusicGen L2（medium 3.3GB，30s 五风格各 1 条） | B 机 | ✅ 完成（07-20：5/5 CLAP 判别 OK，均值 0.3242；hiphop/citypop 削波待 loudnorm） | `assets/samples/l2/`（wav 不入 git，指标见日志） |
 | T3 | V1 基线：20 条裸提示词生成 + QA/CLAP 打分 | B 机执行 / A 机分析 | 🔵 进行中（07-21：套件已交付 `assets/baseline/`，任务书 `docs/t3-teammate-brief.md`，等 B 机回传 t3-results.json） | `assets/baseline/baseline-report.md`（模板已建） |
 | T4 | 五风格目标描述定稿（替换 spec 默认假设） | 共同，用户拍板 | ⬜ 待用户答 Q3 | `spec.md` §评测方法 |
+| T5 | 整曲拼接实测：`run_fulltrack.py` 跑 1 首 180s 整曲（8 段 ≈ 80min CPU）+ stitch_report | B 机 | ⬜ 待启动（管线已就绪并冒烟，建议 T3 之后） | `outputs/<brief_id>/stitch_report.json`（报告入库，wav 忽略） |
 | — | Wave 1 提交材料维护（README/spec/handoff） | A 机 | ✅ 持续 | 仓库根目录 |
 
 > 等用户回答 Q1（Wave 1 截止时间）后，把 T1–T4 排出具体日期。

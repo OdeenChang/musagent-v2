@@ -17,7 +17,7 @@
 
 ## 限制与对策
 
-- **单次时长 ~30s**：M2 要求 120–240s。Wave 2 拼接管线：多段生成（intro/verse/chorus 分别 prompt）+ 交叉淡化拼接 → 再统一 loudnorm。实现后本文件更新。
+- **单次时长 ~30s**：M2 要求 120–240s。✅ 已由 `scripts/run_fulltrack.py` 解决（2026-07-21）：按 brief.structure 分配各段时长（verse/chorus 权重 1.0，intro/outro 等 0.5，单段钳制 [8,32]s）→ 逐段独立 seed 生成 → 等功率交叉淡化（sin/cos²，默认 2000ms）→ loudnorm 归一 → audio_probe 复检；产出 full_track.wav + stitch_report.json（seed/耗时全记录）。**已知限制**：transformers 版 MusicGen 无音频条件续写，段间和声连续性不保证，听感断点如实记入报告待人评。
 - **无人声**：MusicGen 为器乐模型。带人声整曲预留 DiffRhythm 通道（B 机 32GB 可试），未切换前 M4 歌词指标只做文本侧自检。
 - **中文提示词**：MusicGen 对英文响应更稳，style_prompt 必须全英文（build_style_prompt.py 已强制）。
 
