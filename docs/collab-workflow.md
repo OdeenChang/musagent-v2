@@ -22,9 +22,9 @@
 
 | 编号 | 任务 | 负责方 | 状态 | 产出位置 |
 |---|---|---|---|---|
-| T1 | 环境搭建 + L1 复现（10s 器乐 + CLAP 判别） | B 机 | ⬜ 待做 | `docs/progress/wave1-log.md` 追加 |
-| T2 | MusicGen L2（medium 3.3GB，30s 五风格各 1 条） | B 机 | ⬜ 待做 | `assets/samples/l2/`（git 忽略，日志记指标） |
-| T3 | V1 基线：L2 直出 vs L1 对比，CLAP+响度跑分 | B 机生成 / A 机分析 | ⬜ 待做（依赖 T2） | `docs/eval/v1-baseline.md`（新建） |
+| T1 | 环境搭建 + L1 复现（10s 器乐 + CLAP 判别） | B 机 | ✅ 完成（07-20：39s 生成，CLAP 判别 OK） | `docs/progress/wave1-log.md` B 机实测段 |
+| T2 | MusicGen L2（medium 3.3GB，30s 五风格各 1 条） | B 机 | ✅ 完成（07-20：5/5 CLAP 判别 OK，均值 0.3242；hiphop/citypop 削波待 loudnorm） | `assets/samples/l2/`（wav 不入 git，指标见日志） |
+| T3 | V1 基线：L2 直出 vs L1 对比，CLAP+响度跑分 | B 机生成 / A 机分析 | ⬜ 待启动（依赖已就绪，估 ~3.5h CPU，可分批） | `docs/eval/v1-baseline.md`（新建） |
 | T4 | 五风格目标描述定稿（替换 spec 默认假设） | 共同，用户拍板 | ⬜ 待用户答 Q3 | `spec.md` §评测方法 |
 | — | Wave 1 提交材料维护（README/spec/handoff） | A 机 | ✅ 持续 | 仓库根目录 |
 

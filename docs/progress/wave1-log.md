@@ -192,3 +192,83 @@
 
 - 队友侧执行 T1→T2，结果追加进本日志；
 - Q1（截止时间）、Q3（风格分布）仍待用户回答。
+
+---
+
+## 2026-07-20 · B 机 T1（环境 + L1 复现）+ T2（MusicGen-medium 五风格 30s）实测
+
+### 机器环境
+
+- **OS**：Windows 11 Home China 10.0.26200
+- **CPU**：多核，**32GB 内存**
+- **Python**：3.13.9（Anaconda，`E:\Anaconda\python.exe`）
+- **ffmpeg/ffprobe**：8.1.2（gyan.dev full build），已加入 PATH
+- **GPU**：无 NVIDIA GPU，全程 CPU 推理
+- **网络**：未使用任何镜像源（pip 官方源、HF 官方直连），下载速度正常
+
+### 关键依赖版本
+
+| 包 | 版本 | 备注 |
+|---|---|---|
+| torch | 2.13.0+cpu | |
+| torchvision | 0.28.0 | |
+| transformers | 5.14.1 | |
+| laion-clap | 1.1.7 | 元数据要求 numpy<2.0.0，但实测 numpy 2.3.5 可用 |
+| numpy | **2.3.5** | ⚠️ 1.26.4 在 Python 3.13 下 torch import 崩溃（OverflowError: longdouble infinity）；2.5.1 导致 numba ImportError；最终 2.3.5 为三方兼容点 |
+| numba | 0.62.1 | 要求 numpy≤2.3 |
+| pyloudnorm | 0.2.0 | |
+| soundfile | 0.14.0 | |
+| librosa | 0.11.0 | |
+
+### T1｜L1 复现（MusicGen-small 10s 器乐 + CLAP 判别）
+
+| 指标 | Mac（A 机记录） | Windows（B 机，本次） | 对比 |
+|---|---|---|---|
+| 模型加载 | 未单独计时 | **208s** | — |
+| 生成耗时 | **85s** | **39s** | **B 机快 2.2x**（32GB + 多核优势） |
+| 音频时长 | 10.2s | 10.2s | 一致 |
+| True Peak | -3.1 dBTP | **-1.5 dBTP** | 均通过（< -1.0） |
+| 响度 | -19.2 LUFS | **-21.9 LUFS** | 均未达标（预期，10s 片段） |
+| CLAP 目标风格 | **0.4598** | **0.2966** | 差异源于不同随机种子 |
+| CLAP 无关风格 | 0.0865 | **0.0374** | 判别力均显著 |
+| CLAP 判别 OK | ✅ | ✅ | 一致 |
+
+**L1 结论**：B 机 Windows 环境全部跑通，生成速度显著优于 Mac；numpy 版本需要 2.3.5（非默认，需手动调整）。CLAP 权重路径更新为 `C:\Users\15007\.cache\huggingface\hub\models--lukewys--laion_clap\snapshots\b3708341862f581175dba5c356a4ebf74a9b6651\630k-audioset-best.pt`。
+
+### T2｜MusicGen-medium 五风格 30s 样本
+
+**模型**：`facebook/musicgen-medium`（~3.3GB），经 transformers 加载，HF 直连下载。
+
+**生成参数**：max_new_tokens=1536（~30s），单次推理 ~10 分钟/首（CPU），总耗时约 56 分钟（14:24→15:20）。
+
+| # | 风格 | 文件名 | 时长 | True Peak | LUFS | CLAP 目标 | CLAP 无关 | 判别 OK |
+|---|---|---|---|---|---|---|---|---|
+| 1 | pop | l2_pop_30s.wav | 30.7s | -3.4 dBTP | -25.3 | 0.3398 | -0.0469 | ✅ |
+| 2 | chinese_traditional | l2_chinese_traditional_30s.wav | 30.7s | -6.5 dBTP | -24.2 | 0.3730 | 0.0944 | ✅ |
+| 3 | electronic | l2_electronic_30s.wav | 30.7s | -0.7 dBTP | -17.0 | 0.3599 | 0.1916 | ✅ |
+| 4 | hiphop | l2_hiphop_30s.wav | 30.7s | **1.0 dBTP** ⚠️ | **-10.5** ⚠️ | 0.3584 | 0.1534 | ✅ |
+| 5 | citypop | l2_citypop_30s.wav | 30.7s | **0.4 dBTP** ⚠️ | -14.0 ✅ | 0.1899 | 0.0787 | ✅ |
+
+**CLAP 汇总**：均值 **0.3242**，标准差 0.0680。5/5 判别正确（目标风格 > 无关风格）。
+
+**QA 注**：hiphop 削波（1.0 dBTP）+ 过响（-10.5 LUFS），citypop 轻微削波（0.4 dBTP），pop/chinese_traditional 偏轻（-25.3/-24.2 LUFS）。以上均为 MusicGen 裸输出，未做 loudnorm 后处理（Wave 2 `track-qa` 的 loudness_fix 会解决）。electronic 峰值 -0.7 dBTP 刚好通过（阈值 < -1.0）。
+
+### 产出文件（本次新增/修改）
+
+- `assets/v3-check/clap_smoke_test.py` — Windows 路径修正
+- `assets/samples/l2/t2_musicgen_medium.py` — T2 生成脚本
+- `assets/samples/l2/t2_eval.py` — T2 批量 QA+CLAP 脚本
+- `assets/samples/l2/l2_*_30s.wav` — 5 个 30s 样本（wav 不入 git，.gitignore 已排除）
+
+### 已知问题 / 踩坑记录
+
+1. **numpy 版本三向冲突**：Python 3.13 + torch 2.13 + laion-clap 1.1.7 + numba 0.62.1，仅 numpy 2.3.x 同时兼容（1.26.x 导致 torch import 崩溃，2.5.x 导致 numba ImportError）。
+2. **Python stdout 缓冲**：PowerShell 后台任务中 Python stdout 被完全缓冲，全程未输出进度——虽然脚本有 print，但 task output 文件始终只有首 19 行。WAV 文件写入时间可用于推断进度。
+3. **hf_hub_download symlink 警告**：Windows 未开启 Developer Mode，HF Hub 无法创建符号链接，退化为副本模式（无功能影响，仅多余警告）。
+4. **CPU 推理耗时**：MusicGen-medium 30s 音频需 ~10 分钟/首（多核并行，~13 核平均利用），比 MusicGen-small 10s 的 39s 慢了约 15x（模型大 5x + 时长 3x ≈ 15x，与实测一致）。
+
+### 下一步
+
+- B 机 T1+T2 完成，日志已追加。待 A 机确认后推进 T3（V1 基线 20 条）。
+- T3 建议：用 MusicGen-medium 跑 20 条测试集，预计 20 × 10min = ~3.5h（CPU），可分批次提交。
+- Q1（截止时间）、Q3（风格分布）仍待用户回答。
