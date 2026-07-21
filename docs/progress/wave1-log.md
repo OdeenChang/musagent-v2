@@ -272,3 +272,24 @@
 - B 机 T1+T2 完成，日志已追加。待 A 机确认后推进 T3（V1 基线 20 条）。
 - T3 建议：用 MusicGen-medium 跑 20 条测试集，预计 20 × 10min = ~3.5h（CPU），可分批次提交。
 - Q1（截止时间）、Q3（风格分布）仍待用户回答。
+
+---
+
+## 2026-07-21 · 队友日志合并 + T3 基线套件交付
+
+### 完成
+
+1. **合并 B 机 T1/T2 实测日志**：队友经 QQ 回传 wave1-log.md（其本地 commit `5def7d2` 因无仓库写权限未能 push），A 机比对确认内容=本仓库日志+新增 B 机实测段，去除 CRLF 差异后原样追加，commit `9e4c0c4`。
+2. **沉淀踩坑**：`toolset.md` 新增 Windows/Py3.13 兼容 pin（仅 numpy 2.3.x 三方兼容）与 B 机网络直连结论；看板 T1/T2 勾销。
+3. **仓库权限决策**：write:repository 令牌统一由 A 机持有；B 机不申请令牌、不 push，产出文件经 QQ/网盘回传、A 机入库。已写入 `collab-workflow.md` 同步纪律与 `docs/t3-teammate-brief.md`。
+4. **T3 基线套件交付**（`assets/baseline/`）：
+   - `testset-v1.json` — 20 条冻结测试集（中文裸指令 + 固定种子 4200+id + CLAP 目标/反例描述）；
+   - `t3_baseline.py` — generate（断点续跑、分批参数）+ score（QA+CLAP，输出 t3-results.json），语法与 JSON 已校验；
+   - `baseline-report.md` — 报告模板（含偏差声明：30s 片段、时长项不适用、无人声、裸输出不做 loudnorm）。
+5. **任务书**：`docs/t3-teammate-brief.md`——权限约定、分步执行（4 批 × ~50min）、检查点、回传清单（t3-results.json、终端日志、T2 三个脚本、5 个抽检 wav）。
+
+### 待办
+
+- B 机执行 T3 并回传（预计生成 ~3.5h CPU）；A 机回填 baseline-report.md 并更新 README 进展；
+- T2 三个脚本（t2_musicgen_medium.py、t2_eval.py、clap_smoke_test.py）随回传入库；
+- Q1（截止时间）、Q3（风格分布）仍待用户回答。

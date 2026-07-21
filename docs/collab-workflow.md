@@ -24,7 +24,7 @@
 |---|---|---|---|---|
 | T1 | 环境搭建 + L1 复现（10s 器乐 + CLAP 判别） | B 机 | ✅ 完成（07-20：39s 生成，CLAP 判别 OK） | `docs/progress/wave1-log.md` B 机实测段 |
 | T2 | MusicGen L2（medium 3.3GB，30s 五风格各 1 条） | B 机 | ✅ 完成（07-20：5/5 CLAP 判别 OK，均值 0.3242；hiphop/citypop 削波待 loudnorm） | `assets/samples/l2/`（wav 不入 git，指标见日志） |
-| T3 | V1 基线：L2 直出 vs L1 对比，CLAP+响度跑分 | B 机生成 / A 机分析 | ⬜ 待启动（依赖已就绪，估 ~3.5h CPU，可分批） | `docs/eval/v1-baseline.md`（新建） |
+| T3 | V1 基线：20 条裸提示词生成 + QA/CLAP 打分 | B 机执行 / A 机分析 | 🔵 进行中（07-21：套件已交付 `assets/baseline/`，任务书 `docs/t3-teammate-brief.md`，等 B 机回传 t3-results.json） | `assets/baseline/baseline-report.md`（模板已建） |
 | T4 | 五风格目标描述定稿（替换 spec 默认假设） | 共同，用户拍板 | ⬜ 待用户答 Q3 | `spec.md` §评测方法 |
 | — | Wave 1 提交材料维护（README/spec/handoff） | A 机 | ✅ 持续 | 仓库根目录 |
 
@@ -32,10 +32,10 @@
 
 ## 3. Git 同步纪律
 
-1. **动手前先 `git pull`**；有未提交改动时先 commit 再 pull（避免 rebase 冲突）。
-2. **完成一个里程碑就 push**，不要攒批。commit message 前缀：`docs:`（文档）/ `feat:`（代码）/ `eval:`（评测数据与报告）。
-3. **大文件不进 git**：`assets/samples/**/*.wav`、模型权重、`__pycache__` 已被 `.gitignore` 排除。音频成果用日志记录指标 + 各自本地保留 wav；需要互听时走网盘/微信传文件，不走仓库。
-4. **日志只追加、不改写**：`docs/progress/wave1-log.md` 按日期倒序在**文件顶部**加新条目，旧的段落一字不动。
+1. **仓库写权限只归 A 机**：平台令牌由 A 机持有，B 机不申请令牌、不 push；B 机产出通过 QQ/网盘回传文件，A 机统一入库。B 机本地仓库视为只读参考，以 A 机发的 zip 为准。
+2. **A 机动手前先 `git pull`**；**完成一个里程碑就 push**，不要攒批。commit message 前缀：`docs:`（文档）/ `feat:`（代码）/ `eval:`（评测数据与报告）。
+3. **大文件不进 git**：`*.wav`、模型权重、`__pycache__` 已被 `.gitignore` 排除。音频成果用日志记录指标 + 各自本地保留 wav；需要互听时走网盘/微信传文件，不走仓库。
+4. **日志只追加、不改写**：`docs/progress/wave1-log.md` 按日期顺序在**文件末尾**加新条目，旧的段落一字不动。
 5. **决策只记一处**：方案级变更写 `docs/PLAN.md`，执行记录写日志，README 只放对外评审看的稳定内容。
 
 ## 4. 文件分区（避免改同一行）
