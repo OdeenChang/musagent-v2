@@ -23,7 +23,7 @@
 | 工具集 | [docs/toolset.md](docs/toolset.md)（生成双通道设计） | ✅ |
 | 流程图 | 3.1 系统架构图 / 3.2 核心业务流程图 | ✅ |
 | 逐轮迭代计划 | [九、项目进展](#九项目进展) + [PLAN.md](PLAN.md)（阶段计划、风险、决策记录） | ✅ |
-| Wave 2 前瞻：Skills 设计 | [skills/](skills/) 五个 SKILL.md（输入输出契约全管线对齐） | ✅ 超前完成 |
+| Wave 2 前瞻：Skills 设计+骨架 | [skills/](skills/) 五个 SKILL.md + 13 个可运行脚本/6 份参考文档，**本地冒烟 12/12 通过**（2026-07-21） | ✅ 超前完成 |
 | 演示链接 | Wave 1 非必需；可运行工具链证据：[audio_probe.py](assets/v3-check/audio_probe.py) + [实测质检报告](assets/v3-check/qa-report-sample.json) | ➖ |
 
 ## 一、项目概述
@@ -242,6 +242,7 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 - [x] Specs 项目提案 v1.0（本文档）
 - [x] 评测体系：20 条测试集 + M1–M6 指标 + 基线方案（[docs/evaluation.md](docs/evaluation.md)）
 - [x] 五技能完整设计稿（[skills/](skills/)，Wave 2 交付物超前完成）
+- [x] **五技能代码骨架 + 冒烟测试通过（2026-07-21）**：13 个可运行脚本（audio_probe / loudness_fix / clap_score / run_qa / build_style_prompt / run_generator / rhyme_check / repetition_check / validate_brief / build_brief / gen_cover / check_cover / validate_pack）+ 6 份参考文档；本地冒烟 12/12 通过（押韵双向判定、响度修复 -9.8→-14.1 LUFS、CLAP 0.5532 vs 0.0042、归因决策树、封面校验等均实测）
 - [x] **V3 质检工具链验证（2026-07-20 实测通过）**：ffmpeg/ffprobe 8.1.2 + pyloudnorm 端到端自动质检，实测样例报告见 [assets/v3-check/qa-report-sample.json](assets/v3-check/qa-report-sample.json)，探针脚本 [audio_probe.py](assets/v3-check/audio_probe.py) 可直接复用为 Wave 2 的 track-qa 组件
 - [x] **CLAP 风格打分实测通过（2026-07-20）**：torch 2.13 + laion-clap 1.1.7 + 本地权重；生成音频 vs 目标风格 **0.4598** / 无关风格 **0.0865**，判别力显著
 - [x] **L1 开源生成闭环实测通过（2026-07-20）**：MusicGen-small（transformers 加载）CPU 生成 10.2s 器乐仅 85 秒 → 自动质检报告 [qa-report-l1.json](assets/v3-check/qa-report-l1.json) → CLAP 打分，全链路零人工步骤；脚本 [l1_musicgen_test.py](assets/v3-check/l1_musicgen_test.py)

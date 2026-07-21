@@ -75,9 +75,9 @@ description: 把 brief.json 与 lyrics.json 编译为音乐生成器（Suno 类�
 - **输出 → track-qa**：`style_prompt.json` 全量，作为 CLAP 打分的文本参照。
 - **输入 ← track-qa**：`route_to == "style-prompt"` 时按 `fix_suggestion` 调整。
 
-## Wave 2 TODO
+## Wave 2 交付状态（2026-07-21 骨架已实现并冒烟通过）
 
-- `references/style_tags.md`：五风格包完整 tag 库（核心/乐器/情绪/制作/排除五类 tag 全集、融合搭配禁忌、每包 3 个示例提示词）。
-- `scripts/build_style_prompt.py`：按本文件模板从 brief + lyrics 自动组装并校验 style_prompt.json。
-- `scripts/run_generator.py`：生成器 API 封装（提交 style/lyrics/params，拉取音频候选，记录 seed 与耗时）。
-- `references/generator_api.md`：目标生成器（Suno 类）API 参数对照表与限流约定。
+- ✅ `scripts/build_style_prompt.py`：从 brief + lyrics 自动组装并校验 style_prompt.json，五风格包内置（冒烟：city_pop 样例 char_count=169，全部自检通过）。
+- ✅ `scripts/run_generator.py`：MusicGen 本地生成封装（候选循环、seed/耗时落 gen_log.json）。
+- ✅ `references/style_tags.md`：五风格包完整 tag 库与融合禁忌。
+- ✅ `references/generator_api.md`：MusicGen 参数映射、时长限制与拼接对策、限流约定。

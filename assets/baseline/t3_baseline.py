@@ -97,12 +97,13 @@ def true_peak_dbtp(path: Path) -> tuple:
     try:
         r = subprocess.run(
             ["ffmpeg", "-hide_banner", "-nostats", "-i", str(path),
-             "-filter_complex", "ebur128=peak=true", "-f", "null", "-"],
+             "-af", "ebur128=peak=true", "-f", "null", "-"],
             capture_output=True, text=True, timeout=120)
-        peaks = [ln.split("True peak:")[1].split("dBTP")[0].strip()
-                 for ln in r.stderr.splitlines() if "True peak:" in ln]
+        # ffmpeg 汇总段形如 "Peak:       -6.0 dBFS"（多声道多行），取最大值
+        import re
+        peaks = re.findall(r"Peak:\s*(-?[\d.]+)\s*dB", r.stderr[-2000:])
         if peaks:
-            return float(peaks[-1]), False
+            return max(float(x) for x in peaks), False
     except Exception:
         pass
     return None, True  # 调用方用样本峰值兜底

@@ -73,9 +73,9 @@ description: 在音频通过 track-qa 后产出发布物料包：封面图（由
 - **输入 ← music-brief / lyric-craft / track-qa**：三份 JSON，`brief_id` 原样携带。
 - **管线终点**：无下游；产出物（`release_pack.json` + 封面 + 音频）即为交付包。发布上传动作不在本技能范围（Wave 2 如有需要另立技能）。
 
-## Wave 2 TODO
+## Wave 2 交付状态（2026-07-21 骨架已实现并冒烟通过）
 
-- `scripts/gen_cover.py`：图像生成模型封装（prompt 提交、尺寸控制、重试）。
-- `scripts/check_cover.py`：封面合规校验（Pillow 查尺寸/比例/非空）。
-- `scripts/validate_pack.py`：release_pack.json 字段与文案长度校验器。
-- `references/platform_copy_guide.md`：三平台文案风格细则与平台禁忌词表。
+- ✅ `scripts/gen_cover.py`：封面封装，当前支持 `--from-file` 后端（裁剪缩放 + 自动调 check_cover）；远程 API 后端待接入。
+- ✅ `scripts/check_cover.py`：Pillow 校验正方形/边长 [1400,3000]/非空（冒烟：3000px 通过、800px 拦截）。
+- ✅ `scripts/validate_pack.py`：字段/文案长度/违禁字样（"AI 生成"等）校验（冒烟通过）。
+- ✅ `references/platform_copy_guide.md`：三平台文案细则与禁忌词表。

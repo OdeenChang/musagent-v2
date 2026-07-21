@@ -73,9 +73,9 @@ description: 按 music-brief 产出的 brief.json 创作带结构标注的完整
 - **输出 → track-qa**：`lyrics.json` 全量（归因分析时对照歌词与风格）。
 - **输入 ← track-qa**：`route_to == "lyric-craft"` 时按 `fix_suggestion` 重写并重新自检。
 
-## Wave 2 TODO
+## Wave 2 交付状态（2026-07-21 骨架已实现并冒烟通过）
 
-- `scripts/rhyme_check.py`：中文押韵率检测（pypinyin 取韵母 + 通押表 + 计分），输出 `rhyme_rate` 与逐行诊断，命令：`python scripts/rhyme_check.py lyrics.json`。
-- `scripts/repetition_check.py`：重复行统计，区分 chorus 正常重复与异常重复。
-- `references/theme_judge_prompt.md`：LLM 主题评审提示词（评分锚点 1–5 的定义与输出格式）。
-- `references/rhyme_groups.md`：中文通押韵部表（十三辙简化版）。
+- ✅ `scripts/rhyme_check.py`：pypinyin 取韵母 + 十三辙通押表 + 逐行诊断（冒烟：差韵词 0.5 判 FAIL，改韵后 0.83 判 PASS，双向正确）。
+- ✅ `scripts/repetition_check.py`：重复行统计，chorus/hook 正常重复豁免（冒烟：0.0 判 PASS）。
+- ✅ `references/theme_judge_prompt.md`：LLM 主题评审提示词（1-5 分锚点 + 两行输出格式）。
+- ✅ `references/rhyme_groups.md`：十三辙简化通押韵部表。

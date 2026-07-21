@@ -83,10 +83,10 @@ description: 对生成音频做自动化质检与迭代控制：ffmpeg/pyloudnor
 - **输出 → lyric-craft / style-prompt / music-brief**：`failure_attribution` 驱动回环；`brief_id` 全程不变。
 - **输出 → release-pack**：`verdict == "pass"` 时的 `qa_report.json` 全量（`selected_audio_path`、实测响度/时长供元数据使用）；`fail` 时不进入 release-pack，向用户报告。
 
-## Wave 2 TODO
+## Wave 2 交付状态（2026-07-21 骨架已实现并冒烟通过）
 
-- `scripts/audio_probe.py`：时长/true peak/LUFS 三合一检测，输出 JSON；依赖 ffmpeg、ffprobe、pyloudnorm。
-- `scripts/loudness_fix.py`：loudnorm 两遍法响度归一化 + 重测。
-- `scripts/clap_score.py`：CLAP 模型加载与相似度计算，支持批量；附模型下载与缓存说明。
-- `scripts/run_qa.py`：编排以上脚本 + 归因决策树 + 报告落盘的主入口。
-- `references/baseline_clap.md`：基线集 CLAP 分数记录（用于校准阈值、验证 M3"优于基线"）。
+- ✅ `scripts/audio_probe.py`：时长/true peak/LUFS 三合一检测，输出 JSON（冒烟：3s 测试音正确判 duration fail）。
+- ✅ `scripts/loudness_fix.py`：loudnorm 两遍法响度归一化（冒烟：-9.8 → -14.1 LUFS 修复达标）。
+- ✅ `scripts/clap_score.py`：CLAP 相似度 CLI（冒烟：L1 样本 0.5532 vs 反例 0.0042，判别显著）。
+- ✅ `scripts/run_qa.py`：编排 + 归因决策树 + 报告落盘（冒烟：时长失败正确归因 style-prompt）。
+- ✅ `references/baseline_clap.md`：基线分数记录与阈值校准规则（待 T3 数据回填）。

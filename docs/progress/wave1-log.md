@@ -293,3 +293,46 @@
 - B 机执行 T3 并回传（预计生成 ~3.5h CPU）；A 机回填 baseline-report.md 并更新 README 进展；
 - T2 三个脚本（t2_musicgen_medium.py、t2_eval.py、clap_smoke_test.py）随回传入库；
 - Q1（截止时间）、Q3（风格分布）仍待用户回答。
+
+---
+
+## 2026-07-21 · Wave 2 技能代码骨架 + 冒烟测试通过
+
+### 背景
+
+T3 基线在 B 机执行期间，A 机并行推进 Wave 2 交付物：把五个 SKILL.md 设计稿落地为可运行代码骨架。
+
+### 完成（13 脚本 + 6 参考，冒烟 12/12 通过）
+
+| 技能 | 脚本 | 参考 |
+|---|---|---|
+| music-brief | `validate_brief.py`（零依赖 schema 校验）、`build_brief.py`（一句话→草稿，自动复核） | `genre_defaults.md` |
+| lyric-craft | `rhyme_check.py`（pypinyin+十三辙通押）、`repetition_check.py`（chorus 重复豁免） | `rhyme_groups.md`、`theme_judge_prompt.md` |
+| style-prompt | `build_style_prompt.py`（五风格包+全自检）、`run_generator.py`（MusicGen 封装，gen_log 记 seed/耗时） | `style_tags.md`、`generator_api.md` |
+| track-qa | `audio_probe.py`、`loudness_fix.py`、`clap_score.py`、`run_qa.py`（编排+归因决策树） | `baseline_clap.md` |
+| release-pack | `gen_cover.py`（from-file 后端）、`check_cover.py`、`validate_pack.py`（违禁词检查） | `platform_copy_guide.md` |
+
+### 冒烟测试记录（关键数据）
+
+- 押韵检测双向正确：差韵词 0.5 判 FAIL → 改韵后 0.83 判 PASS；
+- 响度修复闭环：-9.8 LUFS 测试音 → loudnorm 两遍法 → **-14.1 LUFS 达标**；
+- CLAP：L1 样本 vs 目标风格 **0.5532** / 反例 0.0042；
+- run_qa 归因决策树：时长失败正确归因 `duration → style-prompt`；
+- 封面/发布包校验：合规与违规路径均正确拦截。
+
+### 冒烟中发现并修复的 bug
+
+1. **true peak 解析错误**（`audio_probe.py`、`t3_baseline.py` 两处）：ffmpeg 8 实际输出为 `Peak: -6.0 dBFS` 汇总行，原正则匹配 `True peak: ... dBTP` 永不命中 → 已修为解析 Peak 行取多声道最大值（**此修复对 T3 至关重要，否则 B 机跑分全部退回近似峰值**）；
+2. **run_qa 解析失败**：CLAP 库向 stdout 打印 "Loaded" 日志混入 JSON → run_script 改为宽容解析首个 JSON 对象；
+3. HF 直连在无镜像环境会挂起：本地测试须 `HF_HUB_OFFLINE=1` 或 `HF_ENDPOINT=https://hf-mirror.com`（B 机直连正常，不受影响）。
+
+### 文档同步
+
+- 五个 SKILL.md 的 "Wave 2 TODO" → "Wave 2 交付状态"（逐条标注冒烟证据）；
+- README 评审导航与进展更新；handoff 仓库结构更新。
+
+### 待办
+
+- T3 基线回传后：回填 `baseline_clap.md` 校准 `run_qa.py` 的 CLAP_THRESHOLD，回填 `assets/baseline/baseline-report.md`；
+- run_generator.py 尚待 B 机整曲实测（30s×2 候选）；
+- Q1（截止时间）、Q3（风格分布）仍待用户回答。

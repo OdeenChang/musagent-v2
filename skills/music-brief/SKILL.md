@@ -75,8 +75,8 @@ description: 将用户的一句话音乐创作需求（主题、情绪、风格�
 - **输入 ← track-qa**：当 `qa_report.failure_attribution.route_to == "music-brief"` 时，按 `fix_suggestion` 修订简报后重新下发。
 - `brief_id` 是全管线的关联键，所有下游产物必须原样携带。
 
-## Wave 2 TODO
+## Wave 2 交付状态（2026-07-21 骨架已实现并冒烟通过）
 
-- `scripts/validate_brief.py`：brief.json 的 JSON Schema 校验器（字段、枚举、取值区间），退出码 0/1 + 可读错误信息。
-- `scripts/build_brief.py`：从 `raw_input` 半自动生成简报草稿的辅助脚本（正则抽显式参数 + 默认值表填充）。
-- `references/genre_defaults.md`：五类风格的完整默认参数表（BPM、调式、结构变体、典型场景），本文件表格的扩展版。
+- ✅ `scripts/validate_brief.py`：零依赖 schema 校验器，退出码 0/1 + 逐条可读错误（冒烟：合法/非法 brief 双向正确）。
+- ✅ `scripts/build_brief.py`：一句话 → brief 草稿（风格归一化 + 默认值表 + 自动调 validate_brief 复核）。
+- ✅ `references/genre_defaults.md`：五风格完整默认参数表。
