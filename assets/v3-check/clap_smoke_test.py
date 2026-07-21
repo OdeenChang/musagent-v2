@@ -5,8 +5,12 @@ import numpy as np, time, sys
 t0 = time.time()
 import laion_clap
 
+from huggingface_hub import hf_hub_download
+
 model = laion_clap.CLAP_Module(enable_fusion=False)
-model.load_ckpt(ckpt="/Users/Admin/.cache/huggingface/hub/models--lukewys--laion_clap/snapshots/b3708341862f581175dba5c356a4ebf74a9b6651/630k-audioset-best.pt")  # 本地权重（经 hf-mirror 手动下载）
+# 跨机器通用：hf_hub_download 自动命中本机缓存（A/B 机路径不同），无缓存时下载；
+# 镜像环境设 HF_ENDPOINT=https://hf-mirror.com，离线用 HF_HUB_OFFLINE=1
+model.load_ckpt(ckpt=hf_hub_download("lukewys/laion_clap", "630k-audioset-best.pt"))
 print(f"model loaded in {time.time()-t0:.0f}s", file=sys.stderr)
 
 audio = model.get_audio_embedding_from_filelist(["l1_musicgen_test.wav"], use_tensor=False)

@@ -336,3 +336,17 @@ T3 基线在 B 机执行期间，A 机并行推进 Wave 2 交付物：把五个 
 - T3 基线回传后：回填 `baseline_clap.md` 校准 `run_qa.py` 的 CLAP_THRESHOLD，回填 `assets/baseline/baseline-report.md`；
 - run_generator.py 尚待 B 机整曲实测（30s×2 候选）；
 - Q1（截止时间）、Q3（风格分布）仍待用户回答。
+
+---
+
+## 2026-07-21 · B 机 T2 脚本回传入库
+
+### 完成
+
+1. **T2 欠账入库**：队友回传 `t2_musicgen_medium.py`（五风格 30s 生成）、`t2_eval.py`（批量 QA+CLAP）→ 去 CRLF 后存 `assets/samples/l2/`，语法检查通过；
+2. **clap_smoke_test.py 通用化**：回传版本为 B 机 Windows 权重绝对路径，A 机为 Mac 路径——统一改为 `hf_hub_download` 自动命中本机缓存，双机通用（保留离线 `HF_HUB_OFFLINE=1` / 镜像 `HF_ENDPOINT` 说明）；
+3. 回传的 wave1-log.md 与仓库已合并版逐字一致，无二次合并。
+
+### 当前同步状态
+
+- A/B 双机代码资产已完全对齐；T3 套件（含 true peak 修复版 t3_baseline.py）已随 `b982fd8` 入库，新 zip 已发用户转 B 机。
