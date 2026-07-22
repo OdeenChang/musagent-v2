@@ -531,3 +531,34 @@ T3 收尾后 T5 提上日程：目标歌曲《午夜关东煮》（City Pop × �
 3. 试听确认 4 个候选爆音点；
 4. V2 行动项：每风格定制 CLAP anti 文本；
 5. Q1（截止时间）、Q3（风格分布）仍待用户回答。
+
+---
+
+## 2026-07-22 · T5 Round 2 任务包：单变量对照设计（只改提示词，seed 不动）
+
+### v2 设计（assets/track-ooden/style_prompt_v2.json，自检 PASS）
+
+R1 归因 prompt_weak（0.2441 vs 线 0.29），v2 按归因强化，**单变量原则：seed 链 20260722 与 R1 完全一致**，v1→v2 CLAP 差值可干净归因：
+
+| 变更 | 依据 |
+|---|---|
+| slap bass 提前并强化为 `funky slap bass groove` | 80s funk 签名 tag 前置 |
+| 追加 `gated reverb drums` + `brass stabs` | style_tags.md city_pop 库的 80s 标志性乐器 |
+| 删除 `smooth nostalgic vocal`，params.instrumental→true | L1 实证 instrumental 提示词 CLAP 0.5532；MusicGen 器乐通道，人声描述疑似干扰 tag |
+| exclude 追加 `lo-fi, muffled` | 防鼓组发闷（R1 候选爆音点均在鼓重的 chorus 接缝） |
+| 场景词与 105 bpm 保留 | R1 已验证该方向 +0.054（T2 0.1899 → R1 0.2441） |
+
+留作 Round 3 候选杠杆（本轮不动保证单变量）：run_fulltrack 段落级后缀（soft intro/gentle outro 稀释整曲分块均值）。
+
+### 配套变更
+
+- `pack_t5.py` 补缺口：自动收集 `*_loudfix.wav`（QA 实际打分候选，R1 漏收）；
+- `docs/t5r2-teammate-brief.md`：R2 任务书（与 R1 仅三处差异：v2 输入 / 新 outdir `-r2` 不覆盖 R1 / QA 加 `--prior` 使 round=2 正确记账）；
+- R2 成功判据：CLAP ≥ 0.29 闭环收敛；若仍 fail，差值与归因报告作为 R3 输入。
+
+### 待办
+
+- B 机执行 R2（约 1.5–2h）→ 回传后 A 机归档 t5-round2、更新展示页 qa 面板与断点分析；
+- 试听确认 R1 的 4 个候选爆音点（40.0/94.8/122.2/142.2s）；
+- Wave 2 提交自检定时任务 07-23 09:12 自动跑；
+- Q1、Q3 仍待用户回答。

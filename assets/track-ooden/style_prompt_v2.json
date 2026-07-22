@@ -1,0 +1,25 @@
+{
+  "brief_id": "brief-20260721-oden",
+  "genre_pack": "city_pop",
+  "style_prompt": "japanese city pop, 80s funk, funky slap bass groove, electric piano, muted guitar chops, gated reverb drums, brass stabs, lonely midnight mood, nostalgic retro mood, rainy neon city night, polished retro production, 105 bpm",
+  "exclude_tags": [
+    "trap",
+    "growl",
+    "edm drop",
+    "lo-fi",
+    "muffled"
+  ],
+  "negative_prompt": "noise, clipping, lo-fi artifacts, off-key vocal, muffled drums",
+  "params": {
+    "bpm": 105,
+    "key": "A minor",
+    "duration_sec": 180,
+    "vocal_language": "zh",
+    "instrumental": true,
+    "candidates": 2,
+    "seed": 20260722
+  },
+  "char_count": 208,
+  "review_note": "2026-07-22 Round 2（T5 R1 CLAP 0.2441 未过 0.29 线，归因 prompt_weak）。单变量原则：只改基础提示词，seed 链 20260722 不变，v1→v2 差值可归因。变更与依据：1) slap bass 提前并强化为 funky slap bass groove（80s funk 签名）；2) 追加 gated reverb drums 与 brass stabs（style_tags.md city_pop 乐器库的 80s 标志性 tag）；3) 删除 smooth nostalgic vocal——L1 实证 instrumental 提示词 CLAP 0.5532，人声描述疑似干扰 tag（MusicGen 器乐通道）；4) exclude 追加 lo-fi/muffled 防鼓组发闷；5) 场景词与 105 bpm 保留（R1 已验证该方向 +0.054：T2 0.1899 → R1 0.2441）。params.instrumental 改 true 与删除人声 tag 对齐。段落级后缀（soft intro/gentle outro 稀释均值）留作 Round 3 候选杠杆，本轮不动 run_fulltrack.py 保证单变量。",
+  "base_version": "style_prompt.json (v1, T5 R1)"
+}

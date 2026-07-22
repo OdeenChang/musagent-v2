@@ -54,6 +54,10 @@ def main() -> int:
         print("ERROR: 整曲 wav 缺失", file=sys.stderr)
         return 2
 
+    loudfix = sorted(outdir.glob("*_loudfix.wav"))
+    for f in loudfix:  # run_qa 的响度补救版（QA 实际打分的候选，必收）
+        if f not in files:
+            files.append(f)
     files += sorted(outdir.glob("*.log")) + sorted(outdir.glob("*.txt"))
     if args.segments:
         files += sorted(outdir.glob("seg_*.wav"))
