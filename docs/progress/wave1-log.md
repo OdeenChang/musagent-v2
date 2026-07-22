@@ -459,3 +459,34 @@ B 机 `T3回传.zip`：t3-results.json（20 条逐条）、score 终端输出、
 - T5 整曲实测排入 B 机看板（run_fulltrack.py 已就绪，8 段 ≈ 80 分钟/首）；
 - V2 行动项：每风格定制 CLAP anti 文本（T3 #12 暴露）；
 - Q1（截止时间）、Q3（风格分布）仍待用户回答。
+
+---
+
+## 2026-07-22 · T5 整曲实测任务包落地（A 机备好全部输入，B 机零代码执行）
+
+### 背景
+
+T3 收尾后 T5 提上日程：目标歌曲《午夜关东煮》（City Pop × 雨夜便利店，展示页 demo 数据即歌曲定义）。A 机把三个输入用技能管线真实产出并审改，B 机只跑生成与 QA。
+
+### 产出（全部入库）
+
+| 文件 | 内容 | 验证 |
+|---|---|---|
+| `assets/track-ooden/brief.json` | build_brief.py 草稿 + A 机审改（歌名候选/情绪/受众/key 改 A minor 对齐 demo） | validate_brief.py 通过 |
+| `assets/track-ooden/lyrics.json` | 完整 8 段歌词（verse2/bridge 新创：人辰辙/江阳辙设计） | 押韵率 **0.8696**（≥0.60 ✓）、重复度 **0.0**（≤0.15 ✓）实测；主题 4.5 分（按 theme_judge_prompt 锚点自评，理由留存） |
+| `assets/track-ooden/style_prompt.json` | build_style_prompt.py 编译 + A 机审改 | 自检 PASS（审改后复跑 validate() 确认） |
+| `assets/track-ooden/pack_t5.py` | B 机回传一键打包（整曲+双报告+日志） | py_compile 通过 |
+| `docs/t5-teammate-brief.md` | T5 任务书（4 步带检查点、时间预算、已知问题 9 条、纪律） | 沿用 T3 被验证的模板 |
+
+### style_prompt 审改留痕（关键决策）
+
+- **追加场景词 `rainy neon city night` + 显式 `105 bpm`**：依据 T3 #17-20 citypop 裸提示词均值 0.0130、T2 citypop 编译均值 0.1899 偏弱的实测，对齐 L1 高分公式（场景+bpm，CLAP 0.5532）；
+- **seed 固定 20260722**：run_fulltrack 段 seed = base+段号，8 段 seed 链可复现；
+- 段计划冒烟：8 段 est_total **179.9s**（intro 14.4 / verse 28.7×2 / chorus 28.7×3 / bridge 21.6 / outro 14.4），每段自动带结构后缀 prompt。
+
+### 待办
+
+- B 机执行 T5（约 1.5–2h）→ 回传 stitch_report + qa_report + full_track.wav；
+- A 机接回后：qa 数值回填展示页 track.ts（Wave 3 接真数据）、听感断点记录归档；
+- V2 行动项：每风格定制 CLAP anti 文本；
+- Q1（截止时间）、Q3（风格分布）仍待用户回答。

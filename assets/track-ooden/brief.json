@@ -1,0 +1,41 @@
+{
+  "brief_id": "brief-20260721-oden",
+  "raw_input": "雨夜便利店里的孤独感，日系 City Pop",
+  "title_candidates": [
+    "午夜关东煮",
+    "便利店蓝调",
+    "24:00 的霓虹"
+  ],
+  "genre": "city_pop",
+  "sub_genre": "80s Japanese city pop / funk",
+  "mood": [
+    "孤独",
+    "怀旧",
+    "都市"
+  ],
+  "theme": "雨夜便利店里一个人的孤独与城市温度",
+  "bpm_range": [
+    95,
+    115
+  ],
+  "key": "A minor",
+  "structure": [
+    "intro",
+    "verse1",
+    "chorus1",
+    "verse2",
+    "chorus2",
+    "bridge",
+    "chorus3",
+    "outro"
+  ],
+  "target_duration_sec": [
+    120,
+    240
+  ],
+  "target_loudness_lufs": -14,
+  "target_peak_dbtp": -1,
+  "language": "zh",
+  "audience": "20-35 岁都市青年，深夜听歌人群",
+  "scenario": "深夜独处、通勤、情绪歌单"
+}
