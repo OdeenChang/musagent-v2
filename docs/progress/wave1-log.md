@@ -584,3 +584,32 @@ R1 归因 prompt_weak（0.2441 vs 线 0.29），v2 按归因强化，**单变量
 - 准备 T6 任务包（run_fulltrack 旋律接力模式 + B 机任务书）；
 - Wave 2 提交自检定时任务 07-23 09:12 自动跑；
 - Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-22 · T6 旋律接力任务包落地（引擎杠杆，针对人评"断点割裂"）
+
+### 技术方案（API 经官方文档核实）
+
+- `run_fulltrack.py` 新增 `--melody-chain` 模式（默认参数不变，独立模式完整保留做对照）：换 `MusicgenMelodyForConditionalGeneration`（facebook/musicgen-melody），段 0 纯文本生成（官方支持），段 i≥1 以前段末尾 8s 原始音频做 chromagram 旋律条件（`--chain-context-sec` 可调）；seed 链、段计划、拼接逻辑与独立模式共用，stitch_report 新增 `mode`/`chain_context_sec`/`conditioned` 字段；
+- 已知边界如实记录：官方提示条件音频含鼓/贝斯低频略降质量（Demucs 分离为后续杠杆）；
+- 本机无 torch 环境，代码验证 = py_compile + 双模式 plan-only 回归（179.9s/8 段不变）✓；真机 API 路径由 B 机冒烟验证。
+
+### 产出（全部入库）
+
+| 文件 | 内容 |
+|---|---|
+| `skills/style-prompt/scripts/run_fulltrack.py` | --melody-chain / --chain-context-sec，report 记账字段 |
+| `assets/track-ooden/t6_chain_smoke.py` | 接力链路冒烟：text-only + 音频条件两条路径各 4s，PASS 才许开整曲 |
+| `docs/t6-teammate-brief.md` | T6 任务书（5 步，冒烟前置，新模型 ~6GB 下载预警，--prior 连续记账） |
+
+### 实验链设计（Wave 2/3 核心证据）
+
+R1（独立引擎 + v1 提示词）→ R2（独立引擎 + v2 提示词）→ T6（接力引擎 + v2 提示词）：每轮单变量，引擎与提示词杠杆各自归因；断点客观脚本 + 用户人评双侧确认。
+
+### 待办
+
+- B 机：R2 执行中/待开跑；T6 排在 R2 后（可连跑，目录不冲突）；
+- A 机：R2/T6 回传后归档对照分析、更新展示页（引擎对照是 Wave 3 演示点）；
+- Wave 2 提交自检定时任务 07-23 09:12 自动跑；
+- Q1、Q3 仍待用户回答。
