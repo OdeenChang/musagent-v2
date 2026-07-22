@@ -31,6 +31,11 @@ RESULTS = ROOT / "t3-results.json"
 MODEL_ID = "facebook/musicgen-medium"
 MAX_NEW_TOKENS = 1536  # ~30s @ 32kHz
 
+# Windows PowerShell 默认 GBK，含非 GBK 字符会 UnicodeEncodeError（B 机实测踩坑）——强制 UTF-8
+if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 
 def log(msg: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
@@ -67,6 +72,15 @@ def cmd_generate(start: int, end: int) -> None:
     model = MusicgenForConditionalGeneration.from_pretrained(MODEL_ID)
     model.eval()
     log(f"模型加载完成，耗时 {time.time() - t0:.0f}s")
+
+    # dummy warmup：PyTorch CPU 首次推理有 JIT/线程池初始化开销（B 机实测首条 1098s vs 后续 547s，
+    # 约 2x），先跑一条 2s 废片消化 warmup，不计入任何结果
+    log("warmup：跑一条 2s 废片消化首次推理开销（约 1-2 分钟，属正常）...")
+    set_seed(0)
+    w_inputs = processor(text=["warmup tone"], padding=True, return_tensors="pt")
+    with torch.no_grad():
+        model.generate(**w_inputs, max_new_tokens=102)
+    log("warmup 完成，开始正式生成")
 
     meta_path = WAV_DIR / "gen-meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
@@ -171,7 +185,7 @@ def cmd_score() -> None:
         }
         log(f"#{item_id:02d} dur={dur:.1f}s peak={peak:.1f}{'~' if approx else ''} "
             f"lufs={lufs:.1f} clap={s_target:.4f}/{s_anti:.4f} "
-            f"{'OK' if s_target > s_anti else 'FAIL'}{' ⚠CLIP' if peak > -1.0 else ''}")
+            f"{'OK' if s_target > s_anti else 'FAIL'}{' [CLIP]' if peak > -1.0 else ''}")
 
     RESULTS.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
 

@@ -55,14 +55,14 @@ python audio_probe.py l1_musicgen_test.wav              # 对生成音频出质�
 python clap_smoke_test.py                               # CLAP 打分（权重见下）
 ```
 
-CLAP 权重（约 2GB，urllib 直连会超时，必须手动镜像下载）：
+CLAP 权重（约 2GB）：脚本已用 `hf_hub_download` 自动下载/命中缓存，无需手填路径。网络慢时先设镜像：
 
 ```powershell
-python -c "from huggingface_hub import hf_hub_download; print(hf_hub_download('lukewys/laion_clap','630k-audioset-best.pt'))"
-# 把输出路径填进 clap_smoke_test.py 的 load_ckpt(ckpt=...)
+$env:HF_ENDPOINT='https://hf-mirror.com'
+python clap_smoke_test.py                               # CLAP 打分（权重自动下载）
 ```
 
-**Windows 注意**：① 脚本均用 pathlib/正斜杠，天然兼容；② 终端编码若为 GBK，加 `set PYTHONIOENCODING=utf-8`；③ 若你有 NVIDIA 显卡，改装 CUDA 版 torch 可大幅提速（`pip install torch --index-url https://download.pytorch.org/whl/cu124`），否则 CPU 也能跑只是慢；④ 不要提交 `*.wav`（.gitignore 已排除）。
+**Windows 注意**（B 机 T1–T3 实测踩坑全集）：① 脚本均用 pathlib/正斜杠，天然兼容；② 终端编码若为 GBK，加 `set PYTHONIOENCODING=utf-8`（新版脚本已内置强制 UTF-8）；③ 若你有 NVIDIA 显卡，改装 CUDA 版 torch 可大幅提速（`pip install torch --index-url https://download.pytorch.org/whl/cu124`），否则 CPU 也能跑只是慢；④ 不要提交 `*.wav`（.gitignore 已排除）；⑤ **numpy 必须 2.3.5**——Anaconda 默认 1.26.x 会让 torch import 崩溃（Py3.13 longdouble 问题），2.5.x 会让 numba 崩溃，仓库根 `requirements.txt` 已锁定；⑥ HF 下载刷 symlink 警告是无害的（未开开发者模式），`setx HF_HUB_DISABLE_SYMLINKS_WARNING 1` 可关；⑦ 挂机生成前执行 `powercfg /change standby-timeout-ac 0` 防休眠中断；⑧ MusicGen-medium 推理占 ~8.4GB 内存，确保 8GB+ 空闲；⑨ 每批次首条约 2x 耗时（PyTorch warmup），新版脚本已自动 dummy 预热，看到 18 分钟的首条不要杀进程。
 
 ## 4. 你的任务队列（按优先级，含验收标准）
 

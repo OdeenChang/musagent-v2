@@ -1,0 +1,16 @@
+# MusAgent 依赖锁定（依据 2026-07-20/21 B 机 Windows+Py3.13 实测兼容组合）
+# ⚠️ numpy 必须 2.3.x：1.26.x 在 Python 3.13 下 torch import 崩溃（longdouble OverflowError），
+#    2.5.x 导致 numba ImportError。安装顺序建议：先 numpy，再其余。
+numpy==2.3.5
+torch==2.13.0
+torchvision==0.28.0
+transformers==5.14.1
+laion-clap==1.1.7        # 元数据写死 numpy<2.0，实测 2.3.5 可正常运行（pip 若拦截加 --no-deps 后补装）
+numba==0.62.1            # 要求 numpy<=2.3
+librosa==0.11.0
+pyloudnorm==0.2.0
+soundfile==0.14.0
+huggingface_hub
+pypinyin                 # lyric-craft 押韵检测
+pillow                   # release-pack 封面校验
+# 系统依赖（非 pip）：ffmpeg + ffprobe 须在 PATH（B 机用 gyan.dev full build，A 机 brew install ffmpeg）

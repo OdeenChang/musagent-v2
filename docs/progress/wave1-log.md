@@ -371,3 +371,36 @@ transformers 版 MusicGen 无音频条件续写，各段独立生成，**段间�
 
 - B 机整曲实测（8 段 ≈ 8×10min ≈ 80 分钟/首）：建议在 T3 回传后作为 T5 排入看板；
 - T3 基线回传 → 校准 CLAP 阈值。
+
+---
+
+## 2026-07-22 · B 机全程反馈处理（P0/P1 全落地）+ T3 汇总数据预填
+
+### 背景
+
+B 机回传《b机实测问题反馈.md》（已归档 `docs/progress/b-feedback-t1t3.md`）：T1→T3 全程踩坑清单 + T3 汇总数据。T3 逐条 JSON 稍后回传。
+
+### T3 汇总数据（预填，待 JSON 逐条核对）
+
+- **中文裸提示词 CLAP 均值 0.0991，12/20 为负**——V1 基线的核心结论成立：MusicGen 对中文语义理解极弱，裸提示词不可用，MusAgent 编译管线的必要性被数据坐实；
+- 削波 13/20（65%）；分风格：嘻哈 0.3388 最佳、电子 0.2520 可用、流行/国风/CityPop 全败；
+- #12 暴露全局 anti 文本局限（高能电子 vs metal 频谱重叠）→ V2 行动项：每风格定制 anti 文本（记入 `baseline_clap.md`）。
+
+### 按反馈落地的修复
+
+| 级别 | 项 | 状态 |
+|---|---|---|
+| P0 | `clap_smoke_test.py` 权重路径改 hf_hub_download | ✅ 已于 07-21 完成 |
+| P0 | `t3_baseline.py` 强制 UTF-8 + ⚠→[CLIP]（GBK 崩溃） | ✅ |
+| P0 | 仓库根 `requirements.txt` 锁定 numpy==2.3.5 等全套实测兼容版本 | ✅ |
+| P1 | 新增 `assets/baseline/pack_handoff.py` 一键回传打包 | ✅ |
+| P1 | `t3_baseline.py` 加 2s dummy warmup（首条 2x 耗时坑） | ✅ |
+| P1 | 任务书追加"已知问题"节 + 时间预算按实测修正（45min/批、首条 18min） | ✅ |
+| P2 | onboarding 增补：symlink 警告、powercfg 防休眠、内存 ≥8GB、python -u | ✅ |
+| P2 | true peak 正则两处同步 | ✅ 07-21 已双修；两文件功能不同（探针严格/基线带兜底），保持独立并互相注释 |
+
+### 待办
+
+- T3 逐条 t3-results.json 回传 → 回填 20 行数据表、算 σ、定 CLAP_THRESHOLD；
+- V2 行动项：每风格定制 CLAP anti 文本；
+- Q1（截止时间）、Q3（风格分布）仍待用户回答。

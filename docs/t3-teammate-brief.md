@@ -31,10 +31,10 @@
 2. 用你跑 T2 的同一个 Python 环境（numpy 2.3.5 那套，无需重装）；
 3. ✅ 检查点：`python --version` 显示 3.13.x，`python -c "import torch, laion_clap, pyloudnorm, soundfile"` 不报错。
 
-**Step 1 · 生成（约 3.5 小时，可分批挂机）**
+**Step 1 · 生成（实测约 3 小时 + 首条 warmup，可分批挂机）**
 ```powershell
 cd E:\musagent-t3\assets\baseline
-python t3_baseline.py generate --start 1 --end 5     # 第 1 批：流行，约 50 分钟
+python -u t3_baseline.py generate --start 1 --end 5    # 第 1 批：流行，约 45 分钟（-u 防输出缓冲）
 python t3_baseline.py generate --start 6 --end 10    # 第 2 批：国风+电子前半
 python t3_baseline.py generate --start 11 --end 15   # 第 3 批：电子后半+嘻哈前半
 python t3_baseline.py generate --start 16 --end 20   # 第 4 批：嘻哈后半+City Pop
@@ -50,32 +50,38 @@ python t3_baseline.py score
 - ✅ 检查点：终端末尾出现"汇总：20 条 | CLAP 均值 ..."且生成 `t3-results.json`；
 - CLAP 权重你 T1 时已下载，会直接命中缓存。
 
-**Step 3 · 回传（见下节）**
+**Step 3 · 一键打包回传（见下节）**
 
-## 3. 需要回传给 A 机的文件（清单，缺一不可）
+## 3. 回传方式（一键，不要手工挑文件）
 
-| # | 文件 | 位置 | 方式 |
-|---|---|---|---|
-| 1 | `t3-results.json` | `assets\baseline\` | QQ 直接发 |
-| 2 | 终端完整输出（生成+打分） | 复制为 txt | QQ 直接发 |
-| 3 | T2 欠账：`t2_musicgen_medium.py`、`t2_eval.py`、改过的 `clap_smoke_test.py` | 旧目录 | QQ 直接发 |
-| 4 | 每风格任选 1 个代表性 wav（共 5 个） | `assets\baseline\wav\` | 网盘链接 |
+```powershell
+python pack_handoff.py
+```
 
-wav 不用全发（20 个约 120MB），A 机以 JSON 数据为准，wav 仅抽检听感。
+自动收集：`t3-results.json` + `gen-meta.json` + 每风格 1 个代表 wav + 终端日志（如有），产出一个 `handoff_时间戳.zip`，**把这个 zip 发给 xuxuyang 即完成回传**。
+（另有 T2 欠账的 3 个脚本在旧目录，单独发一次即可，此后不再欠。）
 
-## 4. 时间预算与排期
+## 4. 时间预算与排期（按 B 机实测修正）
 
 | 环节 | 预计耗时 |
 |---|---|
 | Step 0 准备 | 5 分钟 |
-| Step 1 生成（4 批） | ~3.5 小时（纯 CPU，建议夜间挂机） |
+| Step 1 生成（4 批） | ~45 分钟/批（**首条有 warmup，约 18 分钟属正常，不要杀进程**；新版脚本已内置 2s dummy 预热） |
 | Step 2 打分 | ~10 分钟 |
-| Step 3 回传 | 10 分钟 |
+| Step 3 打包回传 | 2 分钟 |
 
-随时可以开始。完成后 A 机回填 `baseline-report.md`、更新 README 进展并入库，T3 即关闭。
+## 5. 已知问题（B 机 T1–T3 全程实测踩坑，先看再跑）
 
-## 5. 常见问题
+1. **首条 warmup ≈ 2x 耗时**：PyTorch CPU 首次推理的 JIT/线程池初始化，T3 #01 实测 1098s vs 后续 547s——**不是故障**；新版脚本已自动 dummy 预热。
+2. **PowerShell GBK 编码崩溃**：脚本打印特殊符号会被 GBK 拦下。修复版已强制 UTF-8 + 全 ASCII 标记；如用旧脚本，先 `$env:PYTHONIOENCODING='utf-8'`。
+3. **numpy 版本**：必须 `numpy==2.3.5`（Anaconda 默认 1.26.x 会让 torch 崩溃，2.5.x 会让 numba 崩）。仓库根 `requirements.txt` 已锁定。
+4. **系统休眠中断**：挂机前执行 `powercfg /change standby-timeout-ac 0`，合盖休眠会暂停进程（断点续跑已验证可靠，恢复后自动跳过已完成条目）。
+5. **后台任务看不到输出**：PowerShell 5.1 管道缓冲严重，`flush=True` 也穿不透——用 `python -u` 启动，或直接看 `wav\` 目录文件新增时间判断进度。
+6. **内存**：MusicGen-medium 推理约 8.4GB，确保 8GB 以上空闲。
+7. **HF symlink 警告**：Windows 未开开发者模式时每下载必刷长警告，无功能影响；`setx HF_HUB_DISABLE_SYMLINKS_WARNING 1` 可关闭。
+
+## 6. 常见问题
 
 - **某条生成到一半卡死/内存爆**：直接 Ctrl+C，重跑同一条命令，已完成的不会重跑；把卡死的条目编号记在终端日志里。
 - **CLAP 打分某条 FAIL**：不处理、不重跑，如实记录——基线就是要暴露裸提示词的短板。
-- **终端看不到进度**：脚本已全程 `flush=True`；若仍无输出，看 `wav\` 目录文件新增时间推断进度。
+- **终端看不到进度**：见"已知问题"第 5 条。

@@ -12,9 +12,15 @@
 
 ## 待回填（T3 完成后）
 
-- 基线 20 条（裸中文提示词）：均值 ____，标准差 ____ → **M3 通过线 = 基线均值 + 1σ = ____**
+- 基线 20 条（裸中文提示词）：均值 **0.0991**（预填自 B 机反馈文档，标准差待 t3-results.json 核对）→ **M3 通过线 = 基线均值 + 1σ = 待算**
 - `run_qa.py` 的 `CLAP_THRESHOLD` 按通过线调整并记录于此（阈值改动须留痕，见 evaluation.md 评测纪律）。
+- 参照点：T2 英文编译提示词均值 0.3242 —— V2 管线的第一验证目标就是显著超过 0.0991。
 
 ## 判别力健康线
 
 所有候选须满足 `clap_target > clap_anti`（反例：aggressive heavy metal 描述）。T2 实测 5/5 通过；若某条不满足，直接标记归因 prompt_weak。
+
+### 已知局限（T3 #12 暴露，2026-07-21）
+
+全局统一 metal 反例对**高能电子**失效：#12 运动燃脂 target 0.3265 < anti 0.4276（频谱特征重叠）。
+→ **V2 行动项：每风格定制 anti 文本**（如电子改用 "slow acoustic folk ballad"，嘻哈改用 "classical orchestral"），落地在 `run_qa.py` 的 anti 参数与 `style_prompt.json` 中。
