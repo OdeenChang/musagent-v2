@@ -404,3 +404,27 @@ B 机回传《b机实测问题反馈.md》（已归档 `docs/progress/b-feedback
 - T3 逐条 t3-results.json 回传 → 回填 20 行数据表、算 σ、定 CLAP_THRESHOLD；
 - V2 行动项：每风格定制 CLAP anti 文本；
 - Q1（截止时间）、Q3（风格分布）仍待用户回答。
+
+---
+
+## 2026-07-22 · Wave 3 展示页骨架（web/showcase）
+
+### 完成
+
+超前交付 Wave 3 自研作品展示网页（React 19 + TypeScript + Vite + Tailwind + shadcn/ui，位于 `web/showcase/`）：
+
+1. **单曲展示主页**：标题/标签/自定义播放器（播放暂停、进度条点按seek、时间显示）；音频为 L1 冒烟真实样段（10s，诚实标注非成品）；
+2. **创作过程三栏**：brief.json 全字段面板（含歌名候选、曲式结构链）/ lyrics.json 分段面板（押韵率 83%、重复度 0%、主题 4.5 实测徽章）/ qa_report.json 面板（四项指标卡 + CLAP 判别力条形 + 归因回环卡）；
+3. **五技能管线图**：S1-S5 流程卡 + 回环说明；
+4. **数据契约**：`src/data/track.ts` 定义 Brief/Lyrics/QaReport 接口并与 skills 输出 JSON 对齐——Wave 3 用 `outputs/<brief_id>/` 真实数据替换即可，无需改组件；
+5. **验证**：`npm run build` 通过（283KB JS / 79KB CSS）；dev server 临时启动经 webbridge 截图验证首屏与质检区渲染正常后已停止（未留后台进程）。
+
+### 设计
+
+"午夜便利店"主题：墨色底（228 14% 7%）+ 暖黄主色（38 92% 55%，呼应歌中"暖黄灯牌"）+ 暖白文字；无渐变堆砌，编辑排版，等宽字体呈数据。
+
+### 待办
+
+- T3 逐条 JSON 回传 → 回填基线报告、定 CLAP 阈值；
+- Wave 3：展示页接真实整曲数据（full_track + qa_report），封面进 Hero；
+- Q1（截止时间）、Q3（风格分布）仍待用户回答。

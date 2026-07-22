@@ -4,3 +4,7 @@
 *.flac
 __pycache__/
 .DS_Store
+
+# 前端工程（web/showcase）：依赖与构建产物不入库，源码与 lockfile 入库
+node_modules/
+dist/
