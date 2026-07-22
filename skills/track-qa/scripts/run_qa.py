@@ -18,7 +18,7 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
 MAX_ROUNDS = 3
-CLAP_THRESHOLD = 0.60  # 初值；Wave 2 基线校准后调整（须优于基线均值+1σ）
+CLAP_THRESHOLD = 0.29  # 2026-07-22 T3 校准：基线均值 0.0991 + 1σ 0.1909 = 0.2900（留痕见 references/baseline_clap.md）
 
 
 def run_script(name: str, args: list) -> dict:

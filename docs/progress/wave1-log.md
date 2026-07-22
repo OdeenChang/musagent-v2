@@ -428,3 +428,34 @@ B 机回传《b机实测问题反馈.md》（已归档 `docs/progress/b-feedback
 - T3 逐条 JSON 回传 → 回填基线报告、定 CLAP 阈值；
 - Wave 3：展示页接真实整曲数据（full_track + qa_report），封面进 Hero；
 - Q1（截止时间）、Q3（风格分布）仍待用户回答。
+
+---
+
+## 2026-07-22 · T3 逐条数据回传：基线报告回填 + M3 初步达成
+
+### 回传内容
+
+B 机 `T3回传.zip`：t3-results.json（20 条逐条）、score 终端输出、5 条抽样 wav（#01/05/09/13/17，每风格 1 条）、t2 两脚本与 clap_smoke_test.py（与仓库一致）。注意：该 zip 中文文件名为 GBK 编码，macOS 自带 unzip 解出乱码且报写盘错误，A 机已按 GBK 重新解码入库。
+
+### 核对结论（t3_calibrate.py 复算，脚本已入库）
+
+- 逐条 JSON 与终端输出、此前预填汇总**三处一致**：均值 0.0991、判别 8/20、削波 13/20；
+- 修正预填一处口径错误：目标负分实为 **7/20**（原写 12/20，12/20 实为判别不通过数）；
+- **σ=0.1909（ddof=1）→ M3 通过线 = 0.0991 + 0.1909 = 0.2900**；T2 实验组均值 0.3242 ≥ 0.2900 → **M3 初步达成**（n=5 小样本，正式确认待 V2 A/B 全量 20 条对照）；
+- 分风格梯度确认：嘻哈 0.3387 > 电子 0.2520 > City Pop 0.0130 > 流行 -0.0388 > 国风 -0.0694。
+
+### 落地变更
+
+| 文件 | 变更 |
+|---|---|
+| `assets/baseline/t3-results.json` | 新增入库（20 条逐条证据） |
+| `assets/baseline/t3_calibrate.py` | 新增校准脚本（σ / 分风格 / 报告行一键复算） |
+| `assets/baseline/baseline-report.md` | 20 行数据表回填、汇总去预填标记、新增 M3 结论节、负分口径修正 |
+| `skills/track-qa/references/baseline_clap.md` | 基线行转正、校准结果与阈值留痕 |
+| `skills/track-qa/scripts/run_qa.py` | CLAP_THRESHOLD 0.60 → 0.29（= M3 通过线） |
+
+### 待办
+
+- T5 整曲实测排入 B 机看板（run_fulltrack.py 已就绪，8 段 ≈ 80 分钟/首）；
+- V2 行动项：每风格定制 CLAP anti 文本（T3 #12 暴露）；
+- Q1（截止时间）、Q3（风格分布）仍待用户回答。
