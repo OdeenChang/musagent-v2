@@ -490,3 +490,44 @@ T3 收尾后 T5 提上日程：目标歌曲《午夜关东煮》（City Pop × �
 - A 机接回后：qa 数值回填展示页 track.ts（Wave 3 接真数据）、听感断点记录归档；
 - V2 行动项：每风格定制 CLAP anti 文本；
 - Q1（截止时间）、Q3（风格分布）仍待用户回答。
+
+---
+
+## 2026-07-22 · T5 round 1 回传：整曲端到端跑通，QA 闭环判 fail（如实记录）
+
+### 回传验证（t5_handoff_20260722_1854.zip，86MB 含分段）
+
+- **拼接管线端到端成功**：8 段全部生成，seed 链 20260722–29 与设计完全一致；整曲 **184.1s**（目标 180）；B 机生成总耗时约 59 分钟（verse/chorus 段 ~532s/段）；
+- 硬指标：时长 184.1s∈[120,240] ✓、峰值 -1.5 dBTP ✓、响度经 run_qa 二次 loudnorm 后 **-14.5 LUFS** ✓（管线首道 loudnorm 输出 -15.4 未过窗，二次修复通过）；
+- **CLAP 0.2441 < 校准线 0.29 → verdict=fail（round 1/3），归因 prompt_weak → route style-prompt**。高于基线 citypop 裸提示词均值 0.0130 与 T2 编译均值 0.1899，但未过线——闭环第一轮的正常输出，失败如实入库（评测纪律第 3 条）；
+- full_track.wav 为 ffmpeg loudnorm 升采样的 192kHz mono（70MB），网页用已转码 m4a（2.9MB/184s）。
+
+### 拼接断点客观分析（t5_boundary_check.py 已入库）
+
+- 7 个接缝能量跳变 0.7–3.8dB，全部 <6dB → 交叉淡化在能量连续性上有效；
+- 4 个接缝检出候选爆音点（采样级突跳）：**40.0s / 94.8s / 122.2s / 142.2s**，恰为 chorus 参与的接缝——待试听确认（和声/音色断点仍须人评，脚本只是代理指标）。
+
+### 展示页接真实数据（Wave 3 关键一步）
+
+- `track.ts` 全部替换为 T5 真实数据：整曲 m4a、入库 brief/lyrics（8 段完整歌词）、真实 qa_report（threshold 0.29、CLAP 0.2441、verdict=fail、归因与断点摘要进 note）；
+- 评审将看到一个**真实的失败闭环**而非包装样品——这是本工具区别于"只放作品"的核心证据；`npm run build` 验证通过。
+
+### 落地变更
+
+| 文件 | 变更 |
+|---|---|
+| `assets/track-ooden/t5-round1/` | stitch_report + qa_report + boundary_check + 分析脚本入库 |
+| `web/showcase/src/data/track.ts` | demo 数据 → T5 round1 真实数据 |
+| `.gitignore` | 补 *.m4a（音频一律不入库） |
+
+### 发现的小缺口
+
+- `pack_t5.py` 未收集 run_qa 产出的 `full_track_loudfix.wav`（本次只收到 loudnorm 首道版）→ 下轮打包脚本补上 `*_loudfix.wav` 通配。
+
+### 待办（Round 2 行动项）
+
+1. 按归因出 style_prompt v2：核心 tag 前置重复（build_style_prompt.py --fix 机制）+ 评估段落级 prompt 差异（intro/outro 的 soft/gentle 后缀可能稀释整曲 CLAP 均值——184s 整曲 CLAP 为分块平均，弱风格段拉低总分）；
+2. B 机跑 round 2 整曲重生成 + QA；
+3. 试听确认 4 个候选爆音点；
+4. V2 行动项：每风格定制 CLAP anti 文本；
+5. Q1（截止时间）、Q3（风格分布）仍待用户回答。

@@ -1,0 +1,118 @@
+{
+  "brief_id": "brief-20260721-oden",
+  "target_sec": 180.0,
+  "actual_sec": 184.1,
+  "crossfade_ms": 2000,
+  "model": "facebook/musicgen-medium",
+  "segments": [
+    {
+      "index": 0,
+      "section": "intro",
+      "kind": "intro",
+      "duration_sec": 14.4,
+      "max_new_tokens": 735,
+      "prompt": "japanese city pop, 80s funk, electric piano, slap bass, muted guitar chops, lonely midnight mood, nostalgic retro mood, rainy neon city night, smooth nostalgic vocal, polished retro production, 105 bpm, soft intro, building atmosphere",
+      "seed": 20260722,
+      "actual_sec": 14.6,
+      "gen_seconds": 238.7,
+      "seg_path": "outputs\\brief-20260721-oden\\seg_00_intro.wav"
+    },
+    {
+      "index": 1,
+      "section": "verse1",
+      "kind": "verse",
+      "duration_sec": 28.7,
+      "max_new_tokens": 1471,
+      "prompt": "japanese city pop, 80s funk, electric piano, slap bass, muted guitar chops, lonely midnight mood, nostalgic retro mood, rainy neon city night, smooth nostalgic vocal, polished retro production, 105 bpm, verse section, steady groove",
+      "seed": 20260723,
+      "actual_sec": 29.4,
+      "gen_seconds": 532.2,
+      "seg_path": "outputs\\brief-20260721-oden\\seg_01_verse1.wav"
+    },
+    {
+      "index": 2,
+      "section": "chorus1",
+      "kind": "chorus",
+      "duration_sec": 28.7,
+      "max_new_tokens": 1471,
+      "prompt": "japanese city pop, 80s funk, electric piano, slap bass, muted guitar chops, lonely midnight mood, nostalgic retro mood, rainy neon city night, smooth nostalgic vocal, polished retro production, 105 bpm, chorus climax, full energy",
+      "seed": 20260724,
+      "actual_sec": 29.4,
+      "gen_seconds": 532.9,
+      "seg_path": "outputs\\brief-20260721-oden\\seg_02_chorus1.wav"
+    },
+    {
+      "index": 3,
+      "section": "verse2",
+      "kind": "verse",
+      "duration_sec": 28.7,
+      "max_new_tokens": 1471,
+      "prompt": "japanese city pop, 80s funk, electric piano, slap bass, muted guitar chops, lonely midnight mood, nostalgic retro mood, rainy neon city night, smooth nostalgic vocal, polished retro production, 105 bpm, verse section, steady groove",
+      "seed": 20260725,
+      "actual_sec": 29.4,
+      "gen_seconds": 531.5,
+      "seg_path": "outputs\\brief-20260721-oden\\seg_03_verse2.wav"
+    },
+    {
+      "index": 4,
+      "section": "chorus2",
+      "kind": "chorus",
+      "duration_sec": 28.7,
+      "max_new_tokens": 1471,
+      "prompt": "japanese city pop, 80s funk, electric piano, slap bass, muted guitar chops, lonely midnight mood, nostalgic retro mood, rainy neon city night, smooth nostalgic vocal, polished retro production, 105 bpm, chorus climax, full energy",
+      "seed": 20260726,
+      "actual_sec": 29.4,
+      "gen_seconds": 539.7,
+      "seg_path": "outputs\\brief-20260721-oden\\seg_04_chorus2.wav"
+    },
+    {
+      "index": 5,
+      "section": "bridge",
+      "kind": "bridge",
+      "duration_sec": 21.6,
+      "max_new_tokens": 1103,
+      "prompt": "japanese city pop, 80s funk, electric piano, slap bass, muted guitar chops, lonely midnight mood, nostalgic retro mood, rainy neon city night, smooth nostalgic vocal, polished retro production, 105 bpm, bridge, stripped down, emotional shift",
+      "seed": 20260727,
+      "actual_sec": 22.0,
+      "gen_seconds": 379.0,
+      "seg_path": "outputs\\brief-20260721-oden\\seg_05_bridge.wav"
+    },
+    {
+      "index": 6,
+      "section": "chorus3",
+      "kind": "chorus",
+      "duration_sec": 28.7,
+      "max_new_tokens": 1471,
+      "prompt": "japanese city pop, 80s funk, electric piano, slap bass, muted guitar chops, lonely midnight mood, nostalgic retro mood, rainy neon city night, smooth nostalgic vocal, polished retro production, 105 bpm, chorus climax, full energy",
+      "seed": 20260728,
+      "actual_sec": 29.4,
+      "gen_seconds": 528.2,
+      "seg_path": "outputs\\brief-20260721-oden\\seg_06_chorus3.wav"
+    },
+    {
+      "index": 7,
+      "section": "outro",
+      "kind": "outro",
+      "duration_sec": 14.4,
+      "max_new_tokens": 735,
+      "prompt": "japanese city pop, 80s funk, electric piano, slap bass, muted guitar chops, lonely midnight mood, nostalgic retro mood, rainy neon city night, smooth nostalgic vocal, polished retro production, 105 bpm, outro, gentle fading ending",
+      "seed": 20260729,
+      "actual_sec": 14.6,
+      "gen_seconds": 231.3,
+      "seg_path": "outputs\\brief-20260721-oden\\seg_07_outro.wav"
+    }
+  ],
+  "raw_path": "outputs\\brief-20260721-oden\\full_track_raw.wav",
+  "final_path": "outputs\\brief-20260721-oden\\full_track.wav",
+  "post_probe": {
+    "audio_path": "outputs\\brief-20260721-oden\\full_track.wav",
+    "duration_sec": 184.1,
+    "duration_pass": true,
+    "true_peak_dbtp": -1.5,
+    "peak_pass": true,
+    "loudness_lufs": -15.4,
+    "loudness_pass": false,
+    "overall_pass": false
+  },
+  "note": "各段独立生成，段间和声连续性不保证；听感断点需人评记录"
+}
