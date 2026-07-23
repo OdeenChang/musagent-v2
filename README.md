@@ -256,7 +256,7 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 - [x] M4 歌词查重落地（2026-07-23）：`dedup_check.py` 8 字滑窗片段比对常见歌词语料，T5 真实歌词实测 0 命中 PASS
 - [x] **用户人评 R2（2026-07-23）**："明显向接上靠拢，但还是衔接不上"——内容级改善同向验证，瓶颈转向工艺级（94.8s 段首静默缺口）；断点下一杠杆定为**拼接前静默裁剪**（[t5-round2/human_review.md](assets/track-ooden/t5-round2/human_review.md)）
 - [x] **G7 release-pack 端到端打通（2026-07-23）**：首个真实 pass 数据驱动全链——封面（图像生成原图 → gen_cover 缩放校验 3000²px）→ 元数据（照抄实测 184.1s / -14.6 LUFS）→ 三平台文案 → **validate_pack 校验通过**（[t5-release/](assets/track-ooden/t5-release/)）
-- [ ] 拼接工艺改进：段首/段尾静默裁剪 + 交叉淡化参数评估（V2 全量前修 94.8s 类缺口）
+- [x] **拼接工艺改进落地（2026-07-23）**：`run_fulltrack.py` 新增 `--trim-silence` 段首/段尾静默裁剪（默认关闭保单变量，V2 建议开启）+ `--restitch-from` 免生成重拼（无 torch 依赖）；R2 分段离线验证：verse2 尾 4.89s 静默精准裁剪，**94.8s 缺口（56.1 dB 阶跃）消除 → 新接缝 1.8 dB 平滑**，其余 6 接缝逐值不变，无裁剪 restitch 与 B 机质检逐项一致（[restitch-validation/](assets/track-ooden/t5-round2/restitch-validation/)）
 - [ ] **M1-mini 摸底（B 机执行中）**：20 条 × 10s 片段，任务书 [docs/m1-mini-teammate-brief.md](docs/m1-mini-teammate-brief.md)，结果决定 V2 全量排期
 - [ ] **M1 全量：V2 20 条整曲 A/B**（压轴，依赖 M1-mini 结果排期）
 - [ ] Wave 3：对话式交互 + 封面/物料链 + 作品展示页

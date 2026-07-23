@@ -8,10 +8,20 @@ MusicGen 单次上限约 30s（见 references/generator_api.md）。本脚本按
 
 用法：
   python run_fulltrack.py style_prompt.json --brief brief.json \
-      --outdir outputs/<brief_id> [--target-sec 180] [--crossfade-ms 2000]
+      --outdir outputs/<brief_id> [--target-sec 180] [--crossfade-ms 2000] [--trim-silence]
   python run_fulltrack.py style_prompt.json --brief brief.json --plan-only   # 只打印段计划
   python run_fulltrack.py style_prompt.json --brief brief.json --melody-chain \
       [--chain-context-sec 8] [--model facebook/musicgen-melody]             # 旋律接力模式（T6）
+  python run_fulltrack.py style_prompt.json --brief brief.json \
+      --restitch-from outputs/<brief_id> --outdir <新目录> [--trim-silence]  # 免生成重拼（无 torch 依赖）
+
+静默裁剪（--trim-silence，2026-07-23 新增，针对 R2 人评"还是衔接不上"+94.8s 段首静默缺口）：
+- 拼接前对每段做段首/段尾静默裁剪：10ms 窗 RMS < --trim-threshold-db（默认 -50 dBFS）
+  判静默，裁剪后保留 --trim-pad-ms（默认 80ms）呼吸边，切点加 20ms 余弦淡入/淡出防爆音；
+- 默认关闭（单变量实验纪律：R 轮对照不受影响），V2 全量建议开启；
+- 每段裁剪量记 stitch_report.segments[].trim_lead_sec / trim_trail_sec，全程留痕；
+- --restitch-from 从既有 seg_*.wav 目录取分段免生成重拼（无 torch，A 机可离线验证；
+  B 机也可复用已生成音频调参重拼，省算力），stdlib wave 读写 PCM16。
 
 旋律接力模式（--melody-chain，2026-07-22 T6 新增，针对 T5 R1 人评"断点割裂"）：
 - 模型换 facebook/musicgen-melody（transformers 版 MusicgenMelodyForConditionalGeneration）；
@@ -105,6 +115,71 @@ def crossfade_concat(segments, sr: int, xfade_ms: int):
     return out
 
 
+def trim_silence_edges(seg, sr: int, thresh_db: float, pad_ms: int, fade_ms: int = 20):
+    """段首/段尾静默裁剪：10ms 窗 RMS < thresh_db 判静默；保留 pad_ms 呼吸边；
+    切点加 fade_ms 余弦淡入/淡出防爆音。返回 (裁剪后数组, lead_sec, trail_sec)。
+    全段静默（异常）时保守不裁。"""
+    import numpy as np
+    win = max(int(sr * 0.010), 1)
+    n_win = len(seg) // win
+    if n_win < 3:
+        return seg, 0.0, 0.0
+    rms = np.sqrt(np.mean(seg[: n_win * win].reshape(n_win, win) ** 2, axis=1) + 1e-12)
+    db = 20 * np.log10(rms + 1e-9)
+    above = np.nonzero(db >= thresh_db)[0]
+    if len(above) == 0:
+        return seg, 0.0, 0.0
+    first, last = above[0] * win, (above[-1] + 1) * win
+    pad = int(sr * pad_ms / 1000)
+    lo, hi = max(first - pad, 0), min(last + pad, len(seg))
+    if lo == 0 and hi == len(seg):
+        return seg, 0.0, 0.0
+    out = seg[lo:hi].copy()
+    f = min(int(sr * fade_ms / 1000), len(out) // 2)
+    if f > 0:
+        t = np.linspace(0, math.pi / 2, f)
+        out[:f] *= np.sin(t) ** 2
+        out[-f:] *= np.cos(t) ** 2
+    return out, lo / sr, (len(seg) - hi) / sr
+
+
+def read_wav_pcm16(path: Path):
+    """stdlib wave 读 PCM16 单声道 → (float64 数组 [-1,1], sr)。免 soundfile/torch。"""
+    import wave
+    import numpy as np
+    with wave.open(str(path), "rb") as w:
+        sr, n = w.getframerate(), w.getnframes()
+        pcm = np.frombuffer(w.readframes(n), dtype=np.int16).astype(np.float64) / 32768.0
+    return pcm, sr
+
+
+def write_wav_pcm16(path: Path, data, sr: int):
+    """float64 [-1,1] → PCM16 wav（钳制 ±0.999 防爆幅）。"""
+    import wave
+    import numpy as np
+    pcm = (np.clip(data, -0.999, 0.999) * 32767).astype(np.int16)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(pcm.tobytes())
+
+
+def load_segments_from_dir(src: Path):
+    """--restitch-from：从目录取 seg_*.wav（文件名序即段序）→ (分段列表, sr, 文件名列表)。"""
+    files = sorted(src.glob("seg_*.wav"))
+    if not files:
+        raise FileNotFoundError(f"{src} 下无 seg_*.wav")
+    segs, srs = [], []
+    for f in files:
+        pcm, sr = read_wav_pcm16(f)
+        segs.append(pcm)
+        srs.append(sr)
+    if len(set(srs)) != 1:
+        raise ValueError(f"分段采样率不一致: {srs}")
+    return segs, srs[0], [f.name for f in files]
+
+
 def cmd_plan_only(style: dict, brief: dict, target: float, xfade_ms: int) -> int:
     plan = build_plan(style, brief, target, xfade_ms)
     total = sum(p["duration_sec"] for p in plan) - (len(plan) - 1) * xfade_ms / 1000
@@ -128,6 +203,14 @@ def main() -> int:
                     help="旋律接力模式：段 i≥1 以前段末尾音频做旋律条件（T6）")
     ap.add_argument("--chain-context-sec", type=float, default=8.0,
                     help="接力条件取前段末尾秒数，默认 8")
+    ap.add_argument("--trim-silence", action="store_true",
+                    help="拼接前段首/段尾静默裁剪（默认关闭，V2 建议开启）")
+    ap.add_argument("--trim-threshold-db", type=float, default=-50.0,
+                    help="静默判定阈值 dBFS，默认 -50")
+    ap.add_argument("--trim-pad-ms", type=int, default=80,
+                    help="裁剪后保留呼吸边毫秒数，默认 80")
+    ap.add_argument("--restitch-from", type=Path,
+                    help="免生成重拼：从既有 seg_*.wav 目录取分段（无 torch 依赖）")
     args = ap.parse_args()
 
     model_name = args.model or ("facebook/musicgen-melody" if args.melody_chain
@@ -146,54 +229,85 @@ def main() -> int:
           f"{'，旋律接力 ctx=' + str(args.chain_context_sec) + 's' if args.melody_chain else ''}",
           flush=True)
 
-    import torch
-    import soundfile as sf
-    from transformers import AutoProcessor, MusicgenForConditionalGeneration, set_seed
-    if args.melody_chain:
-        from transformers import MusicgenMelodyForConditionalGeneration
-        model_cls = MusicgenMelodyForConditionalGeneration
+    if args.restitch_from:
+        # 免生成重拼：免 torch，从既有 seg_*.wav 目录取分段（离线验证 / 调参重拼省算力）
+        segments, sr, src_names = load_segments_from_dir(args.restitch_from)
+        model_name = f"restitch({args.restitch_from})"
+        seg_records = []
+        for i, name in enumerate(src_names):
+            sec = name[:-4].split("_", 2)[-1] if name.count("_") >= 2 else name[:-4]
+            rec = {"index": i, "section": sec, "seed": None, "gen_seconds": None,
+                   "conditioned": False, "seg_path": str(args.restitch_from / name)}
+            if args.trim_silence:
+                segments[i], lead, trail = trim_silence_edges(
+                    segments[i], sr, args.trim_threshold_db, args.trim_pad_ms)
+                rec["trim_lead_sec"], rec["trim_trail_sec"] = round(lead, 2), round(trail, 2)
+            rec["actual_sec"] = round(len(segments[i]) / sr, 1)
+            seg_records.append(rec)
+            print(f"[restitch] 段 {i + 1}/{len(segments)} {sec} {rec['actual_sec']}s"
+                  + (f"（裁首 {rec.get('trim_lead_sec', 0)}s 尾 {rec.get('trim_trail_sec', 0)}s）"
+                     if args.trim_silence else ""), flush=True)
     else:
-        model_cls = MusicgenForConditionalGeneration
-
-    print(f"[fulltrack] 加载 {model_name} ...", flush=True)
-    t0 = time.time()
-    processor = AutoProcessor.from_pretrained(model_name)
-    model = model_cls.from_pretrained(model_name)
-    model.eval()
-    sr = model.config.audio_encoder.sampling_rate
-    print(f"[fulltrack] 就绪（{time.time() - t0:.0f}s, sr={sr}）", flush=True)
-
-    base_seed = style["params"].get("seed") or int(time.time()) % 100000
-    segments, seg_records = [], []
-    for p in plan:
-        seed = base_seed + p["index"]
-        set_seed(seed)
-        if args.melody_chain and segments:
-            k = min(int(sr * args.chain_context_sec), len(segments[-1]))
-            tail = segments[-1][-k:]
-            inputs = processor(text=[p["prompt"]], audio=[tail], sampling_rate=sr,
-                               padding=True, return_tensors="pt")
+        import torch
+        import soundfile as sf
+        from transformers import AutoProcessor, MusicgenForConditionalGeneration, set_seed
+        if args.melody_chain:
+            from transformers import MusicgenMelodyForConditionalGeneration
+            model_cls = MusicgenMelodyForConditionalGeneration
         else:
-            inputs = processor(text=[p["prompt"]], padding=True, return_tensors="pt")
-        t1 = time.time()
-        with torch.no_grad():
-            audio = model.generate(**inputs, do_sample=True, guidance_scale=3.0,
-                                   max_new_tokens=p["max_new_tokens"])
-        seg = audio[0, 0].cpu().numpy()
-        segments.append(seg)
-        seg_path = args.outdir / f"seg_{p['index']:02d}_{p['section']}.wav"
-        sf.write(seg_path, seg, sr)
-        seg_records.append({**p, "seed": seed, "actual_sec": round(len(seg) / sr, 1),
-                            "gen_seconds": round(time.time() - t1, 1),
-                            "conditioned": bool(args.melody_chain and p["index"] > 0),
-                            "seg_path": str(seg_path)})
-        print(f"[fulltrack] 段 {p['index'] + 1}/{len(plan)} {p['section']} "
-              f"{seg_records[-1]['actual_sec']}s，{seg_records[-1]['gen_seconds']}s"
-              f"{'（接力条件）' if seg_records[-1]['conditioned'] else ''}", flush=True)
+            model_cls = MusicgenForConditionalGeneration
+
+        print(f"[fulltrack] 加载 {model_name} ...", flush=True)
+        t0 = time.time()
+        processor = AutoProcessor.from_pretrained(model_name)
+        model = model_cls.from_pretrained(model_name)
+        model.eval()
+        sr = model.config.audio_encoder.sampling_rate
+        print(f"[fulltrack] 就绪（{time.time() - t0:.0f}s, sr={sr}）", flush=True)
+
+        base_seed = style["params"].get("seed") or int(time.time()) % 100000
+        segments, seg_records = [], []
+        for p in plan:
+            seed = base_seed + p["index"]
+            set_seed(seed)
+            if args.melody_chain and segments:
+                k = min(int(sr * args.chain_context_sec), len(segments[-1]))
+                tail = segments[-1][-k:]
+                inputs = processor(text=[p["prompt"]], audio=[tail], sampling_rate=sr,
+                                   padding=True, return_tensors="pt")
+            else:
+                inputs = processor(text=[p["prompt"]], padding=True, return_tensors="pt")
+            t1 = time.time()
+            with torch.no_grad():
+                audio = model.generate(**inputs, do_sample=True, guidance_scale=3.0,
+                                       max_new_tokens=p["max_new_tokens"])
+            seg = audio[0, 0].cpu().numpy()
+            trim_lead = trim_trail = 0.0
+            if args.trim_silence:
+                # 拼接前裁掉段首/段尾静默（R2 人评定位：段首静默被淡化区暴露成缺口）
+                seg, trim_lead, trim_trail = trim_silence_edges(
+                    seg, sr, args.trim_threshold_db, args.trim_pad_ms)
+            segments.append(seg)
+            seg_path = args.outdir / f"seg_{p['index']:02d}_{p['section']}.wav"
+            sf.write(seg_path, seg, sr)
+            seg_records.append({**p, "seed": seed, "actual_sec": round(len(seg) / sr, 1),
+                                "gen_seconds": round(time.time() - t1, 1),
+                                "conditioned": bool(args.melody_chain and p["index"] > 0),
+                                "trim_lead_sec": round(trim_lead, 2),
+                                "trim_trail_sec": round(trim_trail, 2),
+                                "seg_path": str(seg_path)})
+            print(f"[fulltrack] 段 {p['index'] + 1}/{len(plan)} {p['section']} "
+                  f"{seg_records[-1]['actual_sec']}s，{seg_records[-1]['gen_seconds']}s"
+                  f"{'（接力条件）' if seg_records[-1]['conditioned'] else ''}"
+                  + (f"（裁首 {trim_lead:.2f}s 尾 {trim_trail:.2f}s）" if args.trim_silence else ""),
+                  flush=True)
 
     full = crossfade_concat(segments, sr, args.crossfade_ms)
     raw_path = args.outdir / "full_track_raw.wav"
-    sf.write(raw_path, full, sr)
+    if args.restitch_from:
+        write_wav_pcm16(raw_path, full, sr)
+    else:
+        sf.write(raw_path, full, sr)
     total_sec = len(full) / sr
     print(f"[fulltrack] 拼接完成 {raw_path.name}：{total_sec:.1f}s", flush=True)
 
@@ -217,8 +331,11 @@ def main() -> int:
                   f"peak={probe['true_peak_dbtp']}({probe['peak_pass']}) "
                   f"lufs={probe['loudness_lufs']}({probe['loudness_pass']})", flush=True)
 
-    mode = "melody_chain" if args.melody_chain else "independent"
-    note = ("旋律接力模式：段 i≥1 以前段末尾 "
+    mode = ("restitch" if args.restitch_from
+            else ("melody_chain" if args.melody_chain else "independent"))
+    note = (f"免生成重拼：分段来自 {args.restitch_from}，用于离线验证/调参重拼"
+            if args.restitch_from else
+            "旋律接力模式：段 i≥1 以前段末尾 "
             f"{args.chain_context_sec}s 音频做旋律条件；条件含鼓/贝斯低频可能略降质量"
             "（官方提示，Demucs 分离为后续杠杆）；和声连续性仍需人评对照独立模式"
             if args.melody_chain else
@@ -227,6 +344,9 @@ def main() -> int:
               "actual_sec": round(total_sec, 1), "crossfade_ms": args.crossfade_ms,
               "mode": mode, "chain_context_sec": args.chain_context_sec if args.melody_chain else None,
               "model": model_name, "segments": seg_records,
+              "trim_silence": {"enabled": args.trim_silence,
+                               "threshold_db": args.trim_threshold_db,
+                               "pad_ms": args.trim_pad_ms},
               "raw_path": str(raw_path), "final_path": str(final_path),
               "post_probe": probe,
               "note": note}
