@@ -613,3 +613,32 @@ R1（独立引擎 + v1 提示词）→ R2（独立引擎 + v2 提示词）→ T6
 - A 机：R2/T6 回传后归档对照分析、更新展示页（引擎对照是 Wave 3 演示点）；
 - Wave 2 提交自检定时任务 07-23 09:12 自动跑；
 - Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-23 · Wave 2 提交自检（定时任务）：15 项轻量实测全过 + 缺口清单
+
+### 背景
+
+用户 07-22 安排的定时任务：对照 Wave 2 方向一评审重点（技术可行性 / 核心业务逻辑闭环 / Skills 完整有效可运行 / 原型跑通）逐条自检并产出证据清单。约束：不跑 torch/MusicGen 生成、不改 assets/track-ooden 输入（B 机 R2 在用）。
+
+### 完成
+
+1. **自检矩阵 15 项**（详见 [wave2-selfcheck.md](wave2-selfcheck.md)）：✅ 10 / 🟡 1 / ❌ 3 + 已修 1。五个 skills（15 脚本+6 参考）、T2/T3 数据、run_fulltrack、run_qa 阈值校准留痕、web 原型均有库内证据；
+2. **轻量实测 15 项全过**（本机 CPU）：语法 25/25；CLI 14/14；validate_brief PASS；build_brief→validate PASS；押韵 0.8696 / 重复度 0.0（与 07-22 记录一致）；build_style_prompt 编译 OK；run_fulltrack --plan-only 8 段 179.9s（--melody-chain 回归过）；t3_calibrate 复算 0.0991/σ0.1909/M3 线 0.2900 三处一致；响度补救 -9.8→-14.1 LUFS；封面链 PASS；validate_pack 双向判定正确；`npm run build` 通过（284.68KB/78.60KB）；
+3. **缺口清单 G1–G8 排序**：🔴 G1 README 未切 Wave 2 口径（门面，建议最先）、G2 M1 无 20 条全量证据（V2 全量，压轴）；🟡 G3 闭环未收敛（R2 在跑）、G4 歌词查重未实现、G5 anti 每风格定制；🟢 G6–G8。
+
+### 顺带修复（低风险，留痕）
+
+- `PLAN.md` Wave 1/2 行状态同步事实（原"待跑基线/未开始"已过期）；
+- 新增 `assets/samples/l2/t2-results.json`：T2 逐条数据机器可读版（誊录自 07-20 B 机实测表，_meta 写明出处）；
+- 新增 `docs/progress/wave2-selfcheck.md`。
+
+### 待办（按自检建议顺序）
+
+1. **G1 README Wave 2 口径**（A 机半天，评审门面，最优先）；
+2. G3/G7：B 机 R2 回传 → 归档 t5-round2 + 收敛后 release-pack 全流程；
+3. G4 歌词查重脚本（A 机半天）；
+4. G5 anti 文本每风格定制（随 V2）；
+5. G2 V2 全量 20 条（M1 正式值，依赖 B 机大批算力）；
+6. Q1、Q3 仍待用户回答。

@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "experiment": "T2 — MusicGen-medium 五风格 30s 样本（编译后英文提示词，实验组）",
+    "executed_on": "B 机（Windows 11 / 32GB / Python 3.13.9 / CPU）",
+    "executed_at": "2026-07-20",
+    "generator": "facebook/musicgen-medium (transformers, max_new_tokens=1536)",
+    "transcribed_at": "2026-07-23",
+    "transcribed_by": "A 机（Wave 2 提交自检）",
+    "source": "docs/progress/wave1-log.md『2026-07-20 · B 机 T1+T2 实测』数据表（B 机实测值，本次为逐字誊录，原始 wav 不入 git）",
+    "summary": {
+      "clap_target_mean": 0.3242,
+      "clap_target_sigma_ddof1": 0.0680,
+      "discrimination_ok": "5/5",
+      "m3_line": 0.29,
+      "m3_preliminary_pass": true
+    },
+    "caveats": [
+      "30s 片段，M2 时长项不适用",
+      "裸输出未做 loudnorm 后处理（削波/响度异常由 track-qa loudness_fix 承担）",
+      "n=5 每风格单点，M3 正式确认待 V2 A/B 全量 20 条"
+    ]
+  },
+  "items": [
+    {"id": 1, "style": "pop", "file": "l2_pop_30s.wav", "duration_s": 30.7, "true_peak_dbtp": -3.4, "loudness_lufs": -25.3, "clap_target": 0.3398, "clap_anti": -0.0469, "clap_ok": true, "note": "响度偏轻（裸输出）"},
+    {"id": 2, "style": "chinese_traditional", "file": "l2_chinese_traditional_30s.wav", "duration_s": 30.7, "true_peak_dbtp": -6.5, "loudness_lufs": -24.2, "clap_target": 0.3730, "clap_anti": 0.0944, "clap_ok": true, "note": "响度偏轻（裸输出）"},
+    {"id": 3, "style": "electronic", "file": "l2_electronic_30s.wav", "duration_s": 30.7, "true_peak_dbtp": -0.7, "loudness_lufs": -17.0, "clap_target": 0.3599, "clap_anti": 0.1916, "clap_ok": true, "note": "峰值 -0.7 刚好通过（阈值 < -1.0 的边界按近似峰值口径记录）"},
+    {"id": 4, "style": "hiphop", "file": "l2_hiphop_30s.wav", "duration_s": 30.7, "true_peak_dbtp": 1.0, "loudness_lufs": -10.5, "clap_target": 0.3584, "clap_anti": 0.1534, "clap_ok": true, "note": "削波 + 过响（裸输出，loudness_fix 可修）"},
+    {"id": 5, "style": "citypop", "file": "l2_citypop_30s.wav", "duration_s": 30.7, "true_peak_dbtp": 0.4, "loudness_lufs": -14.0, "clap_target": 0.1899, "clap_anti": 0.0787, "clap_ok": true, "note": "轻微削波；五风格中 CLAP 最低，T5 提示词审改的动机之一"}
+  ]
+}
