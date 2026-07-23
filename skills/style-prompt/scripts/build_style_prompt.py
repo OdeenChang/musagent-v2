@@ -47,9 +47,14 @@ GENRE_PACKS = {
     },
     "city_pop": {
         "core": ["japanese city pop", "80s funk"],
-        "instruments": ["electric piano", "slap bass", "muted guitar chops"],
-        "exclude": ["trap", "growl", "edm drop"],
-        "vocal": "smooth nostalgic vocal",
+        # 2026-07-23 T5 R2 实证固化：v1→v2 提示词杠杆使 CLAP 0.2441→0.5703（过 0.29 线）。
+        # 依据：slap bass 强化为 funky slap bass groove 并提前；追加 80s 标志 tag；
+        # 与 references/style_tags.md city_pop 乐器库对齐。
+        "instruments": ["funky slap bass groove", "electric piano", "muted guitar chops",
+                        "gated reverb drums", "brass stabs"],
+        "exclude": ["trap", "growl", "edm drop", "lo-fi", "muffled"],
+        # R2 实证：MusicGen 器乐通道下人声描述为干扰 tag，删除后 CLAP 大涨
+        "vocal": None,
         "production": "polished retro production",
     },
 }
@@ -65,14 +70,16 @@ MOOD_EN = {  # 常见中文情绪 → 英文短语（未命中则原样附加，
 def build(brief: dict, lyrics: dict, fix: str | None) -> dict:
     genre = brief["genre"]
     pack = GENRE_PACKS[genre]
-    mood_en = [MOOD_EN.get(m, m) for m in brief.get("mood", [])[:2]]
+    # 无人值守链路防御（2026-07-23 M1-mini plan 实测暴露）：MOOD_EN 未覆盖的中文词
+    # （含 build_brief 占位词"待提炼"）不进入英文提示词，防 isascii 自检失败与 tag 污染。
+    mood_en = [m for m in (MOOD_EN.get(m, m) for m in brief.get("mood", [])[:2]) if m.isascii()]
 
-    parts = (pack["core"] + pack["instruments"][:4] + mood_en
-             + [pack["vocal"], pack["production"]])
+    parts = (pack["core"] + pack["instruments"][:5] + mood_en
+             + ([pack["vocal"]] if pack["vocal"] else []) + [pack["production"]])
     style_prompt = ", ".join(parts)
 
     exclude = list(pack["exclude"])
-    negative = "noise, clipping, lo-fi artifacts, off-key vocal"
+    negative = "noise, clipping, lo-fi artifacts, off-key vocal, muffled drums"
 
     if fix:  # 回环：CLAP 低分时核心 tag 前置重复加强；响度问题加 negative
         if "clap" in fix.lower() or "风格" in fix or "tag" in fix.lower():

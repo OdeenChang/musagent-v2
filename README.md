@@ -16,7 +16,7 @@
 | 比赛要求（方向一 · Wave 2） | 本仓库位置 | 状态 |
 |---|---|---|
 | **Skills：完整、有效、可运行** | [skills/](skills/) 五个 SKILL.md + 16 个可运行脚本 + 7 份参考文档，输入输出契约全管线对齐；**2026-07-23 本机复测 15 项全过**（语法 25/25、CLI 14/14、押韵 0.8696、重复度 0.0、提示词编译、整曲段计划 179.9s/8 段、响度补救 -9.8→-14.1 LUFS、封面/发布包双向校验，逐项记录见 [wave2-selfcheck.md §2](docs/progress/wave2-selfcheck.md)） | ✅ |
-| **核心业务逻辑功能闭环** | 单曲端到端真实闭环：brief → lyrics → style_prompt → 8 段生成 → 拼接 **184.1s 整曲** → QA → 归因 → v2 提示词，每环产出物在库可核对（[assets/track-ooden/](assets/track-ooden/)）。T5 R1 verdict=fail（CLAP 0.2441 < 0.29）为**真实未收敛状态**，已归因 prompt_weak 并产出 v2 提示词，R2 单变量对照执行中——迭代机制真实运转 | ✅（收敛进行中） |
+| **核心业务逻辑功能闭环** | 单曲端到端真实闭环：brief → lyrics → style_prompt → 8 段生成 → 拼接 **184.1s 整曲** → QA → 归因 → v2 提示词 → **R2 收敛 pass**（CLAP 0.2441→**0.5703**，+0.33 过 0.29 线，seed 链不变单变量归因），每环产出物在库可核对（[assets/track-ooden/](assets/track-ooden/)）。v2 提示词杠杆已**固化回编译器**（重编译与手工 v2 逐字一致）；T6 旋律接力引擎杠杆双指标失败，如实留痕（[三轮对照分析](assets/track-ooden/t5-t6-compare.md)） | ✅ 已收敛 |
 | **按 Specs 评测标准经测试** | T3 基线 20 条实测定稿：CLAP 均值 **0.0991** / σ=0.1909 → M3 通过线 **0.2900**（[baseline-report.md](assets/baseline/baseline-report.md)）；T2 编译组 5 条均值 **0.3242 ≥ 0.2900 → M3 初步达成**（[t2-results.json](assets/samples/l2/t2-results.json)）；阈值校准落地 `run_qa.py` `CLAP_THRESHOLD = 0.29`（留痕 [baseline_clap.md](skills/track-qa/references/baseline_clap.md)） | ✅ 初步达成 |
 | **产品原型（Prototype）跑通** | ① CLI 原型：五技能脚本链即 CLI 管线，全部可运行；② 最小界面 [web/showcase/](web/showcase/)（React+Vite）：2026-07-23 `npm run build` 复验通过，展示页已接 T5 真实数据 | ✅ |
 | 工作流文档 / 关键模块说明 | [3.1 系统架构 / 3.2 业务流程图](#三核心业务逻辑) + [PLAN.md](PLAN.md) + 各 SKILL.md 契约与 references | ✅ |
@@ -249,11 +249,15 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 - [x] **T3 裸提示词基线定稿（2026-07-22，B 机）**：20 条均值 **0.0991** / σ=0.1909 → **M3 通过线 0.2900**；T2 0.3242 ≥ 0.2900 → **M3 初步达成**（[baseline-report.md](assets/baseline/baseline-report.md)；正式确认待 V2 全量）
 - [x] 阈值校准落地：`run_qa.py` `CLAP_THRESHOLD = 0.29`（校准留痕 [baseline_clap.md](skills/track-qa/references/baseline_clap.md)）
 - [x] 整曲管线 `run_fulltrack.py`：段计划 + 等功率交叉淡化 + loudnorm 后处理 + stitch_report；`--melody-chain` 旋律接力模式（T6，针对段落断点问题的正交验证）
-- [x] **T5 单曲端到端真实闭环（2026-07-22，B 机）**：8 段生成 → 整曲 **184.1s**，硬指标全过；CLAP 0.2441 < 0.29 → verdict=fail → 归因 prompt_weak → v2 提示词（[t5-round1/](assets/track-ooden/t5-round1/)）；R2 单变量对照执行中——如实呈现迭代过程
+- [x] **T5 单曲端到端闭环收敛（2026-07-22 R1 → 07-23 R2，B 机）**：8 段生成 → 整曲 **184.1s**，硬指标全过；R1 CLAP 0.2441 < 0.29 → verdict=fail → 归因 prompt_weak → v2 提示词 → **R2 CLAP 0.5703 收敛 pass（+0.3262，seed 链不变单变量归因）**（[t5-round1/](assets/track-ooden/t5-round1/) → [t5-round2/](assets/track-ooden/t5-round2/)）
+- [x] **T6 旋律接力引擎实验（2026-07-23，失败留痕）**：musicgen-melody 接力模式 CLAP 0.0061 + 爆音 8040 clicks，引擎杠杆在当前形态不可行，不再追加轮次；三轮单变量对照分析 [t5-t6-compare.md](assets/track-ooden/t5-t6-compare.md)
+- [x] **v2 提示词杠杆固化回编译器（2026-07-23）**：`build_style_prompt.py` city_pop 包更新，重编译输出与手工 v2 逐字一致，四风格回归通过；顺带修复 M1-mini plan 实测暴露的两个链路 bug（electronic 结构校验、情绪占位词污染）
 - [x] **Wave 2 提交自检（2026-07-23）**：15 项评审点 ✅10 / 🟡1 / ❌3（其中 1 项本次已修）；15 项轻量实测全过（[wave2-selfcheck.md](docs/progress/wave2-selfcheck.md)）
 - [x] M4 歌词查重落地（2026-07-23）：`dedup_check.py` 8 字滑窗片段比对常见歌词语料，T5 真实歌词实测 0 命中 PASS
-- [ ] T5 R2 收敛归档 / T6 旋律接力验证（B 机执行中）
-- [ ] **M1 全量：V2 20 条整曲 A/B**（压轴，依赖算力排期；可先跑 30s 片段版 M1-mini 摸底）
+- [ ] **用户人评 R2**（断点感 vs R1 是否改善，重点 94.8s 缺口）→ 补 t5-round2/human_review.md
+- [ ] G7：用 R2 的 pass qa_report 端到端跑 release-pack 全流程
+- [ ] **M1-mini 摸底（B 机执行中）**：20 条 × 10s 片段，任务书 [docs/m1-mini-teammate-brief.md](docs/m1-mini-teammate-brief.md)，结果决定 V2 全量排期
+- [ ] **M1 全量：V2 20 条整曲 A/B**（压轴，依赖 M1-mini 结果排期）
 - [ ] Wave 3：对话式交互 + 封面/物料链 + 作品展示页
 
 ## 十、参赛信息

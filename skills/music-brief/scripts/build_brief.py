@@ -30,12 +30,33 @@ DEFAULTS = {
     "guofeng": {"bpm_range": [65, 95], "key": "D major pentatonic",
                 "structure": ["intro", "verse1", "chorus1", "verse2", "chorus2", "instrumental", "chorus3", "outro"]},
     "electronic": {"bpm_range": [120, 135], "key": "A minor",
-                   "structure": ["intro", "buildup", "drop", "breakdown", "drop", "outro"]},
+                   # 2026-07-23 修复（M1-mini plan 实测暴露）：原结构无 chorus/hook，过不了 validate_brief
+                   "structure": ["intro", "buildup", "hook1", "drop", "breakdown", "hook2", "drop", "outro"]},
     "hiphop": {"bpm_range": [75, 95], "key": "C minor",
                "structure": ["intro", "verse1", "hook1", "verse2", "hook2", "bridge", "hook3", "outro"]},
     "city_pop": {"bpm_range": [95, 115], "key": "A major",
                  "structure": ["intro", "verse1", "chorus1", "verse2", "chorus2", "bridge", "chorus3", "outro"]},
 }
+
+# 2026-07-23 新增（M1-mini 无人值守链路实测）：关键词情绪抽取，命中即填入；未命中保持占位待 AI 审改。
+# value 须为 build_style_prompt.MOOD_EN 已收录的中文 key，保证下游可映射为英文短语。
+MOOD_KEYWORDS = {
+    "孤独": "孤独", "怀旧": "怀旧", "复古": "怀旧", "热血": "热血", "狂欢": "热血",
+    "治愈": "治愈", "悲伤": "悲伤", "失恋": "悲伤", "伤感": "悲伤", "emo": "悲伤",
+    "甜": "甜美", "初恋": "甜美", "梦境": "甜美", "燃": "燃",
+    "chill": "chill", "慵懒": "chill", "松弛": "chill", "夜驾": "chill",
+}
+
+
+def detect_mood(text: str) -> list:
+    t = text.lower()
+    out = []
+    for k, m in MOOD_KEYWORDS.items():
+        if k.lower() in t and m not in out:
+            out.append(m)
+        if len(out) == 2:
+            break
+    return out or ["待提炼"]
 
 
 def detect_genre(text: str) -> tuple:
@@ -63,7 +84,7 @@ def main() -> int:
         "title_candidates": ["待定1", "待定2", "待定3"],  # AI 审改时替换
         "genre": genre,
         "sub_genre": sub or genre,
-        "mood": ["待提炼"],
+        "mood": detect_mood(args.raw_input),
         "theme": args.raw_input,
         "bpm_range": d["bpm_range"],
         "key": d["key"],

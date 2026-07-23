@@ -677,3 +677,43 @@ R1（独立引擎 + v1 提示词）→ R2（独立引擎 + v2 提示词）→ T6
 3. **G2 V2 全量 20 条**（M1 正式值唯一来源，🔴 压轴；可先跑 30s 片段版 M1-mini 摸底再排整曲）；
 4. G8：下一里程碑新建 wave2-log.md 承接；
 5. Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-23 · T5 R2 收敛 pass + T6 失败留痕：回传归档、v2 固化、M1-mini 任务包发出
+
+### 背景
+
+B 机双包回传：t5_handoff_20260723_1434（R2，v2 提示词×独立引擎）、t5_handoff_20260723_1757（T6，v2 提示词×旋律接力）。按预定链路：归档 → 断点客观复测 → 三轮对照 → v2 固化编译器 → M1-mini 任务包。
+
+### 核心结果（三轮单变量，seed 链 20260722–29 一致）
+
+| 轮 | 杠杆 | CLAP（线 0.29） | 硬指标 | 断点 clicks | verdict |
+|---|---|---|---|---|---|
+| R1 | v1 提示词 | 0.2441 ❌ | 全过 | 30 | fail（归因 prompt_weak） |
+| R2 | v2 提示词 | **0.5703 ✅ +0.3262** | 全过 | 55（94.8s 近静默缺口） | **pass** |
+| T6 | 旋律接力引擎 | 0.0061 ❌ | 全过 | **8040** | 候选 fail |
+
+- **G3 关闭**：归因回环真实收敛（fail→归因→v2→pass），fix_suggestion 指哪打哪；
+- **T6 方向判死**：chromagram 条件冲淡风格（CLAP≈随机）且引入采样级爆音，不再追加轮次，留痕价值=引擎/提示词杠杆效果被单变量分离；
+- 断点主矛盾仍是内容级，待人评 R2（重点 94.8s 缺口）后定下一杠杆（加长淡化/段首静默裁剪/段落后缀）。
+
+### 完成
+
+1. **归档**：`assets/track-ooden/t5-round2/`、`t6-chain/` 各三件套（stitch/qa/boundary），T6 合并版 qa_report 原样入库未改动；`t5-t6-compare.md` 三轮对照分析；
+2. **v2 杠杆固化编译器**：`build_style_prompt.py` city_pop 包（funky slap bass groove 前置强化 + gated reverb drums/brass stabs + 删人声干扰 tag + exclude 追加 lo-fi/muffled + negative 追加 muffled drums + instruments[:5] + vocal 可空）；重编译与手工 v2 **逐字一致**（style_prompt/exclude/negative 三同），四风格回归 exit 0；`style_tags.md` 同步；
+3. **M1-mini plan 实测顺带修复两个链路 bug**（诚实留痕，均为无人值守链路的真实缺陷）：
+   - `build_brief.py` electronic 默认结构无 chorus/hook 过不了 validate_brief → 改 hook1/hook2 结构；新增关键词情绪抽取（占位词"待提炼"下游会污染英文提示词）；
+   - `build_style_prompt.py` 情绪词防御：非 ASCII（未映射中文/占位词）不入提示词；
+   - 修复后 M1-mini plan 20/20 编译通过；关键词表冻结（不调表防过拟合测试集）；
+4. **M1-mini 任务包发出**：`assets/baseline/m1_mini_run.py` 驱动（断点续跑、结果逐条落盘、--plan-only 可无 torch 验证）+ `docs/m1-mini-teammate-brief.md` 任务书 + m1-mini-handoff.zip（13 文件）→ 用户转发 B 机；规格：20 条 × 10s × 1 候选 ≈ 3–4h，判定 CLAP≥0.29；
+5. README：对照表闭环行改"✅ 已收敛"，进展章补 R2 收敛/T6 留痕/v2 固化/M1-mini 执行中；
+6. 试听件（未入库）：工作区 `试听-T5R2-T6/` 两个 m4a（R2 pass / T6 fail）。
+
+### 待办
+
+1. **用户人评 R2** → 补 t5-round2/human_review.md，定断点下一杠杆；
+2. G7：R2 pass qa_report 端到端跑 release-pack（封面→物料→validate_pack）；
+3. M1-mini 回传 → 分析 pass_rate/风格分布 → 排 V2 全量（≥60% 直接排 / 40–60% 修短板 / <40% 回炉提示词）；
+4. V2 全量 20 条整曲（M1 正式值，压轴）；
+5. Q1、Q3 仍待用户回答。

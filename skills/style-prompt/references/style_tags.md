@@ -54,10 +54,11 @@
 ## city_pop（City Pop）
 
 - 核心：japanese city pop, 80s funk
-- 乐器：electric piano, slap bass, muted guitar chops, brass stabs, gated reverb drums
+- 乐器：funky slap bass groove, electric piano, muted guitar chops, gated reverb drums, brass stabs（2026-07-23 T5 R2 实证排序与强化，CLAP 0.2441→0.5703）
 - 情绪：neon night drive, lazy afternoon, retro heartbreak, coastal breeze
 - 制作：polished retro production, tape warmth, glossy sheen
-- 排除：trap, growl, edm drop, distorted guitar
+- 排除：trap, growl, edm drop, distorted guitar, lo-fi, muffled
+- 人声：MusicGen 器乐通道下**人声 tag 为干扰项**（R2 实证删除后 CLAP 大涨），器乐生成不要加 vocal 描述
 - 示例：
   1. "Japanese city pop, 80s funk groove, e-piano, slap bass, retro sheen"
   2. "City pop night drive, neon coastline mood, funky bass, smooth vocal"

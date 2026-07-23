@@ -1,0 +1,30 @@
+{
+  "brief_id": "brief-20260721-oden",
+  "round": 2,
+  "max_rounds": 3,
+  "clap_threshold": 0.29,
+  "candidates": [
+    {
+      "audio_path": "outputs\\brief-20260721-oden-r2\\full_track.wav",
+      "duration_sec": 184.1,
+      "duration_pass": true,
+      "true_peak_dbtp": -1.5,
+      "peak_pass": true,
+      "loudness_lufs": -14.6,
+      "loudness_pass": true,
+      "overall_pass": true,
+      "loudness_fixed": false,
+      "clap_style_score": 0.5703,
+      "clap_pass": true
+    }
+  ],
+  "selected_index": 0,
+  "selected_audio_path": "outputs\\brief-20260721-oden-r2\\full_track.wav",
+  "verdict": "pass",
+  "failure_attribution": {
+    "category": null,
+    "route_to": null,
+    "reason": null,
+    "fix_suggestion": null
+  }
+}
