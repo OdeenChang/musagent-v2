@@ -115,6 +115,61 @@ def crossfade_concat(segments, sr: int, xfade_ms: int):
     return out
 
 
+def crossfade_concat_beat_aligned(segments, sr: int, xfade_ms: int):
+    """节拍相位对齐的交叉淡化拼接（--beat-align，2026-07-23 针对人评"断点过度不自然"）。
+
+    原理：独立生成各段 BPM 一致（实测 8 段均 104.2，σ0），但段首节拍相位任意——
+    接缝处鼓点网格跳变是"切歌感"主因。本函数对每个接缝：估出 A 尾/B 头的节拍时间与
+    周期，把该接缝的重叠长度在 ±0.5 拍内微调 δ，使 B 的首拍落在 A 节拍网格的下一拍上。
+    诚实边界：beat_track 对生成音频是估计值；节拍检出不足时该接缝回退 δ=0 并留痕。
+    返回 (拼接结果, joints_log)。"""
+    import numpy as np
+    import librosa
+
+    def beat_info(y):
+        """(period_sec, [beat_times_sec])；检出失败返回 (None, [])。"""
+        if len(y) < sr * 4:
+            return None, []
+        try:
+            tempo, frames = librosa.beat.beat_track(y=y, sr=sr, units="time")
+            times = [float(t) for t in np.atleast_1d(frames)]
+            period = 60.0 / float(np.atleast_1d(tempo)[0])
+            return period, times
+        except Exception:  # noqa: BLE001
+            return None, []
+
+    xf = int(sr * xfade_ms / 1000)
+    out = segments[0]
+    joints = []
+    for idx, seg in enumerate(segments[1:], 1):
+        period, times_a = beat_info(out[-min(len(out), int(8 * sr)):])
+        _, times_b = beat_info(seg[: min(len(seg), int(8 * sr))])
+        log = {"joint_index": idx, "shift_sec": 0.0, "period_sec": round(period, 3) if period else None}
+        k = min(xf, len(out), len(seg))
+        if period and times_a and times_b and k > 0:
+            tail_off = len(out) - min(len(out), int(8 * sr))
+            t_a = tail_off / sr + times_a[-1]      # A 最后一拍（绝对秒）
+            t_b = times_b[0]                        # B 第一拍（相对 B 头秒）
+            base = len(out) / sr + t_b - t_a        # δ=0 时 B 首拍距 A 末拍
+            m = round((base - xfade_ms / 1000) / period)
+            max_shift = min(0.5 * period, 0.4 * k / sr)
+            shift = max(-max_shift, min(max_shift, base - m * period - xfade_ms / 1000))
+            k = max(1, min(int(xf + shift * sr), len(out), len(seg)))
+            log["shift_sec"] = round(shift, 3)
+        else:
+            log["fallback"] = "节拍检出不足，δ=0"
+        if k <= 0:
+            out = np.concatenate([out, seg])
+        else:
+            t = np.linspace(0, math.pi / 2, k)
+            fade_out, fade_in = np.cos(t) ** 2, np.sin(t) ** 2
+            mixed = out[-k:] * fade_out + seg[:k] * fade_in
+            out = np.concatenate([out[:-k], mixed, seg[k:]])
+        log["overlap_sec"] = round(k / sr, 2)
+        joints.append(log)
+    return out, joints
+
+
 def trim_silence_edges(seg, sr: int, thresh_db: float, pad_ms: int, fade_ms: int = 20):
     """段首/段尾静默裁剪：10ms 窗 RMS < thresh_db 判静默；保留 pad_ms 呼吸边；
     切点加 fade_ms 余弦淡入/淡出防爆音。返回 (裁剪后数组, lead_sec, trail_sec)。
@@ -211,6 +266,8 @@ def main() -> int:
                     help="裁剪后保留呼吸边毫秒数，默认 80")
     ap.add_argument("--restitch-from", type=Path,
                     help="免生成重拼：从既有 seg_*.wav 目录取分段（无 torch 依赖）")
+    ap.add_argument("--beat-align", action="store_true",
+                    help="接缝节拍相位对齐（±0.5 拍内微调重叠），针对断点过度不自然")
     args = ap.parse_args()
 
     model_name = args.model or ("facebook/musicgen-melody" if args.melody_chain
@@ -302,7 +359,13 @@ def main() -> int:
                   + (f"（裁首 {trim_lead:.2f}s 尾 {trim_trail:.2f}s）" if args.trim_silence else ""),
                   flush=True)
 
-    full = crossfade_concat(segments, sr, args.crossfade_ms)
+    align_log = None
+    if args.beat_align:
+        full, align_log = crossfade_concat_beat_aligned(segments, sr, args.crossfade_ms)
+        shifts = [j["shift_sec"] for j in align_log]
+        print(f"[fulltrack] 节拍对齐接缝微调：{shifts}（秒，±0.5 拍内）", flush=True)
+    else:
+        full = crossfade_concat(segments, sr, args.crossfade_ms)
     raw_path = args.outdir / "full_track_raw.wav"
     if args.restitch_from:
         write_wav_pcm16(raw_path, full, sr)
@@ -347,6 +410,7 @@ def main() -> int:
               "trim_silence": {"enabled": args.trim_silence,
                                "threshold_db": args.trim_threshold_db,
                                "pad_ms": args.trim_pad_ms},
+              "beat_align": {"enabled": args.beat_align, "joints": align_log},
               "raw_path": str(raw_path), "final_path": str(final_path),
               "post_probe": probe,
               "note": note}
