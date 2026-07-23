@@ -257,6 +257,8 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 - [x] **用户人评 R2（2026-07-23）**："明显向接上靠拢，但还是衔接不上"——内容级改善同向验证，瓶颈转向工艺级（94.8s 段首静默缺口）；断点下一杠杆定为**拼接前静默裁剪**（[t5-round2/human_review.md](assets/track-ooden/t5-round2/human_review.md)）
 - [x] **G7 release-pack 端到端打通（2026-07-23）**：首个真实 pass 数据驱动全链——封面（图像生成原图 → gen_cover 缩放校验 3000²px）→ 元数据（照抄实测 184.1s / -14.6 LUFS）→ 三平台文案 → **validate_pack 校验通过**（[t5-release/](assets/track-ooden/t5-release/)）
 - [x] **拼接工艺改进落地（2026-07-23）**：`run_fulltrack.py` 新增 `--trim-silence` 段首/段尾静默裁剪（默认关闭保单变量，V2 建议开启）+ `--restitch-from` 免生成重拼（无 torch 依赖）；R2 分段离线验证：verse2 尾 4.89s 静默精准裁剪，**94.8s 缺口（56.1 dB 阶跃）消除 → 新接缝 1.8 dB 平滑**，其余 6 接缝逐值不变，无裁剪 restitch 与 B 机质检逐项一致（[restitch-validation/](assets/track-ooden/t5-round2/restitch-validation/)）
+- [x] **`--beat-align` 节拍对齐人评终审通过（2026-07-23）**：第二轮人评"节奏不统一"定位为节拍相位（八段 BPM 实测全 104.2 σ=0），接缝 ±0.5 拍微调对齐后第三轮人评"大大进步"；剩余接缝可辨为段落织体差异，转生成侧杠杆
+- [ ] **T5 R3 groove-lock 单变量实验（任务书就绪，排队 M1-mini 后上 B 机）**：段后缀织体锚 `--groove-lock` 已落地并双向回归；判定=人评终审 + CLAP≥0.29 护栏（[t5-r3-teammate-brief.md](docs/t5-r3-teammate-brief.md)）
 - [ ] **M1-mini 摸底（B 机执行中）**：20 条 × 10s 片段，任务书 [docs/m1-mini-teammate-brief.md](docs/m1-mini-teammate-brief.md)，结果决定 V2 全量排期
 - [ ] **M1 全量：V2 20 条整曲 A/B**（压轴，依赖 M1-mini 结果排期）
 - [ ] Wave 3：对话式交互 + 封面/物料链 + 作品展示页

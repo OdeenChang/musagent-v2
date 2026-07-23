@@ -69,6 +69,11 @@ SECTION_PROMPT_SUFFIX = {
     "pre-chorus": "pre-chorus, rising anticipation",
 }
 
+# --groove-lock 织体锚定语（2026-07-23 R3 新增，针对第三轮人评"段落风格不一样、接缝可辨"）：
+# 段后缀保留能量弧线词（intro soft / chorus full energy 等不变），追加全段一致的织体锚，
+# 引导鼓组与 bass 走向跨段连续。生成侧单变量杠杆：R3 与 R2 仅后缀差异，seed 链不动。
+GROOVE_LOCK_ANCHOR = "same drum groove and bass line, consistent instrumentation throughout"
+
 
 def section_kind(name: str) -> str:
     for k in ("verse", "chorus", "hook", "bridge", "buildup", "drop",
@@ -78,7 +83,8 @@ def section_kind(name: str) -> str:
     return "verse"
 
 
-def build_plan(style: dict, brief: dict, target_sec: float, xfade_ms: int) -> list:
+def build_plan(style: dict, brief: dict, target_sec: float, xfade_ms: int,
+               groove_lock: bool = False) -> list:
     structure = brief.get("structure") or ["intro", "verse1", "chorus1", "verse2",
                                            "chorus2", "bridge", "chorus3", "outro"]
     n = len(structure)
@@ -89,11 +95,14 @@ def build_plan(style: dict, brief: dict, target_sec: float, xfade_ms: int) -> li
     for i, sec in enumerate(structure):
         dur = min(max(unit * weights[i], MIN_SEC), MAX_SEC)
         kind = section_kind(sec)
+        suffix = SECTION_PROMPT_SUFFIX[kind]
+        if groove_lock:
+            suffix = f"{suffix}, {GROOVE_LOCK_ANCHOR}"
         plan.append({
             "index": i, "section": sec, "kind": kind,
             "duration_sec": round(dur, 1),
             "max_new_tokens": int(dur * TOKENS_PER_SEC),
-            "prompt": f"{style['style_prompt']}, {SECTION_PROMPT_SUFFIX[kind]}",
+            "prompt": f"{style['style_prompt']}, {suffix}",
         })
     return plan
 
@@ -235,8 +244,9 @@ def load_segments_from_dir(src: Path):
     return segs, srs[0], [f.name for f in files]
 
 
-def cmd_plan_only(style: dict, brief: dict, target: float, xfade_ms: int) -> int:
-    plan = build_plan(style, brief, target, xfade_ms)
+def cmd_plan_only(style: dict, brief: dict, target: float, xfade_ms: int,
+                  groove_lock: bool = False) -> int:
+    plan = build_plan(style, brief, target, xfade_ms, groove_lock)
     total = sum(p["duration_sec"] for p in plan) - (len(plan) - 1) * xfade_ms / 1000
     print(json.dumps({"target_sec": target, "est_total_sec": round(total, 1),
                       "segments": plan}, ensure_ascii=False, indent=2), flush=True)
@@ -268,6 +278,8 @@ def main() -> int:
                     help="免生成重拼：从既有 seg_*.wav 目录取分段（无 torch 依赖）")
     ap.add_argument("--beat-align", action="store_true",
                     help="接缝节拍相位对齐（±0.5 拍内微调重叠），针对断点过度不自然")
+    ap.add_argument("--groove-lock", action="store_true",
+                    help="段后缀追加全段一致织体锚（鼓组/bass 跨段连续），R3 单变量杠杆")
     args = ap.parse_args()
 
     model_name = args.model or ("facebook/musicgen-melody" if args.melody_chain
@@ -275,13 +287,13 @@ def main() -> int:
     style = json.loads(args.style.read_text(encoding="utf-8"))
     brief = json.loads(args.brief.read_text(encoding="utf-8"))
     if args.plan_only:
-        return cmd_plan_only(style, brief, args.target_sec, args.crossfade_ms)
+        return cmd_plan_only(style, brief, args.target_sec, args.crossfade_ms, args.groove_lock)
     if not args.outdir:
         print("ERROR: 非 --plan-only 模式必须给 --outdir", file=sys.stderr)
         return 2
     args.outdir.mkdir(parents=True, exist_ok=True)
 
-    plan = build_plan(style, brief, args.target_sec, args.crossfade_ms)
+    plan = build_plan(style, brief, args.target_sec, args.crossfade_ms, args.groove_lock)
     print(f"[fulltrack] {len(plan)} 段，目标 {args.target_sec}s，交叉淡化 {args.crossfade_ms}ms"
           f"{'，旋律接力 ctx=' + str(args.chain_context_sec) + 's' if args.melody_chain else ''}",
           flush=True)
@@ -411,6 +423,8 @@ def main() -> int:
                                "threshold_db": args.trim_threshold_db,
                                "pad_ms": args.trim_pad_ms},
               "beat_align": {"enabled": args.beat_align, "joints": align_log},
+              "groove_lock": {"enabled": args.groove_lock,
+                              "anchor": GROOVE_LOCK_ANCHOR if args.groove_lock else None},
               "raw_path": str(raw_path), "final_path": str(final_path),
               "post_probe": probe,
               "note": note}

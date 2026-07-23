@@ -807,3 +807,25 @@ B 机双包回传：t5_handoff_20260723_1434（R2，v2 提示词×独立引擎�
 2. M1-mini 回传 → 分析 → V2 全量任务书（命令候选：--trim-silence [--beat-align]）；
 3. 接缝爆音类/能量类代理指标剩余瑕疵：随 V2 再评估；
 4. Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-23 · 第三轮人评"大大进步，接缝因风格差异可辨"——--groove-lock 落地 + R3 任务书就绪
+
+### 人评终审结论
+
+- **--beat-align 通过**："在之前的基础上大大进步"——节拍相位对齐锁入 V2 候选命令；
+- 剩余接缝可辨 = 段落间风格/织体差异；离线工艺杠杆（裁剪/对齐/淡化）全部用尽，转生成侧。
+
+### 完成
+
+1. **`--groove-lock`（run_fulltrack.py）**：段后缀保留能量弧线词，追加全段一致织体锚 `same drum groove and bass line, consistent instrumentation throughout`；默认关闭，双向 plan 回归过（带锚/无锚均 8 段 179.9s）；stitch_report 记 groove_lock 配置留痕；
+2. **T5 R3 任务书**（[docs/t5-r3-teammate-brief.md](../t5-r3-teammate-brief.md)）+ 任务包 t5-r3-handoff.zip（11 文件）：严格单变量（同 v2 提示词/同 seed 链/同段计划，仅后缀差异），拼接起用 `--trim-silence --beat-align`；判定=人评终审 + CLAP≥0.29 护栏，失败照实回传；**排队在 M1-mini 完成后执行**；
+3. 人评归档：t5-round2/human_review.md 追加第三轮记录；README 进展同步。
+
+### 待办（当前战线收敛）
+
+1. M1-mini 回传 → 分析 pass_rate → 决定 V2 全量排期；
+2. R3 上 B 机（M1-mini 后）→ 人评终审 → 锁定 V2 全量最终命令（--trim-silence --beat-align [--groove-lock]）；
+3. V2 全量 20 条整曲（M1 正式值，压轴）；
+4. Q1、Q3 仍待用户回答。
