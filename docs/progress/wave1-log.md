@@ -642,3 +642,38 @@ R1（独立引擎 + v1 提示词）→ R2（独立引擎 + v2 提示词）→ T6
 4. G5 anti 文本每风格定制（随 V2）；
 5. G2 V2 全量 20 条（M1 正式值，依赖 B 机大批算力）；
 6. Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-23 · 缺口 G1+G4 落地：README 切 Wave 2 口径 + M4 查重脚本实测入库
+
+### 背景
+
+按今早自检报告建议顺序，本轮完成两个零算力缺口：G1（🔴 评审门面）与 G4（🟡 evaluation.md 承诺 Wave 2 交付）。G2（V2 全量 20 条）仍压轴待 B 机算力；G3 等 R2 回传。
+
+### 完成
+
+1. **G1 README v1.0 → v1.1（Wave 2 提交中 · 2026-07-23）**：
+   - 「评审导航」整表切换为 Wave 2 口径，7 行逐条对评审重点：Skills 完整有效可运行（16 脚本+7 参考，复测 15 项全过）/ 核心业务闭环（T5 全链真实产出物，fail 闭环迭代如实呈现）/ 按 Specs 评测标准（T3→M3 线 0.2900、T2 0.3242 初步过线、阈值校准留痕）/ 原型（CLI 链 + web/showcase build 通过接真实数据）/ 工作流文档 / 演示链接（运行说明.md）/ **M1 ≥70% 标 ❌ 待补并注明 V2 压轴计划**（诚实口径，不包装）；
+   - 「九、项目进展」按 Wave 1 / Wave 2 分段重写：Wave 1 五条压缩归档；Wave 2 新增 T2/T3/M3 初步达成、阈值校准、run_fulltrack（含 --melody-chain）、T5 真实 fail 闭环、自检 15 项、M4 查重落地，未完成项（R2/T6、M1 全量、Wave 3）如实标注。
+2. **G4 M4 歌词查重落地**：
+   - 新增 `skills/lyric-craft/scripts/dedup_check.py`：歌词与语料统一归一化 → 8 字滑窗 n-gram 比对 → 命中区间合并计 `dup_rate`，暂定阈值 ≤0.10（待 V2 校准），退出码 0/1/2 与 rhyme_check 对齐，`--json/--corpus/--n/--threshold` 可调；
+   - 新增 `references/common_lyrics_corpus.txt`：60 条高传唱度片段，文件头诚实注明「方法验证级小样本、可扩展」；
+   - **双向冒烟全过**：T5 真实歌词 0/203 字符命中 **PASS**（exit 0）；含「夜空中最亮的星能否听清」夹具 dup_rate=0.22 判 **FAIL**（exit 1），命中片段与语料来源均正确定位；
+   - `skills/lyric-craft/SKILL.md` 同步：质量标准清单新增查重自检项，交付状态补 dedup_check.py 条目（脚本 15→16，参考 6→7）。
+
+### 实测记录（本机 CPU · Python 3.12.13）
+
+| 项 | 结果 |
+|---|---|
+| dedup_check --help | OK |
+| dedup_check assets/track-ooden/lyrics.json | dup_rate=0.0（0/203）PASS，exit 0 |
+| dedup_check 复刻夹具（/tmp） | dup_rate=0.22（11/50）FAIL，exit 1，定位「夜空中最亮的星能否听清」 |
+
+### 待办（顺延自检建议顺序）
+
+1. G3/G7：B 机 R2 回传 → 归档 t5-round2；收敛到 pass 后用真实 qa_report 端到端跑 release-pack；
+2. G5 anti 文本每风格定制（随 V2 验证）；
+3. **G2 V2 全量 20 条**（M1 正式值唯一来源，🔴 压轴；可先跑 30s 片段版 M1-mini 摸底再排整曲）；
+4. G8：下一里程碑新建 wave2-log.md 承接；
+5. Q1、Q3 仍待用户回答。

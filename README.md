@@ -5,26 +5,23 @@
 参赛赛道：AIGC 技术赛道 · 音乐大模型子赛道
 参赛方向：方向一 · 研发 AI 智能体工具
 参赛身份：个人
-版本：v1.0（Wave 1） · 2026-07-19
+版本：v1.1（Wave 2 提交中） · 2026-07-23
 
 > 详细文档导航：评测细则 [docs/evaluation.md](docs/evaluation.md) ｜ 工具集 [docs/toolset.md](docs/toolset.md) ｜ 总体规划 [PLAN.md](PLAN.md) ｜ 技能设计 [skills/](skills/) ｜ 阶段记录 [docs/progress/](docs/progress/)
 
 ---
 
-## 评审导航：提交要求对照表
+## 评审导航：提交要求对照表（Wave 2）
 
-| 比赛要求（方向一 · Wave 1） | 本仓库位置 | 状态 |
+| 比赛要求（方向一 · Wave 2） | 本仓库位置 | 状态 |
 |---|---|---|
-| 需求描述 | [一、项目概述](#一项目概述) 1.2 | ✅ |
-| 目标用户 | 1.3 | ✅ |
-| 核心功能 | [三、核心业务逻辑](#三核心业务逻辑) + [四、产品需求规格](#四产品需求规格)（FR1–FR6） | ✅ |
-| 评测方法 | [五、评测标准](#五评测标准) + [docs/evaluation.md](docs/evaluation.md)（20 条测试集全文、测量方法、记录表） | ✅ |
-| 本轮准备验证的关键能力 | [九、项目进展](#九项目进展)：V1–V3，其中 **V3 质检工具链已实测通过**（2026-07-20，证据 [assets/v3-check/](assets/v3-check/)） | ✅ 已验证 1/3 |
-| 工具集 | [docs/toolset.md](docs/toolset.md)（生成双通道设计） | ✅ |
-| 流程图 | 3.1 系统架构图 / 3.2 核心业务流程图 | ✅ |
-| 逐轮迭代计划 | [九、项目进展](#九项目进展) + [PLAN.md](PLAN.md)（阶段计划、风险、决策记录） | ✅ |
-| Wave 2 前瞻：Skills 设计+骨架 | [skills/](skills/) 五个 SKILL.md + 13 个可运行脚本/6 份参考文档，**本地冒烟 12/12 通过**（2026-07-21） | ✅ 超前完成 |
-| 演示链接 | Wave 1 非必需；可运行工具链证据：[audio_probe.py](assets/v3-check/audio_probe.py) + [实测质检报告](assets/v3-check/qa-report-sample.json) | ➖ |
+| **Skills：完整、有效、可运行** | [skills/](skills/) 五个 SKILL.md + 16 个可运行脚本 + 7 份参考文档，输入输出契约全管线对齐；**2026-07-23 本机复测 15 项全过**（语法 25/25、CLI 14/14、押韵 0.8696、重复度 0.0、提示词编译、整曲段计划 179.9s/8 段、响度补救 -9.8→-14.1 LUFS、封面/发布包双向校验，逐项记录见 [wave2-selfcheck.md §2](docs/progress/wave2-selfcheck.md)） | ✅ |
+| **核心业务逻辑功能闭环** | 单曲端到端真实闭环：brief → lyrics → style_prompt → 8 段生成 → 拼接 **184.1s 整曲** → QA → 归因 → v2 提示词，每环产出物在库可核对（[assets/track-ooden/](assets/track-ooden/)）。T5 R1 verdict=fail（CLAP 0.2441 < 0.29）为**真实未收敛状态**，已归因 prompt_weak 并产出 v2 提示词，R2 单变量对照执行中——迭代机制真实运转 | ✅（收敛进行中） |
+| **按 Specs 评测标准经测试** | T3 基线 20 条实测定稿：CLAP 均值 **0.0991** / σ=0.1909 → M3 通过线 **0.2900**（[baseline-report.md](assets/baseline/baseline-report.md)）；T2 编译组 5 条均值 **0.3242 ≥ 0.2900 → M3 初步达成**（[t2-results.json](assets/samples/l2/t2-results.json)）；阈值校准落地 `run_qa.py` `CLAP_THRESHOLD = 0.29`（留痕 [baseline_clap.md](skills/track-qa/references/baseline_clap.md)） | ✅ 初步达成 |
+| **产品原型（Prototype）跑通** | ① CLI 原型：五技能脚本链即 CLI 管线，全部可运行；② 最小界面 [web/showcase/](web/showcase/)（React+Vite）：2026-07-23 `npm run build` 复验通过，展示页已接 T5 真实数据 | ✅ |
+| 工作流文档 / 关键模块说明 | [3.1 系统架构 / 3.2 业务流程图](#三核心业务逻辑) + [PLAN.md](PLAN.md) + 各 SKILL.md 契约与 references | ✅ |
+| 演示链接 | 原型演示：[web/showcase/运行说明.md](web/showcase/运行说明.md)（本地构建即可预览，已接真实数据）；工具链实测记录：[wave2-selfcheck.md](docs/progress/wave2-selfcheck.md) | ✅ |
+| M1 端到端成功率 ≥70%（20 条全量） | 现有 T5 单曲整曲闭环证据；**20 条全量待 V2 实验**（依赖算力排期，压轴），缺口分析与计划见 [wave2-selfcheck.md §3 G2](docs/progress/wave2-selfcheck.md) | ❌ 待补，计划明确 |
 
 ## 一、项目概述
 
@@ -238,17 +235,26 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 
 ## 九、项目进展
 
-- [x] 赛程解读与方向选定（方向一 · 智能体工具）
-- [x] Specs 项目提案 v1.0（本文档）
-- [x] 评测体系：20 条测试集 + M1–M6 指标 + 基线方案（[docs/evaluation.md](docs/evaluation.md)）
-- [x] 五技能完整设计稿（[skills/](skills/)，Wave 2 交付物超前完成）
-- [x] **五技能代码骨架 + 冒烟测试通过（2026-07-21）**：13 个可运行脚本（audio_probe / loudness_fix / clap_score / run_qa / build_style_prompt / run_generator / rhyme_check / repetition_check / validate_brief / build_brief / gen_cover / check_cover / validate_pack）+ 6 份参考文档；本地冒烟 12/12 通过（押韵双向判定、响度修复 -9.8→-14.1 LUFS、CLAP 0.5532 vs 0.0042、归因决策树、封面校验等均实测）
-- [x] **V3 质检工具链验证（2026-07-20 实测通过）**：ffmpeg/ffprobe 8.1.2 + pyloudnorm 端到端自动质检，实测样例报告见 [assets/v3-check/qa-report-sample.json](assets/v3-check/qa-report-sample.json)，探针脚本 [audio_probe.py](assets/v3-check/audio_probe.py) 可直接复用为 Wave 2 的 track-qa 组件
-- [x] **CLAP 风格打分实测通过（2026-07-20）**：torch 2.13 + laion-clap 1.1.7 + 本地权重；生成音频 vs 目标风格 **0.4598** / 无关风格 **0.0865**，判别力显著
-- [x] **L1 开源生成闭环实测通过（2026-07-20）**：MusicGen-small（transformers 加载）CPU 生成 10.2s 器乐仅 85 秒 → 自动质检报告 [qa-report-l1.json](assets/v3-check/qa-report-l1.json) → CLAP 打分，全链路零人工步骤；脚本 [l1_musicgen_test.py](assets/v3-check/l1_musicgen_test.py)
-- [ ] L2 整曲验证：DiffRhythm（开源全曲+人声）试跑；16GB 内存偏紧，已备降级路径
-- [ ] 基线实验 V1：20 条测试集裸提示词基线（生成通道已定：开源方案）
-- [ ] Wave 2：五技能可运行 + 原型闭环，M1 ≥70%
+**Wave 1（2026-07-19 ~ 07-21，已完成）**
+
+- [x] 赛程解读与方向选定（方向一 · 智能体工具）；Specs 提案 v1.0；评测体系：20 条测试集 + M1–M6 指标 + 基线方案（[docs/evaluation.md](docs/evaluation.md)）
+- [x] 五技能完整设计稿 + 代码骨架（[skills/](skills/)，超前完成）；本地冒烟 12/12 通过（2026-07-21）
+- [x] V3 质检工具链实测通过（2026-07-20）：ffmpeg/ffprobe + pyloudnorm 端到端自动质检（[样例报告](assets/v3-check/qa-report-sample.json)）
+- [x] CLAP 风格打分实测通过（2026-07-20）：生成音频 vs 目标风格 **0.4598** / 无关风格 **0.0865**，判别力显著
+- [x] L1 开源生成闭环实测通过（2026-07-20）：MusicGen-small CPU 85 秒产出 10.2s 器乐 → 自动质检（[qa-report-l1.json](assets/v3-check/qa-report-l1.json)）→ CLAP 打分，全链路零人工
+
+**Wave 2（2026-07-20 起，进行中）**
+
+- [x] T2 编译组对照实验（2026-07-20，B 机）：5 条 CLAP 均值 **0.3242**（[t2-results.json](assets/samples/l2/t2-results.json)）
+- [x] **T3 裸提示词基线定稿（2026-07-22，B 机）**：20 条均值 **0.0991** / σ=0.1909 → **M3 通过线 0.2900**；T2 0.3242 ≥ 0.2900 → **M3 初步达成**（[baseline-report.md](assets/baseline/baseline-report.md)；正式确认待 V2 全量）
+- [x] 阈值校准落地：`run_qa.py` `CLAP_THRESHOLD = 0.29`（校准留痕 [baseline_clap.md](skills/track-qa/references/baseline_clap.md)）
+- [x] 整曲管线 `run_fulltrack.py`：段计划 + 等功率交叉淡化 + loudnorm 后处理 + stitch_report；`--melody-chain` 旋律接力模式（T6，针对段落断点问题的正交验证）
+- [x] **T5 单曲端到端真实闭环（2026-07-22，B 机）**：8 段生成 → 整曲 **184.1s**，硬指标全过；CLAP 0.2441 < 0.29 → verdict=fail → 归因 prompt_weak → v2 提示词（[t5-round1/](assets/track-ooden/t5-round1/)）；R2 单变量对照执行中——如实呈现迭代过程
+- [x] **Wave 2 提交自检（2026-07-23）**：15 项评审点 ✅10 / 🟡1 / ❌3（其中 1 项本次已修）；15 项轻量实测全过（[wave2-selfcheck.md](docs/progress/wave2-selfcheck.md)）
+- [x] M4 歌词查重落地（2026-07-23）：`dedup_check.py` 8 字滑窗片段比对常见歌词语料，T5 真实歌词实测 0 命中 PASS
+- [ ] T5 R2 收敛归档 / T6 旋律接力验证（B 机执行中）
+- [ ] **M1 全量：V2 20 条整曲 A/B**（压轴，依赖算力排期；可先跑 30s 片段版 M1-mini 摸底）
+- [ ] Wave 3：对话式交互 + 封面/物料链 + 作品展示页
 
 ## 十、参赛信息
 

@@ -57,7 +57,7 @@ description: 按 music-brief 产出的 brief.json 创作带结构标注的完整
 
 ## 质量标准与自检
 
-对应评测指标 **M4（押韵率 ≥ 60%、LLM 主题评审 ≥ 4/5）**：
+对应评测指标 **M4（押韵率 ≥ 60%、LLM 主题评审 ≥ 4/5、片段查重）**：
 
 - [ ] `metrics.rhyme_rate ≥ 0.60` 且 `self_check.rhyme_pass == true`。
 - [ ] `metrics.theme_score ≥ 4` 且 `self_check.theme_pass == true`。
@@ -65,6 +65,7 @@ description: 按 music-brief 产出的 brief.json 创作带结构标注的完整
 - [ ] `sections` 的段名集合与顺序 == `brief.structure`（`self_check.structure_pass`）。
 - [ ] hook 句在所有 chorus 中逐字一致。
 - [ ] 无 placeholder、无未展开的"……"行。
+- [ ] **查重自检**：运行 `scripts/dedup_check.py lyrics.json`，对常见歌词语料做 8 字滑窗片段比对，`dup_rate ≤ 0.10`（暂定阈值，待 V2 全量校准）；命中知名歌曲片段时改写对应行，防无意复刻。
 
 ## 与其他技能的衔接
 
@@ -77,5 +78,6 @@ description: 按 music-brief 产出的 brief.json 创作带结构标注的完整
 
 - ✅ `scripts/rhyme_check.py`：pypinyin 取韵母 + 十三辙通押表 + 逐行诊断（冒烟：差韵词 0.5 判 FAIL，改韵后 0.83 判 PASS，双向正确）。
 - ✅ `scripts/repetition_check.py`：重复行统计，chorus/hook 正常重复豁免（冒烟：0.0 判 PASS）。
+- ✅ `scripts/dedup_check.py`（2026-07-23）：8 字滑窗 n-gram 对常见歌词语料（`references/common_lyrics_corpus.txt`，60 条高传唱度片段，方法验证级小样本、可扩展）做片段查重，`dup_rate ≤ 0.10` 暂定阈值；双向冒烟：T5 真实歌词 0/203 字符命中 **PASS**，含「夜空中最亮的星」夹具 dup_rate=0.22 判 **FAIL** 且命中片段正确定位。
 - ✅ `references/theme_judge_prompt.md`：LLM 主题评审提示词（1-5 分锚点 + 两行输出格式）。
 - ✅ `references/rhyme_groups.md`：十三辙简化通押韵部表。
