@@ -254,8 +254,9 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 - [x] **v2 提示词杠杆固化回编译器（2026-07-23）**：`build_style_prompt.py` city_pop 包更新，重编译输出与手工 v2 逐字一致，四风格回归通过；顺带修复 M1-mini plan 实测暴露的两个链路 bug（electronic 结构校验、情绪占位词污染）
 - [x] **Wave 2 提交自检（2026-07-23）**：15 项评审点 ✅10 / 🟡1 / ❌3（其中 1 项本次已修）；15 项轻量实测全过（[wave2-selfcheck.md](docs/progress/wave2-selfcheck.md)）
 - [x] M4 歌词查重落地（2026-07-23）：`dedup_check.py` 8 字滑窗片段比对常见歌词语料，T5 真实歌词实测 0 命中 PASS
-- [ ] **用户人评 R2**（断点感 vs R1 是否改善，重点 94.8s 缺口）→ 补 t5-round2/human_review.md
-- [ ] G7：用 R2 的 pass qa_report 端到端跑 release-pack 全流程
+- [x] **用户人评 R2（2026-07-23）**："明显向接上靠拢，但还是衔接不上"——内容级改善同向验证，瓶颈转向工艺级（94.8s 段首静默缺口）；断点下一杠杆定为**拼接前静默裁剪**（[t5-round2/human_review.md](assets/track-ooden/t5-round2/human_review.md)）
+- [x] **G7 release-pack 端到端打通（2026-07-23）**：首个真实 pass 数据驱动全链——封面（图像生成原图 → gen_cover 缩放校验 3000²px）→ 元数据（照抄实测 184.1s / -14.6 LUFS）→ 三平台文案 → **validate_pack 校验通过**（[t5-release/](assets/track-ooden/t5-release/)）
+- [ ] 拼接工艺改进：段首/段尾静默裁剪 + 交叉淡化参数评估（V2 全量前修 94.8s 类缺口）
 - [ ] **M1-mini 摸底（B 机执行中）**：20 条 × 10s 片段，任务书 [docs/m1-mini-teammate-brief.md](docs/m1-mini-teammate-brief.md)，结果决定 V2 全量排期
 - [ ] **M1 全量：V2 20 条整曲 A/B**（压轴，依赖 M1-mini 结果排期）
 - [ ] Wave 3：对话式交互 + 封面/物料链 + 作品展示页
