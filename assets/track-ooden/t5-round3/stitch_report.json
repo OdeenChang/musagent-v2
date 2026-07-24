@@ -1,0 +1,200 @@
+{
+  "brief_id": "brief-20260721-oden",
+  "target_sec": 180.0,
+  "actual_sec": 183.5,
+  "crossfade_ms": 2000,
+  "mode": "independent",
+  "chain_context_sec": null,
+  "model": "facebook/musicgen-medium",
+  "segments": [
+    {
+      "index": 0,
+      "section": "intro",
+      "kind": "intro",
+      "duration_sec": 14.4,
+      "max_new_tokens": 735,
+      "prompt": "japanese city pop, 80s funk, funky slap bass groove, electric piano, muted guitar chops, gated reverb drums, brass stabs, lonely midnight mood, nostalgic retro mood, rainy neon city night, polished retro production, 105 bpm, soft intro, building atmosphere, same drum groove and bass line, consistent instrumentation throughout",
+      "seed": 20260722,
+      "actual_sec": 14.6,
+      "gen_seconds": 293.0,
+      "conditioned": false,
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "seg_path": "outputs\\brief-20260721-oden-r3\\seg_00_intro.wav"
+    },
+    {
+      "index": 1,
+      "section": "verse1",
+      "kind": "verse",
+      "duration_sec": 28.7,
+      "max_new_tokens": 1471,
+      "prompt": "japanese city pop, 80s funk, funky slap bass groove, electric piano, muted guitar chops, gated reverb drums, brass stabs, lonely midnight mood, nostalgic retro mood, rainy neon city night, polished retro production, 105 bpm, verse section, steady groove, same drum groove and bass line, consistent instrumentation throughout",
+      "seed": 20260723,
+      "actual_sec": 29.4,
+      "gen_seconds": 606.5,
+      "conditioned": false,
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "seg_path": "outputs\\brief-20260721-oden-r3\\seg_01_verse1.wav"
+    },
+    {
+      "index": 2,
+      "section": "chorus1",
+      "kind": "chorus",
+      "duration_sec": 28.7,
+      "max_new_tokens": 1471,
+      "prompt": "japanese city pop, 80s funk, funky slap bass groove, electric piano, muted guitar chops, gated reverb drums, brass stabs, lonely midnight mood, nostalgic retro mood, rainy neon city night, polished retro production, 105 bpm, chorus climax, full energy, same drum groove and bass line, consistent instrumentation throughout",
+      "seed": 20260724,
+      "actual_sec": 29.4,
+      "gen_seconds": 579.7,
+      "conditioned": false,
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "seg_path": "outputs\\brief-20260721-oden-r3\\seg_02_chorus1.wav"
+    },
+    {
+      "index": 3,
+      "section": "verse2",
+      "kind": "verse",
+      "duration_sec": 28.7,
+      "max_new_tokens": 1471,
+      "prompt": "japanese city pop, 80s funk, funky slap bass groove, electric piano, muted guitar chops, gated reverb drums, brass stabs, lonely midnight mood, nostalgic retro mood, rainy neon city night, polished retro production, 105 bpm, verse section, steady groove, same drum groove and bass line, consistent instrumentation throughout",
+      "seed": 20260725,
+      "actual_sec": 29.4,
+      "gen_seconds": 576.2,
+      "conditioned": false,
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "seg_path": "outputs\\brief-20260721-oden-r3\\seg_03_verse2.wav"
+    },
+    {
+      "index": 4,
+      "section": "chorus2",
+      "kind": "chorus",
+      "duration_sec": 28.7,
+      "max_new_tokens": 1471,
+      "prompt": "japanese city pop, 80s funk, funky slap bass groove, electric piano, muted guitar chops, gated reverb drums, brass stabs, lonely midnight mood, nostalgic retro mood, rainy neon city night, polished retro production, 105 bpm, chorus climax, full energy, same drum groove and bass line, consistent instrumentation throughout",
+      "seed": 20260726,
+      "actual_sec": 29.4,
+      "gen_seconds": 590.8,
+      "conditioned": false,
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "seg_path": "outputs\\brief-20260721-oden-r3\\seg_04_chorus2.wav"
+    },
+    {
+      "index": 5,
+      "section": "bridge",
+      "kind": "bridge",
+      "duration_sec": 21.6,
+      "max_new_tokens": 1103,
+      "prompt": "japanese city pop, 80s funk, funky slap bass groove, electric piano, muted guitar chops, gated reverb drums, brass stabs, lonely midnight mood, nostalgic retro mood, rainy neon city night, polished retro production, 105 bpm, bridge, stripped down, emotional shift, same drum groove and bass line, consistent instrumentation throughout",
+      "seed": 20260727,
+      "actual_sec": 22.0,
+      "gen_seconds": 450.7,
+      "conditioned": false,
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "seg_path": "outputs\\brief-20260721-oden-r3\\seg_05_bridge.wav"
+    },
+    {
+      "index": 6,
+      "section": "chorus3",
+      "kind": "chorus",
+      "duration_sec": 28.7,
+      "max_new_tokens": 1471,
+      "prompt": "japanese city pop, 80s funk, funky slap bass groove, electric piano, muted guitar chops, gated reverb drums, brass stabs, lonely midnight mood, nostalgic retro mood, rainy neon city night, polished retro production, 105 bpm, chorus climax, full energy, same drum groove and bass line, consistent instrumentation throughout",
+      "seed": 20260728,
+      "actual_sec": 29.4,
+      "gen_seconds": 621.3,
+      "conditioned": false,
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "seg_path": "outputs\\brief-20260721-oden-r3\\seg_06_chorus3.wav"
+    },
+    {
+      "index": 7,
+      "section": "outro",
+      "kind": "outro",
+      "duration_sec": 14.4,
+      "max_new_tokens": 735,
+      "prompt": "japanese city pop, 80s funk, funky slap bass groove, electric piano, muted guitar chops, gated reverb drums, brass stabs, lonely midnight mood, nostalgic retro mood, rainy neon city night, polished retro production, 105 bpm, outro, gentle fading ending, same drum groove and bass line, consistent instrumentation throughout",
+      "seed": 20260729,
+      "actual_sec": 14.6,
+      "gen_seconds": 266.5,
+      "conditioned": false,
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "seg_path": "outputs\\brief-20260721-oden-r3\\seg_07_outro.wav"
+    }
+  ],
+  "trim_silence": {
+    "enabled": true,
+    "threshold_db": -50.0,
+    "pad_ms": 80
+  },
+  "beat_align": {
+    "enabled": true,
+    "joints": [
+      {
+        "joint_index": 1,
+        "shift_sec": -0.096,
+        "period_sec": 0.576,
+        "overlap_sec": 1.9
+      },
+      {
+        "joint_index": 2,
+        "shift_sec": 0.24,
+        "period_sec": 0.576,
+        "overlap_sec": 2.24
+      },
+      {
+        "joint_index": 3,
+        "shift_sec": 0.144,
+        "period_sec": 0.576,
+        "overlap_sec": 2.14
+      },
+      {
+        "joint_index": 4,
+        "shift_sec": 0.288,
+        "period_sec": 0.576,
+        "overlap_sec": 2.29
+      },
+      {
+        "joint_index": 5,
+        "shift_sec": -0.144,
+        "period_sec": 0.576,
+        "overlap_sec": 1.86
+      },
+      {
+        "joint_index": 6,
+        "shift_sec": 0.096,
+        "period_sec": 0.576,
+        "overlap_sec": 2.1
+      },
+      {
+        "joint_index": 7,
+        "shift_sec": 0.048,
+        "period_sec": 0.576,
+        "overlap_sec": 2.05
+      }
+    ]
+  },
+  "groove_lock": {
+    "enabled": true,
+    "anchor": "same drum groove and bass line, consistent instrumentation throughout"
+  },
+  "raw_path": "outputs\\brief-20260721-oden-r3\\full_track_raw.wav",
+  "final_path": "outputs\\brief-20260721-oden-r3\\full_track.wav",
+  "post_probe": {
+    "audio_path": "outputs\\brief-20260721-oden-r3\\full_track.wav",
+    "duration_sec": 183.5,
+    "duration_pass": true,
+    "true_peak_dbtp": -1.5,
+    "peak_pass": true,
+    "loudness_lufs": -15.2,
+    "loudness_pass": false,
+    "overall_pass": false
+  },
+  "note": "各段独立生成，段间和声连续性不保证；听感断点需人评记录"
+}
