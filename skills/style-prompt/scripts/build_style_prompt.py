@@ -64,6 +64,9 @@ MOOD_EN = {  # 常见中文情绪 → 英文短语（未命中则原样附加，
     "热血": "uplifting energetic mood", "治愈": "warm healing mood",
     "悲伤": "melancholic emotional mood", "甜美": "sweet dreamy mood",
     "燃": "high-energy driving mood", "chill": "laid-back chill mood",
+    # 2026-07-24 M1-mini-v2：build_brief.MOOD_KEYWORDS 扩充配套新增的三个 canonical 情绪
+    "喜庆": "festive joyful mood", "苍凉": "desolate melancholic mood",
+    "思念": "wistful longing mood",
 }
 
 

@@ -260,7 +260,7 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 - [x] **`--beat-align` 节拍对齐人评终审通过（2026-07-23）**：第二轮人评"节奏不统一"定位为节拍相位（八段 BPM 实测全 104.2 σ=0），接缝 ±0.5 拍微调对齐后第三轮人评"大大进步"；剩余接缝可辨为段落织体差异，转生成侧杠杆
 - [ ] **T5 R3 groove-lock 单变量实验（任务书就绪，可上 B 机）**：段后缀织体锚 `--groove-lock` 已落地并双向回归；判定=人评终审 + CLAP≥0.29 护栏（[t5-r3-teammate-brief.md](docs/t5-r3-teammate-brief.md)）
 - [x] **M1-mini 摸底分析（2026-07-24，B 机回传）**：20 条 × 10s 单候选，**pass_rate 30%（6/20）** 触发"<40% 回炉"分支；归因三条独立杠杆——genre 误判 25% 全灭（均值 0.0687）、mood/场景抽取失效（仅 7/20 注入）、单候选方差大（识别正确组 40%，失败多近 0 分）；零运行错误，B 机 CPU 单条 ≈9.2min（[m1-mini-analysis.md](docs/progress/m1-mini-analysis.md)，[原始数据](assets/baseline/m1-mini-results.json)）
-- [ ] **M1-mini-v2 修复包（立项，A 机实现中）**：同 20 条同 seed 同 10s 对照，仅变更 ①genre 关键词表扩充（5 条误判证据清单）②mood/场景抽取修复 ③n=2 候选 CLAP 选优；决策门 ≥60% 排 V2 全量
+- [ ] **M1-mini-v2 修复包（2026-07-24 落地，任务包就绪待上 B 机）**：三项变更全部实现并 plan 回归——①genre 词表扩充后 **20/20**（v1 15/20）②mood 注入 **20/20**（v1 7/20）③`--candidates 2` CLAP 选优（c1 冻结 seed 与 v1 同口径可比，summary 附 c1_pass_rate 隔离增益）；内控 5 条（#1/#2/#15/#17/#19）prompt 逐字不变，受控变量成立；决策门 ≥60% 排 V2 全量（[任务书](docs/m1-mini-v2-teammate-brief.md)）
 - [ ] **M1 全量：V2 20 条整曲 A/B**（压轴，依赖 M1-mini 结果排期）
 - [ ] Wave 3：对话式交互 + 封面/物料链 + 作品展示页
 

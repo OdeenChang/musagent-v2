@@ -857,3 +857,31 @@ B 机双包回传：t5_handoff_20260723_1434（R2，v2 提示词×独立引擎�
 2. A 机实现 v2 三项修复 + plan 回归 → 打 m1-mini-v2 任务包；
 3. M1-mini-v2 回传 → 过门判定 → V2 全量任务书（命令锁定：--trim-silence --beat-align [--groove-lock 视 R3 终审]）；
 4. Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-24 · M1-mini-v2 修复包落地：三杠杆修复 + plan 回归 20/20，任务包就绪
+
+### 完成（三项变更，严格对照 v1 证据）
+
+1. **L1 genre 词表扩充**（build_brief.py）：guofeng +8 词（春节/团圆/年味/大漠/边塞/烟雨/婉约）、electronic +3（健身/跑步/音乐节）、city_pop +7（funk/贝斯/敞篷/沿海/海岸/公路/度假）——全部来自 v1 五条误判证据清单，注释留痕；
+2. **L2 mood 抽取扩充**：MOOD_KEYWORDS +22 词（不舍/温暖/豪情/思念/喜庆/苍凉/飙车/蹦迪/漂浮/再聚/老家/轻松/整顿等），MOOD_EN 配套新增 喜庆→festive joyful、苍凉→desolate melancholic、思念→wistful longing；
+3. **L3 n=2 候选选优**（m1_mini_run.py）：--candidates 默认 2，逐候选 probe+CLAP 取优判定；c1 固定冻结 seed（run_generator seed=base+i 约定）→ **c1 与 v1 同口径可比**；summary 附 c1_pass_rate 隔离编译器修复增益。
+
+### plan 回归（A 机，零算力）
+
+- genre 正确 **20/20**（v1：15/20），5 条误判全修复、零回归；
+- mood 注入 **20/20**（v1：7/20，目标 ≥80%）；
+- **内控条目 #1/#2/#15/#17/#19（v1 已 genre+mood 双正确）prompt 逐字不变**——受控变量成立，v2 分数差异可干净归因；
+- 抽查 #7/#8/#12/#18/#20 新 prompt：风格包正确、mood 语义贴切。
+
+### 任务包
+
+[m1-mini-v2-handoff.zip](../../../../m1-mini-v2-handoff.zip)（13 文件）+ [任务书](../m1-mini-v2-teammate-brief.md)：outdir 强制 `outputs/m1-mini-v2`（防 v1 断点续跑误跳过）；B 机预计 6–6.5h；决策门不变 ≥60% 排 V2 全量。
+
+### 待办
+
+1. R3（B 机跑中/待回传）→ 人评终审 → 锁定 V2 命令；
+2. M1-mini-v2 上 B 机（R3 后排队）→ 三口径分析（v1 30% → v2 c1 → v2 选优）→ 过门判定；
+3. V2 全量 20 条整曲（M1 正式值，压轴）；
+4. Q1、Q3 仍待用户回答。
