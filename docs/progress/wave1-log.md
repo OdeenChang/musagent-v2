@@ -906,3 +906,25 @@ B 机双包回传：t5_handoff_20260723_1434（R2，v2 提示词×独立引擎�
 2. M1-mini-v2 上 B 机（算力已空，任务包可发）→ 三口径分析 → 过门判定；
 3. V2 全量 20 条整曲（M1 正式值，压轴）；
 4. Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-24 · R3 人评终审通过（"很流畅"）+ 新发现立项 R4 分级织体锚
+
+### 人评终审（第四轮）结论
+
+- **groove-lock 通过**："很流畅，加上环境音确实盖过了我们的换音点"——R2 残留"风格不一样听得出接缝"消除，**uniform 模式锁入 V2 默认命令**；
+- **新发现**："无法做到循序渐进"——统一锚 `consistent instrumentation throughout` 压平能量弧线，全段配器同密度；归因=锚文案过强，非工艺/引擎上限。
+
+### 完成（R4 杠杆落地，A 机零算力）
+
+1. **`--groove-lock arc`（run_fulltrack.py）**：CLI 升级为 `--groove-lock [uniform|arc]`（裸用=uniform 向后兼容，R3 命令不受影响）；arc 保留律动核心锚 `same drum groove and bass line throughout`，"配器一致"替换为按段落分级密度词（intro 极简/verse 稳健/chorus 满编抬升/bridge 抽离/outro 渐稀）；stitch_report 记 mode+anchor 留痕；
+2. **三模式 plan 回归全过**：arc 分级词逐段命中、uniform 与 R3 锚逐字一致、无锚纯净；三模式均 8 段 179.9s；
+3. **R4 任务书**（[docs/t5-r4-teammate-brief.md](../t5-r4-teammate-brief.md)）+ 任务包 t5-r4-handoff.zip（11 文件，已核验新版脚本）；单变量：与 R3 仅锚文案差异，seed 链不动；判定=人评"渐进感恢复且接缝仍流畅" + CLAP≥0.29 护栏（观测 arc 是否继续回落）；**排队 m1-mini-v2 之后**（编译器线优先，R4 不阻塞）。
+
+### 待办
+
+1. 用户发 m1-mini-v2 包 → B 机 ≈6.5h → 三口径分析 → 过门判定；
+2. B 机续跑 R4 ≈3h → 人评终审 → 锁定 V2 全量最终 groove-lock 模式；
+3. V2 全量 20 条整曲（M1 正式值，压轴）；
+4. Q1、Q3 仍待用户回答。

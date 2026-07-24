@@ -74,6 +74,25 @@ SECTION_PROMPT_SUFFIX = {
 # 引导鼓组与 bass 走向跨段连续。生成侧单变量杠杆：R3 与 R2 仅后缀差异，seed 链不动。
 GROOVE_LOCK_ANCHOR = "same drum groove and bass line, consistent instrumentation throughout"
 
+# 2026-07-24 R4 新增分级模式（--groove-lock arc，针对第四轮人评"很流畅，但无法做到循序渐进"）：
+# R3 统一锚"consistent instrumentation"压平了能量弧线——全段同密度，verse/chorus 无层次。
+# 分级锚保留同一律动核心（鼓组/bass 跨段连续），但把"配器一致"换成按段落分级的编曲密度词，
+# 恢复 intro→verse→chorus→bridge→outro 的渐进弧线。单变量：与 R3 仅锚文案差异，seed 链不动。
+GROOVE_LOCK_CORE = "same drum groove and bass line throughout"
+GROOVE_LOCK_ARC = {
+    "intro": "minimal arrangement, sparse texture",
+    "verse": "steady arrangement, moderate layers",
+    "chorus": "full arrangement, added layers, lifted energy",
+    "hook": "full arrangement, added layers, lifted energy",
+    "bridge": "stripped back arrangement, fewer layers",
+    "buildup": "rising arrangement, layers accumulating",
+    "drop": "peak arrangement, maximum layers",
+    "breakdown": "minimal arrangement, sparse texture",
+    "instrumental": "full arrangement, lead focus",
+    "outro": "thinning arrangement, elements fading",
+    "pre-chorus": "rising arrangement, layers accumulating",
+}
+
 
 def section_kind(name: str) -> str:
     for k in ("verse", "chorus", "hook", "bridge", "buildup", "drop",
@@ -84,7 +103,7 @@ def section_kind(name: str) -> str:
 
 
 def build_plan(style: dict, brief: dict, target_sec: float, xfade_ms: int,
-               groove_lock: bool = False) -> list:
+               groove_lock: str | None = None) -> list:
     structure = brief.get("structure") or ["intro", "verse1", "chorus1", "verse2",
                                            "chorus2", "bridge", "chorus3", "outro"]
     n = len(structure)
@@ -96,7 +115,9 @@ def build_plan(style: dict, brief: dict, target_sec: float, xfade_ms: int,
         dur = min(max(unit * weights[i], MIN_SEC), MAX_SEC)
         kind = section_kind(sec)
         suffix = SECTION_PROMPT_SUFFIX[kind]
-        if groove_lock:
+        if groove_lock == "arc":
+            suffix = f"{suffix}, {GROOVE_LOCK_CORE}, {GROOVE_LOCK_ARC[kind]}"
+        elif groove_lock:
             suffix = f"{suffix}, {GROOVE_LOCK_ANCHOR}"
         plan.append({
             "index": i, "section": sec, "kind": kind,
@@ -278,8 +299,10 @@ def main() -> int:
                     help="免生成重拼：从既有 seg_*.wav 目录取分段（无 torch 依赖）")
     ap.add_argument("--beat-align", action="store_true",
                     help="接缝节拍相位对齐（±0.5 拍内微调重叠），针对断点过度不自然")
-    ap.add_argument("--groove-lock", action="store_true",
-                    help="段后缀追加全段一致织体锚（鼓组/bass 跨段连续），R3 单变量杠杆")
+    ap.add_argument("--groove-lock", nargs="?", const="uniform", default=None,
+                    choices=["uniform", "arc"],
+                    help="段后缀织体锚：不带值=uniform（全段一致锚，R3）；arc=分级编曲密度锚"
+                         "（同律动核心+段落渐进配器，R4 针对『无法循序渐进』）")
     args = ap.parse_args()
 
     model_name = args.model or ("facebook/musicgen-melody" if args.melody_chain
@@ -423,8 +446,11 @@ def main() -> int:
                                "threshold_db": args.trim_threshold_db,
                                "pad_ms": args.trim_pad_ms},
               "beat_align": {"enabled": args.beat_align, "joints": align_log},
-              "groove_lock": {"enabled": args.groove_lock,
-                              "anchor": GROOVE_LOCK_ANCHOR if args.groove_lock else None},
+              "groove_lock": {"enabled": args.groove_lock is not None,
+                              "mode": args.groove_lock,
+                              "anchor": (GROOVE_LOCK_ANCHOR if args.groove_lock == "uniform"
+                                         else (f"{GROOVE_LOCK_CORE} + 分级密度词表"
+                                               if args.groove_lock == "arc" else None))},
               "raw_path": str(raw_path), "final_path": str(final_path),
               "post_probe": probe,
               "note": note}
