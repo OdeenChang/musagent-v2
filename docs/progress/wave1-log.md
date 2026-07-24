@@ -928,3 +928,33 @@ B 机双包回传：t5_handoff_20260723_1434（R2，v2 提示词×独立引擎�
 2. B 机续跑 R4 ≈3h → 人评终审 → 锁定 V2 全量最终 groove-lock 模式；
 3. V2 全量 20 条整曲（M1 正式值，压轴）；
 4. Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-24 · M1-mini-v2 回传：55% 落"先修短板"分支——pop 包实证固化微实验立项
+
+### 三口径事实（B 机原样誊录入库 assets/baseline/）
+
+- **v1 30% → v2c1 45% → v2 选优 55%（11/20）**：编译器修复 +15pp、候选选优 +10pp，三杠杆全部实证有效；未过 60% 门 → 按预案先修短板再排 V2 全量；
+- by_style：嘻哈 4/4（+2）、国风 3/4（+1）、电子 2/4（+1）、流行 1/4（持平）、City Pop 1/4（+1）；
+- 原误判 5 条修复通过 3/5（#8/#12/#18）；候选选优救回 4 条贴线条目，机制符合设计；内控 #1 复现稳定（0.4532→0.4596）；
+- 详见 [m1-mini-v2-analysis.md](m1-mini-v2-analysis.md)。
+
+### 短板诊断（对照 clap_target 仅诊断不照抄）
+
+- **W1 流行包系统性失效**：#2/#3/#4 两轮全 seed 近 0，非 seed 抽奖；"emotional ballad" 核心单一化 + `warm mandarin vocal` 人声 tag（city_pop R2 实证为干扰项）；
+- **W2 电子子类错配**：synthwave 单一口味盖不住 EDM/ambient，过线的恰好都是 synthwave 近亲；
+- **W3 City Pop 高方差**：prompt 语义匹配却双候选近 0（#17），同包 #18 过——10s 孤片段引擎方差（T5 旁证 23s 段 0.5703），不追加 10s 轮次，随 V2 全量验证；
+- 附注：B 机生成提速 3.3×（165s/候选 vs v1 554s），原因待确认；若可持续 V2 全量估算 50–60h → ≈17–20h。
+
+### 完成（pop 微实验，A 机零算力）
+
+1. **pop_pack_probe.py**：#2/#3/#4 × A（现版对照）/B（去 vocal，city_pop R2 证据）/C（去 vocal + c-pop 核心）× 冻结 seed × 单候选 10s，自动按"均值最高、平局取小改"选型；plan 模式实测 9 格编译通过、三变体差异正确（A 含 vocal / B 去 / C 核心换 c-pop）；plan 落盘留痕（修了一处不落盘 bug）；
+2. **任务书** [pop-probe-teammate-brief.md](../pop-probe-teammate-brief.md) + 任务包 pop-probe-handoff.zip（10 文件）；B 机 ≈0.5h，**排队 R4 之后**。
+
+### 待办
+
+1. B 机队列：R4（≈3h，跑中）→ pop 微实验（≈0.5h）→ M1-mini-v3（全 20 条，≈1.8h）；
+2. R4 回传 → 人评终审 → 锁 V2 groove-lock 模式；pop 回传 → 固化 GENRE_PACKS["pop"] → 组 v3 包；
+3. M1-mini-v3 ≥60% → V2 全量 20 首整曲（M1 正式值，压轴）；"去 vocal"有效则推广电子子类变体（W2）；
+4. Q1、Q3 仍待用户回答。
