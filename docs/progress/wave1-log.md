@@ -958,3 +958,24 @@ B 机双包回传：t5_handoff_20260723_1434（R2，v2 提示词×独立引擎�
 2. R4 回传 → 人评终审 → 锁 V2 groove-lock 模式；pop 回传 → 固化 GENRE_PACKS["pop"] → 组 v3 包；
 3. M1-mini-v3 ≥60% → V2 全量 20 首整曲（M1 正式值，压轴）；"去 vocal"有效则推广电子子类变体（W2）；
 4. Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-25 · V2 全量任务书草案预置：命令/分批/算力全就绪，三个前置输入待定稿
+
+### 完成（A 机零算力，不等回传先行）
+
+- **[v2-fullrun-teammate-brief.md](../v2-fullrun-teammate-brief.md) 草案**：M1 正式测量（20 条整曲）全套预置——
+  - 判定口径对齐 evaluation.md：M1 = M2 硬指标（120–240s / -14±1 LUFS / peak<-1）+ M4（押韵 ≥60% + 查重 PASS + 主题 LLM≥4），M3 CLAP **双口径**记录（vs style_prompt 闭环原生 + vs clap_target 冻结可比）；
+  - 冻结输入清单：测试集/seed 链（item seed + 段序号，T5 同机制）/**20 份预写歌词**（B 机无 LLM，A 机预写 rhyme+dedup 自检后冻结随包发）/pop 固化版编译器；
+  - 单条命令序列采用 R3/R4 验证过的三步模式（生成→restitch --trim-silence --beat-align→QA+M4 四脚本，接口均已核验实物）；
+  - 分批 4×5：新速度 ≈18h 全程 / 旧速度 ≈56h，**B1 实跑后按实际校准，不提前承诺**；批间 checkpoint 回传，A 机边跑边分析可提前叫停；
+  - 失败政策：QA fail → 归因 → track 级单轮重试（max 2 轮全留痕），其余照实回传不重生。
+- 三个占位待回传定稿：groove-lock 模式（R4 终审）、pop 包版本（pop-probe 胜出）、v3 过门（≥60%）——未齐不生效。
+
+### 待办
+
+1. B 机队列：R4（跑中）→ pop 微实验（≈0.5h）→ M1-mini-v3（≈1.8h）；
+2. R4 回传 → 人评终审 → 锁 `__GLMODE__`；pop 回传 → 固化 GENRE_PACKS → 组 v3 包；
+3. v3 过门 → A 机预写 20 份歌词 + 定稿 V2 任务书 + 组正式包（含 m1_fullrun.py 编排脚本）；
+4. Q1、Q3 仍待用户回答。

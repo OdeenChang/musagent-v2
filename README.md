@@ -263,7 +263,7 @@ MusAgent（音乐工坊）是一款面向音乐创作全流程的 AI 智能体�
 - [x] **M1-mini 摸底分析（2026-07-24，B 机回传）**：20 条 × 10s 单候选，**pass_rate 30%（6/20）** 触发"<40% 回炉"分支；归因三条独立杠杆——genre 误判 25% 全灭（均值 0.0687）、mood/场景抽取失效（仅 7/20 注入）、单候选方差大（识别正确组 40%，失败多近 0 分）；零运行错误，B 机 CPU 单条 ≈9.2min（[m1-mini-analysis.md](docs/progress/m1-mini-analysis.md)，[原始数据](assets/baseline/m1-mini-results.json)）
 - [x] **M1-mini-v2 对照复测（2026-07-24，B 机回传）**：三口径 **v1 30% → v2c1 45% → 选优 55%**——编译器修复 +15pp、候选选优 +10pp，三杠杆全实证有效；未过 60% 门落"先修短板"分支；嘻哈 4/4、国风 3/4、电子 2/4、流行 1/4、City Pop 1/4；原误判 5 条修复通过 3/5；诊断：W1 流行包系统性失效（人声 tag + ballad 核心单一化）、W2 电子子类错配、W3 City Pop 10s 高方差（随整曲验证）；附注 B 机提速 3.3×（V2 全量估算降至 ≈17–20h）（[m1-mini-v2-analysis.md](docs/progress/m1-mini-v2-analysis.md)，[原始数据](assets/baseline/m1-mini-v2-results.json)）
 - [ ] **pop 包实证固化微实验（2026-07-24 任务包就绪，排队 R4 后）**：#2/#3/#4 × A 现版/B 去 vocal（city_pop R2 证据）/C 去 vocal+c-pop 核心 × 冻结 seed，plan 9 格实测通过；胜出固化 GENRE_PACKS → M1-mini-v3 复测门 ≥60%（[任务书](docs/pop-probe-teammate-brief.md)）
-- [ ] **M1 全量：V2 20 条整曲 A/B**（压轴，依赖 M1-mini 结果排期）
+- [ ] **M1 全量：V2 20 条整曲（压轴）**：任务书草案已预置（2026-07-25）——判定口径 M1=M2 硬指标+M4 歌词（≥14/20）、M3 CLAP 双口径、冻结输入清单（含 20 份 A 机预写歌词）、R3/R4 验证过的三步命令、分批 4×5（新速度 ≈18h / 旧速度 ≈56h，B1 实跑校准）、失败单轮重试政策；三占位待定稿：groove-lock 模式（R4 终审）、pop 包版本（pop-probe）、v3 过门 ≥60%（[草案](docs/v2-fullrun-teammate-brief.md)）
 - [ ] Wave 3：对话式交互 + 封面/物料链 + 作品展示页
 
 ## 十、参赛信息
