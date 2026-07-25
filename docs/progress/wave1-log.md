@@ -997,3 +997,20 @@ B 机双包回传：t5_handoff_20260723_1434（R2，v2 提示词×独立引擎�
 2. R4/pop 回传 → 锁 __GLMODE__ + 固化 pop 包 → 组 v3 包；
 3. v3 过门 → V2 任务书定稿（歌词输入已就绪）→ 组正式包（含 m1_fullrun.py）；
 4. Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-25 · m1_fullrun.py 编排脚本落地：全链干跑四项 20/20 + 任务书勘误一处
+
+### 完成（A 机零算力）
+
+1. **[m1_fullrun.py](../assets/baseline/m1_fullrun.py)**：V2 全量一键链路——编译（seed 冻结=item seed）→ 整曲生成（--groove-lock MODE）→ restitch（--trim-silence --beat-align）→ run_qa（归因）→ clap_target 冻结口径复测 → M4 双脚本；QA fail 且有 fix_suggestion → --fix 重编译 + 整曲重生成（track 级 max 2 轮，全留痕）；判定严格对齐 evaluation.md：**M1=M2 硬指标+M4（CLAP 仅作 M3 双口径记录，不参与 M1）**；断点续跑、--batch 1-4、--plan-only；
+2. **全链干跑（--plan-only，无 torch）四项 20/20**：段计划编译、歌词 M4 现场复测、genre 编译、seed 冻结；修一处真 bug（dedup_pass 的 `or`  falsy 陷阱：dup_rate=0.0 被 `or 1` 吞成 FAIL——干跑暴露，已修并复测）；
+3. **任务书勘误（重要）**：R4/V2 任务书 QA 命令输入误写 full_track_loudfix.wav——run_qa 规范输入为 **full_track.wav**（loudfix 是 run_qa 自己补救产出的），输入不存在会直接退出码 2 阻断；R3 队友实为正确实践；已修正两书。**R4 正在 B 机跑，若队友 QA 步报"候选不存在"，一句话更正：full_track_loudfix.wav → full_track.wav**。
+
+### 待办
+
+1. B 机队列：R4（跑中，QA 步需上述勘误）→ pop 微实验 → M1-mini-v3；
+2. R4/pop 回传 → 锁 __GLMODE__ + 固化 pop 包 → 组 v3 包；
+3. v3 过门 → V2 正式包（任务书/歌词/m1_fullrun 已就绪，仅待两占位）；
+4. Q1、Q3 仍待用户回答。

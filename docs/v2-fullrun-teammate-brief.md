@@ -40,8 +40,8 @@ python skills/style-prompt/scripts/run_fulltrack.py item_N/style_prompt.json \
   --brief item_N/brief.json --outdir item_N --restitch-from item_N \
   --trim-silence --beat-align --groove-lock __GLMODE__
 
-# ③ QA + M4（≈2min）
-python skills/track-qa/scripts/run_qa.py --candidates item_N/full_track_loudfix.wav \
+# ③ QA + M4（≈2min；run_qa 输入为拼接产物 full_track.wav，响度补救由 run_qa 自动产出 _loudfix）
+python skills/track-qa/scripts/run_qa.py --candidates item_N/full_track.wav \
   --brief item_N/brief.json --style item_N/style_prompt.json --out item_N/qa_report.json
 python skills/lyric-craft/scripts/rhyme_check.py lyrics-frozen/item_N.json
 python skills/lyric-craft/scripts/dedup_check.py lyrics-frozen/item_N.json

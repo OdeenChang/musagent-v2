@@ -25,7 +25,7 @@ python skills/style-prompt/scripts/run_fulltrack.py assets/track-ooden/style_pro
   --outdir outputs/brief-20260721-oden-r4 \
   --restitch-from outputs/brief-20260721-oden-r4 \
   --trim-silence --beat-align
-python skills/track-qa/scripts/run_qa.py outputs/brief-20260721-oden-r4/full_track_loudfix.wav \
+python skills/track-qa/scripts/run_qa.py outputs/brief-20260721-oden-r4/full_track.wav \
   --brief assets/track-ooden/brief.json --out outputs/brief-20260721-oden-r4/qa_report.json
 ```
 
