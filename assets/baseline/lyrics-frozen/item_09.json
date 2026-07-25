@@ -1,0 +1,85 @@
+{
+  "brief_id": "brief-20260725-ccc0",
+  "title": "霓虹午夜",
+  "language": "zh",
+  "lyrics_text": "[intro]\n（电流启动，合成器渐起）\n\n[buildup]\n引擎低吼蓄势待轰\n霓虹倒数三二一冲\n肾上腺素往上涌\n午夜赛道由我掌控\n\n[hook1]\n午夜飙车向霓虹\n数据风暴卷长空\n赛博城市在脚下动\n速度撕裂夜的梦\n尾灯划破都市霓虹\n快感在血管里翻涌\n\n[drop]\n全速冲——\n\n[breakdown]\n（引擎空转，心跳采样）\n\n[hook2]\n午夜飙车向霓虹\n数据风暴卷长空\n赛博城市在脚下动\n速度撕裂夜的梦\n尾灯划破都市霓虹\n快感在血管里翻涌\n\n[drop]\n别回头——\n\n[outro]\n（尾气回声，城市渐静）",
+  "sections": [
+    {
+      "name": "intro",
+      "lines": [
+        "（电流启动，合成器渐起）"
+      ]
+    },
+    {
+      "name": "buildup",
+      "lines": [
+        "引擎低吼蓄势待轰",
+        "霓虹倒数三二一冲",
+        "肾上腺素往上涌",
+        "午夜赛道由我掌控"
+      ]
+    },
+    {
+      "name": "hook1",
+      "lines": [
+        "午夜飙车向霓虹",
+        "数据风暴卷长空",
+        "赛博城市在脚下动",
+        "速度撕裂夜的梦",
+        "尾灯划破都市霓虹",
+        "快感在血管里翻涌"
+      ]
+    },
+    {
+      "name": "drop",
+      "lines": [
+        "全速冲——"
+      ]
+    },
+    {
+      "name": "breakdown",
+      "lines": [
+        "（引擎空转，心跳采样）"
+      ]
+    },
+    {
+      "name": "hook2",
+      "lines": [
+        "午夜飙车向霓虹",
+        "数据风暴卷长空",
+        "赛博城市在脚下动",
+        "速度撕裂夜的梦",
+        "尾灯划破都市霓虹",
+        "快感在血管里翻涌"
+      ]
+    },
+    {
+      "name": "drop",
+      "lines": [
+        "别回头——"
+      ]
+    },
+    {
+      "name": "outro",
+      "lines": [
+        "（尾气回声，城市渐静）"
+      ]
+    }
+  ],
+  "metrics": {
+    "rhyme_rate": 1.0,
+    "repetition_rate": 0.0,
+    "theme_score": 4.3,
+    "dup_rate": 0.0
+  },
+  "self_check": {
+    "rhyme_pass": true,
+    "repetition_pass": true,
+    "theme_pass": true,
+    "structure_pass": true,
+    "dedup_pass": true
+  },
+  "revision_count": 0,
+  "status": "pass",
+  "frozen_note": "2026-07-25 A 机预写冻结：V2 全量无人值守链路专用输入，B 机不改一字"
+}

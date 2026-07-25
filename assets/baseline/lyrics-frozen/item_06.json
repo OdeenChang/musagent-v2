@@ -1,0 +1,89 @@
+{
+  "brief_id": "brief-20260725-e256",
+  "title": "烟雨念",
+  "language": "zh",
+  "lyrics_text": "[intro]\n（细雨，水巷摇橹声）\n\n[verse1]\n烟雨湿了青石楼\n乌篷摇过小桥头\n古筝声声绕指柔\n一曲相思弹到秋\n心事付与门前柳\n\n[chorus1]\n思念如水向东流\n流过二十四桥头\n笛声吹落满城柳\n等不到归人的舟\n\n[verse2]\n油纸伞下旧巷口\n青苔爬上了墙头\n绣帕鸳鸯还未绣\n针针都是离别愁\n夜夜挑灯到更后\n\n[chorus2]\n思念如水向东流\n流过二十四桥头\n笛声吹落满城柳\n等不到归人的舟\n\n[instrumental]\n（古筝与笛子对答，雨声留白）\n\n[chorus3]\n思念如水向东流\n流过二十四桥头\n笛声吹落满城柳\n等不到归人的舟\n\n[outro]\n（雨滴檐下，渐稀）",
+  "sections": [
+    {
+      "name": "intro",
+      "lines": [
+        "（细雨，水巷摇橹声）"
+      ]
+    },
+    {
+      "name": "verse1",
+      "lines": [
+        "烟雨湿了青石楼",
+        "乌篷摇过小桥头",
+        "古筝声声绕指柔",
+        "一曲相思弹到秋",
+        "心事付与门前柳"
+      ]
+    },
+    {
+      "name": "chorus1",
+      "lines": [
+        "思念如水向东流",
+        "流过二十四桥头",
+        "笛声吹落满城柳",
+        "等不到归人的舟"
+      ]
+    },
+    {
+      "name": "verse2",
+      "lines": [
+        "油纸伞下旧巷口",
+        "青苔爬上了墙头",
+        "绣帕鸳鸯还未绣",
+        "针针都是离别愁",
+        "夜夜挑灯到更后"
+      ]
+    },
+    {
+      "name": "chorus2",
+      "lines": [
+        "思念如水向东流",
+        "流过二十四桥头",
+        "笛声吹落满城柳",
+        "等不到归人的舟"
+      ]
+    },
+    {
+      "name": "instrumental",
+      "lines": [
+        "（古筝与笛子对答，雨声留白）"
+      ]
+    },
+    {
+      "name": "chorus3",
+      "lines": [
+        "思念如水向东流",
+        "流过二十四桥头",
+        "笛声吹落满城柳",
+        "等不到归人的舟"
+      ]
+    },
+    {
+      "name": "outro",
+      "lines": [
+        "（雨滴檐下，渐稀）"
+      ]
+    }
+  ],
+  "metrics": {
+    "rhyme_rate": 1.0,
+    "repetition_rate": 0.0,
+    "theme_score": 4.6,
+    "dup_rate": 0.0
+  },
+  "self_check": {
+    "rhyme_pass": true,
+    "repetition_pass": true,
+    "theme_pass": true,
+    "structure_pass": true,
+    "dedup_pass": true
+  },
+  "revision_count": 0,
+  "status": "pass",
+  "frozen_note": "2026-07-25 A 机预写冻结：V2 全量无人值守链路专用输入，B 机不改一字"
+}

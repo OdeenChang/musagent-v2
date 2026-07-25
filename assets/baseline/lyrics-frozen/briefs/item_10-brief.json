@@ -1,0 +1,39 @@
+{
+  "brief_id": "brief-20260725-eb46",
+  "raw_input": "音乐节现场万人蹦迪，EDM 大 drop",
+  "title_candidates": [
+    "待定1",
+    "待定2",
+    "待定3"
+  ],
+  "genre": "electronic",
+  "sub_genre": "electronic",
+  "mood": [
+    "燃"
+  ],
+  "theme": "音乐节现场万人蹦迪，EDM 大 drop",
+  "bpm_range": [
+    120,
+    135
+  ],
+  "key": "A minor",
+  "structure": [
+    "intro",
+    "buildup",
+    "hook1",
+    "drop",
+    "breakdown",
+    "hook2",
+    "drop",
+    "outro"
+  ],
+  "target_duration_sec": [
+    120,
+    240
+  ],
+  "target_loudness_lufs": -14,
+  "target_peak_dbtp": -1,
+  "language": "zh",
+  "audience": "待明确",
+  "scenario": "待明确"
+}

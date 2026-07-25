@@ -1,0 +1,39 @@
+{
+  "brief_id": "brief-20260725-9cda",
+  "raw_input": "春节全家团圆的喜庆歌，热闹有年味",
+  "title_candidates": [
+    "待定1",
+    "待定2",
+    "待定3"
+  ],
+  "genre": "guofeng",
+  "sub_genre": "guofeng",
+  "mood": [
+    "喜庆"
+  ],
+  "theme": "春节全家团圆的喜庆歌，热闹有年味",
+  "bpm_range": [
+    65,
+    95
+  ],
+  "key": "D major pentatonic",
+  "structure": [
+    "intro",
+    "verse1",
+    "chorus1",
+    "verse2",
+    "chorus2",
+    "instrumental",
+    "chorus3",
+    "outro"
+  ],
+  "target_duration_sec": [
+    120,
+    240
+  ],
+  "target_loudness_lufs": -14,
+  "target_peak_dbtp": -1,
+  "language": "zh",
+  "audience": "待明确",
+  "scenario": "待明确"
+}

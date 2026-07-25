@@ -1,0 +1,39 @@
+{
+  "brief_id": "brief-20260725-035a",
+  "raw_input": "夏天海边初恋的感觉，甜甜的中文流行",
+  "title_candidates": [
+    "待定1",
+    "待定2",
+    "待定3"
+  ],
+  "genre": "pop",
+  "sub_genre": "pop",
+  "mood": [
+    "甜美"
+  ],
+  "theme": "夏天海边初恋的感觉，甜甜的中文流行",
+  "bpm_range": [
+    90,
+    125
+  ],
+  "key": "C major",
+  "structure": [
+    "intro",
+    "verse1",
+    "chorus1",
+    "verse2",
+    "chorus2",
+    "bridge",
+    "chorus3",
+    "outro"
+  ],
+  "target_duration_sec": [
+    120,
+    240
+  ],
+  "target_loudness_lufs": -14,
+  "target_peak_dbtp": -1,
+  "language": "zh",
+  "audience": "待明确",
+  "scenario": "待明确"
+}

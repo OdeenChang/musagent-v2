@@ -1,0 +1,89 @@
+{
+  "brief_id": "brief-20260725-9cda",
+  "title": "团圆年",
+  "language": "zh",
+  "lyrics_text": "[intro]\n（鞭炮，锣鼓，孩童嬉闹）\n\n[verse1]\n红灯笼挂上屋檐角\n鞭炮声里旧岁跑\n春联写满福气到\n家家户户真热闹\n灶上年味咕嘟冒\n\n[chorus1]\n团圆的年味最是好\n饺子下锅翻滚闹\n爸妈的笑纹里藏宝\n一年辛苦都忘掉\n\n[verse2]\n窗花剪出喜鹊叫\n新衣试穿满屋跑\n压岁红包怀里抱\n守岁守到东方晓\n糖果装满小棉袄\n\n[chorus2]\n团圆的年味最是好\n饺子下锅翻滚闹\n爸妈的笑纹里藏宝\n一年辛苦都忘掉\n\n[instrumental]\n（唢呐独奏，锣鼓欢腾）\n\n[chorus3]\n团圆的年味最是好\n饺子下锅翻滚闹\n爸妈的笑纹里藏宝\n一年辛苦都忘掉\n\n[outro]\n（烟花满天，欢声笑语）",
+  "sections": [
+    {
+      "name": "intro",
+      "lines": [
+        "（鞭炮，锣鼓，孩童嬉闹）"
+      ]
+    },
+    {
+      "name": "verse1",
+      "lines": [
+        "红灯笼挂上屋檐角",
+        "鞭炮声里旧岁跑",
+        "春联写满福气到",
+        "家家户户真热闹",
+        "灶上年味咕嘟冒"
+      ]
+    },
+    {
+      "name": "chorus1",
+      "lines": [
+        "团圆的年味最是好",
+        "饺子下锅翻滚闹",
+        "爸妈的笑纹里藏宝",
+        "一年辛苦都忘掉"
+      ]
+    },
+    {
+      "name": "verse2",
+      "lines": [
+        "窗花剪出喜鹊叫",
+        "新衣试穿满屋跑",
+        "压岁红包怀里抱",
+        "守岁守到东方晓",
+        "糖果装满小棉袄"
+      ]
+    },
+    {
+      "name": "chorus2",
+      "lines": [
+        "团圆的年味最是好",
+        "饺子下锅翻滚闹",
+        "爸妈的笑纹里藏宝",
+        "一年辛苦都忘掉"
+      ]
+    },
+    {
+      "name": "instrumental",
+      "lines": [
+        "（唢呐独奏，锣鼓欢腾）"
+      ]
+    },
+    {
+      "name": "chorus3",
+      "lines": [
+        "团圆的年味最是好",
+        "饺子下锅翻滚闹",
+        "爸妈的笑纹里藏宝",
+        "一年辛苦都忘掉"
+      ]
+    },
+    {
+      "name": "outro",
+      "lines": [
+        "（烟花满天，欢声笑语）"
+      ]
+    }
+  ],
+  "metrics": {
+    "rhyme_rate": 1.0,
+    "repetition_rate": 0.0,
+    "theme_score": 4.5,
+    "dup_rate": 0.0
+  },
+  "self_check": {
+    "rhyme_pass": true,
+    "repetition_pass": true,
+    "theme_pass": true,
+    "structure_pass": true,
+    "dedup_pass": true
+  },
+  "revision_count": 0,
+  "status": "pass",
+  "frozen_note": "2026-07-25 A 机预写冻结：V2 全量无人值守链路专用输入，B 机不改一字"
+}

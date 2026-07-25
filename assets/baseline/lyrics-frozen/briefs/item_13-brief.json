@@ -1,0 +1,39 @@
+{
+  "brief_id": "brief-20260725-f4cd",
+  "raw_input": "00 后整顿职场的态度，trap  beat",
+  "title_candidates": [
+    "待定1",
+    "待定2",
+    "待定3"
+  ],
+  "genre": "hiphop",
+  "sub_genre": "hiphop",
+  "mood": [
+    "燃"
+  ],
+  "theme": "00 后整顿职场的态度，trap  beat",
+  "bpm_range": [
+    75,
+    95
+  ],
+  "key": "C minor",
+  "structure": [
+    "intro",
+    "verse1",
+    "hook1",
+    "verse2",
+    "hook2",
+    "bridge",
+    "hook3",
+    "outro"
+  ],
+  "target_duration_sec": [
+    120,
+    240
+  ],
+  "target_loudness_lufs": -14,
+  "target_peak_dbtp": -1,
+  "language": "zh",
+  "audience": "待明确",
+  "scenario": "待明确"
+}

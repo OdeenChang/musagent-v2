@@ -1,0 +1,40 @@
+{
+  "brief_id": "brief-20260725-a6bf",
+  "raw_input": "大学毕业季，和室友告别的不舍与祝福",
+  "title_candidates": [
+    "待定1",
+    "待定2",
+    "待定3"
+  ],
+  "genre": "pop",
+  "sub_genre": "未命中风格词，默认 pop；原话线索：大学毕业季，和室友告别的不舍与祝福",
+  "mood": [
+    "悲伤",
+    "治愈"
+  ],
+  "theme": "大学毕业季，和室友告别的不舍与祝福",
+  "bpm_range": [
+    90,
+    125
+  ],
+  "key": "C major",
+  "structure": [
+    "intro",
+    "verse1",
+    "chorus1",
+    "verse2",
+    "chorus2",
+    "bridge",
+    "chorus3",
+    "outro"
+  ],
+  "target_duration_sec": [
+    120,
+    240
+  ],
+  "target_loudness_lufs": -14,
+  "target_peak_dbtp": -1,
+  "language": "zh",
+  "audience": "待明确",
+  "scenario": "待明确"
+}

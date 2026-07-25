@@ -1,0 +1,89 @@
+{
+  "brief_id": "brief-20260725-a39d",
+  "title": "黄沙乡",
+  "language": "zh",
+  "lyrics_text": "[intro]\n（风沙呼啸，驼铃悠远）\n\n[verse1]\n大漠孤烟直上苍\n风沙吹老了城墙\n驼铃摇碎明月光\n一身尘霜走四方\n回望关山万里长\n\n[chorus1]\n乡愁埋进黄沙长\n雁字回时天已荒\n羌笛吹彻夜微凉\n梦里归途是故乡\n\n[verse2]\n烽火台上夕照黄\n戍卒鬓角已染霜\n胡笳一声断人肠\n望断天涯思故乡\n归期遥遥隔万嶂\n\n[chorus2]\n乡愁埋进黄沙长\n雁字回时天已荒\n羌笛吹彻夜微凉\n梦里归途是故乡\n\n[instrumental]\n（马头琴独奏，风沙渐紧）\n\n[chorus3]\n乡愁埋进黄沙长\n雁字回时天已荒\n羌笛吹彻夜微凉\n梦里归途是故乡\n\n[outro]\n（羌笛一声，散入长风）",
+  "sections": [
+    {
+      "name": "intro",
+      "lines": [
+        "（风沙呼啸，驼铃悠远）"
+      ]
+    },
+    {
+      "name": "verse1",
+      "lines": [
+        "大漠孤烟直上苍",
+        "风沙吹老了城墙",
+        "驼铃摇碎明月光",
+        "一身尘霜走四方",
+        "回望关山万里长"
+      ]
+    },
+    {
+      "name": "chorus1",
+      "lines": [
+        "乡愁埋进黄沙长",
+        "雁字回时天已荒",
+        "羌笛吹彻夜微凉",
+        "梦里归途是故乡"
+      ]
+    },
+    {
+      "name": "verse2",
+      "lines": [
+        "烽火台上夕照黄",
+        "戍卒鬓角已染霜",
+        "胡笳一声断人肠",
+        "望断天涯思故乡",
+        "归期遥遥隔万嶂"
+      ]
+    },
+    {
+      "name": "chorus2",
+      "lines": [
+        "乡愁埋进黄沙长",
+        "雁字回时天已荒",
+        "羌笛吹彻夜微凉",
+        "梦里归途是故乡"
+      ]
+    },
+    {
+      "name": "instrumental",
+      "lines": [
+        "（马头琴独奏，风沙渐紧）"
+      ]
+    },
+    {
+      "name": "chorus3",
+      "lines": [
+        "乡愁埋进黄沙长",
+        "雁字回时天已荒",
+        "羌笛吹彻夜微凉",
+        "梦里归途是故乡"
+      ]
+    },
+    {
+      "name": "outro",
+      "lines": [
+        "（羌笛一声，散入长风）"
+      ]
+    }
+  ],
+  "metrics": {
+    "rhyme_rate": 1.0,
+    "repetition_rate": 0.0,
+    "theme_score": 4.6,
+    "dup_rate": 0.0
+  },
+  "self_check": {
+    "rhyme_pass": true,
+    "repetition_pass": true,
+    "theme_pass": true,
+    "structure_pass": true,
+    "dedup_pass": true
+  },
+  "revision_count": 0,
+  "status": "pass",
+  "frozen_note": "2026-07-25 A 机预写冻结：V2 全量无人值守链路专用输入，B 机不改一字"
+}
