@@ -5,7 +5,7 @@
 参赛赛道：AIGC 技术赛道 · 音乐大模型子赛道
 参赛方向：方向一 · 研发 AI 智能体工具
 参赛身份：个人
-版本：v1.1（Wave 2 提交中） · 2026-07-23
+版本：v1.2（Wave 2 提交中） · 2026-07-25
 
 > 详细文档导航：评测细则 [docs/evaluation.md](docs/evaluation.md) ｜ 工具集 [docs/toolset.md](docs/toolset.md) ｜ 总体规划 [PLAN.md](PLAN.md) ｜ 技能设计 [skills/](skills/) ｜ 阶段记录 [docs/progress/](docs/progress/)
 
@@ -16,12 +16,12 @@
 | 比赛要求（方向一 · Wave 2） | 本仓库位置 | 状态 |
 |---|---|---|
 | **Skills：完整、有效、可运行** | [skills/](skills/) 五个 SKILL.md + 16 个可运行脚本 + 7 份参考文档，输入输出契约全管线对齐；**2026-07-23 本机复测 15 项全过**（语法 25/25、CLI 14/14、押韵 0.8696、重复度 0.0、提示词编译、整曲段计划 179.9s/8 段、响度补救 -9.8→-14.1 LUFS、封面/发布包双向校验，逐项记录见 [wave2-selfcheck.md §2](docs/progress/wave2-selfcheck.md)） | ✅ |
-| **核心业务逻辑功能闭环** | 单曲端到端真实闭环：brief → lyrics → style_prompt → 8 段生成 → 拼接 **184.1s 整曲** → QA → 归因 → v2 提示词 → **R2 收敛 pass**（CLAP 0.2441→**0.5703**，+0.33 过 0.29 线，seed 链不变单变量归因），每环产出物在库可核对（[assets/track-ooden/](assets/track-ooden/)）。v2 提示词杠杆已**固化回编译器**（重编译与手工 v2 逐字一致）；T6 旋律接力引擎杠杆双指标失败，如实留痕（[三轮对照分析](assets/track-ooden/t5-t6-compare.md)） | ✅ 已收敛 |
-| **按 Specs 评测标准经测试** | T3 基线 20 条实测定稿：CLAP 均值 **0.0991** / σ=0.1909 → M3 通过线 **0.2900**（[baseline-report.md](assets/baseline/baseline-report.md)）；T2 编译组 5 条均值 **0.3242 ≥ 0.2900 → M3 初步达成**（[t2-results.json](assets/samples/l2/t2-results.json)）；阈值校准落地 `run_qa.py` `CLAP_THRESHOLD = 0.29`（留痕 [baseline_clap.md](skills/track-qa/references/baseline_clap.md)） | ✅ 初步达成 |
+| **核心业务逻辑功能闭环** | 单曲端到端真实闭环：brief → lyrics → style_prompt → 8 段生成 → 拼接 **184.1s 整曲** → QA → 归因 → v2 提示词 → **R2 收敛 pass**（CLAP 0.2441→**0.5703**，+0.33 过 0.29 线，seed 链不变单变量归因），每环产出物在库可核对（[assets/track-ooden/](assets/track-ooden/)）。v2 提示词杠杆已**固化回编译器**（重编译与手工 v2 逐字一致）；T6 旋律接力引擎杠杆双指标失败，如实留痕（[三轮对照分析](assets/track-ooden/t5-t6-compare.md)）。**断点治理五轮迭代全留痕**：R1 人评"断点割裂"→ 静默裁剪（94.8s 缺口 56.1dB→1.8dB）→ 节拍相位对齐（人评"大大进步"）→ **R3 groove-lock 织体锚（2026-07-24 收敛：人评"很流畅"，七接缝能量全 ≤±1.6dB，CLAP 0.4586 过线）** → R4 分级锚针对"循序渐进"在验（[t5-round3/](assets/track-ooden/t5-round3/)） | ✅ 已收敛 |
+| **按 Specs 评测标准经测试** | T3 基线 20 条实测定稿：CLAP 均值 **0.0991** / σ=0.1909 → M3 通过线 **0.2900**（[baseline-report.md](assets/baseline/baseline-report.md)）；T2 编译组 5 条均值 **0.3242 ≥ 0.2900 → M3 初步达成**（[t2-results.json](assets/samples/l2/t2-results.json)）；阈值校准落地 `run_qa.py` `CLAP_THRESHOLD = 0.29`（留痕 [baseline_clap.md](skills/track-qa/references/baseline_clap.md)）。**M1-mini 两轮对照（2026-07-24，20 条 × 10s，冻结 seed）**：v1 30% → v2c1 **45%**（编译器修复 +15pp：genre 词表/mood 抽取按证据扩充）→ v2 选优 **55%**（n=2 候选 +10pp），增益分解干净、短板归因到风格包（[m1-mini-analysis.md](docs/progress/m1-mini-analysis.md)、[m1-mini-v2-analysis.md](docs/progress/m1-mini-v2-analysis.md)） | ✅ 初步达成 |
 | **产品原型（Prototype）跑通** | ① CLI 原型：五技能脚本链即 CLI 管线，全部可运行；② 最小界面 [web/showcase/](web/showcase/)（React+Vite）：2026-07-23 `npm run build` 复验通过，展示页已接 T5 真实数据 | ✅ |
 | 工作流文档 / 关键模块说明 | [3.1 系统架构 / 3.2 业务流程图](#三核心业务逻辑) + [PLAN.md](PLAN.md) + 各 SKILL.md 契约与 references | ✅ |
 | 演示链接 | 原型演示：[web/showcase/运行说明.md](web/showcase/运行说明.md)（本地构建即可预览，已接真实数据）；工具链实测记录：[wave2-selfcheck.md](docs/progress/wave2-selfcheck.md) | ✅ |
-| M1 端到端成功率 ≥70%（20 条全量） | 现有 T5 单曲整曲闭环证据；**20 条全量待 V2 实验**（依赖算力排期，压轴），缺口分析与计划见 [wave2-selfcheck.md §3 G2](docs/progress/wave2-selfcheck.md) | ❌ 待补，计划明确 |
+| M1 端到端成功率 ≥70%（20 条全量） | 证据链：T5 单曲整曲闭环 + M1-mini 两轮片段对照（30%→55%，趋势与归因明确）；**V2 全量三件套已就绪**（[任务书草案](docs/v2-fullrun-teammate-brief.md) 判定口径/分批/算力预置、20 份冻结歌词三检全过、[m1_fullrun.py](assets/baseline/m1_fullrun.py) 编排脚本全链干跑 20/20），待短板修复（pop 包实证固化微实验在验）→ M1-mini-v3 复测过 60% 门即排期 | ❌ 待补，路径与输入全就绪 |
 
 ## 一、项目概述
 
