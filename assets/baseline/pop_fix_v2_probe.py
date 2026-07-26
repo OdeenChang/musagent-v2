@@ -110,6 +110,8 @@ def main() -> int:
         log.write(f"\n===== {time.strftime('%Y-%m-%d %H:%M:%S')} plan_only={args.plan_only} =====\n")
         for iid in (2, 4, 1, 3):  # 失效格优先，内控殿后（中途叫停也保主证据）
             item, tier = items[iid], ENERGY[iid]
+            if str(item["instruction"]).startswith("-"):  # 防 argv flag 注入（指令经位置参数进子进程）
+                raise ValueError(f"#{iid} instruction 以 '-' 开头，拒绝作为位置参数传递")
             work = args.outdir / f"item_{iid:02d}"
             work.mkdir(parents=True, exist_ok=True)
 
