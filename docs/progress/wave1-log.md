@@ -1050,3 +1050,30 @@ B 机双包回传：t5_handoff_20260723_1434（R2，v2 提示词×独立引擎�
 2. C 线启动：用户转交 fixtures 包 + 仓库权限 → M1 里程碑（服务骨架+契约测试）；
 3. R4/pop/v3 回传 → 判定与发包；
 4. Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-26 · pop-probe 回传核验：负结果正式归档——"去 vocal"杠杆对 pop 无效，不固化
+
+### 事实（assets/baseline/pop-probe-results.json + pop-probe-run.log，原样誊录，hash 校验一致）
+
+- **数据完整性 ✅**：9/9 格齐全（#2/#3/#4 × A/B/C），字段与 pop_pack_probe.py 契约逐字一致，seed 冻结正确（4202/4203/4204），log 3671 行 0 错误；小观察：log 尾部止于末格 clap_score，未见脚本 summary 打印行（疑回传时未 flush），以 JSON 为准；
+- **三组均值（脚本汇总与 K3 复算三处一致）**：A 现版 0.0892 / B 去 vocal 0.0875 / C 去 vocal+c-pop 0.0909——**极差 0.0034 远小于 CLAP 噪声，脚本按"均值最高"输出 winner=C 实属平局**；
+- **许旸判定：不固化，保留现版 A**——A 是唯一有单格过线记录的变体（A#3 = 0.2912）；拿噪声级差异改风格包 = 动冻结级资产买不到增益，还污染实验纪律；
+- **负结果结论（正式归档）**："去 vocal 杠杆对 pop 无效、不可从 city_pop R2 迁移"（B 均值 0.0875 ≈ A 0.0892，单变量无增益）；
+- **幸存格反推（K3 零算力，四轮独立数据交叉）**：pop 真实失效点 = **pack 核心 ballad 单一化 + bpm 恒定 108，与 target 语义/能量错位**，而非 vocal tag——
+  | 条目 | clap_target 关键语义 | v1 | v2 c1/c2 | probe A |
+  |---|---|---|---|---|
+  | #1 | slow emotional **ballad**, **piano and strings**, 80bpm | **0.4532 ✅** | **0.4596/0.3387 ✅** | —（未入 probe） |
+  | #3 | bittersweet **ballad**, warm **piano** | 0.1256 | 0.2662/0.1429 | **0.2912 临界过线** |
+  | #2 | sweet **upbeat**, **bright acoustic guitar** | 0.0189 | 0.011/-0.0558 | -0.0089 |
+  | #4 | **uplifting** encouraging | -0.0022 | -0.019/-0.0078 | -0.0148 |
+  target 落在 ballad+piano 语义内的（#1/#3）四轮全强，要求 upbeat/uplifting 的（#2/#4）四轮全灭近 0——pack 把一切 pop 压成 emotional ballad + piano/strings + bpm 108；
+- **路径修正**：pop-fix-v2 杠杆改从"结构/能量分级锚、bpm 联动、参考曲目式描述、编译器侧约束"选型（不再调 tag）；**M1-mini-v3 组包推迟至 pop-fix-v2 之后**（避免又落 40–60% 档白烧 B 机算力）；R4 线不受影响（R4 只定 __GLMODE__）。
+
+### 待办
+
+1. B 机队列：R4（跑中）→ ~~pop 微实验~~（已完成）→ pop-fix-v2 微实验（待任务书）→ M1-mini-v3；
+2. R4 回传 → 锁 __GLMODE__（与 pop 线解耦）；
+3. 许旸定 pop-fix-v2 杠杆 → K3 起草任务书 → B 机微实验 → 固化 → 组 v3 包；
+4. Q1、Q3 仍待用户回答。
