@@ -25,6 +25,11 @@ def main() -> int:
     ap.add_argument("--outdir", type=Path, required=True)
     ap.add_argument("--model", default="facebook/musicgen-medium")
     ap.add_argument("--max-new-tokens", type=int, default=1536)
+    # 采样参数（2026-07-27 新增，pop L4 实验需要；不传 = 维持 transformers 默认，行为与此前逐字一致）
+    ap.add_argument("--temperature", type=float, default=None)
+    ap.add_argument("--top-k", type=int, default=None)
+    ap.add_argument("--top-p", type=float, default=None)
+    ap.add_argument("--guidance-scale", type=float, default=None)
     args = ap.parse_args()
 
     sp = json.loads(args.style.read_text(encoding="utf-8"))
@@ -48,6 +53,12 @@ def main() -> int:
     log_path = args.outdir / "gen_log.json"
     gen_log = json.loads(log_path.read_text(encoding="utf-8")) if log_path.exists() else []
 
+    gen_kwargs = {"max_new_tokens": args.max_new_tokens}
+    for k, v in {"temperature": args.temperature, "top_k": args.top_k,
+                 "top_p": args.top_p, "guidance_scale": args.guidance_scale}.items():
+        if v is not None:
+            gen_kwargs[k] = v
+
     base_seed = p.get("seed")
     for i in range(p.get("candidates", 2)):
         seed = (base_seed + i) if base_seed is not None else int(time.time()) % 100000 + i
@@ -55,7 +66,7 @@ def main() -> int:
         inputs = processor(text=[prompt], padding=True, return_tensors="pt")
         t1 = time.time()
         with torch.no_grad():
-            audio = model.generate(**inputs, max_new_tokens=args.max_new_tokens)
+            audio = model.generate(**inputs, **gen_kwargs)
         sr = model.config.audio_encoder.sampling_rate
         out = args.outdir / f"r{args.round}_c{i + 1}.wav"
         sf.write(out, audio[0, 0].cpu().numpy(), sr)
@@ -63,7 +74,7 @@ def main() -> int:
         gen_log.append({"round": args.round, "candidate": i + 1, "seed": seed,
                         "audio_path": str(out), "gen_seconds": round(secs, 1),
                         "prompt": prompt, "negative_prompt": sp.get("negative_prompt"),
-                        "model": args.model, "max_new_tokens": args.max_new_tokens})
+                        "model": args.model, **gen_kwargs})
         print(f"[gen] {out.name} 完成，{secs:.0f}s，seed={seed}", flush=True)
 
     log_path.write_text(json.dumps(gen_log, ensure_ascii=False, indent=2), encoding="utf-8")
