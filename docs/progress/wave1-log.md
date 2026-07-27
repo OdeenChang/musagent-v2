@@ -1077,3 +1077,21 @@ B 机双包回传：t5_handoff_20260723_1434（R2，v2 提示词×独立引擎�
 2. R4 回传 → 锁 __GLMODE__（与 pop 线解耦）；
 3. 许旸定 pop-fix-v2 杠杆 → K3 起草任务书 → B 机微实验 → 固化 → 组 v3 包；
 4. Q1、Q3 仍待用户回答。
+
+---
+
+## 2026-07-27 · B 机旧口径 v3 请求驳回：维持 pop 不固化判定，pop-fix-v2 包追加勘误重发
+
+### 事实
+
+- B 机请求发 M1-mini-v3 任务包，口径含：① GENRE_PACKS["pop"] 回写 winner-C 形态（去 warm mandarin vocal）② 电子包推广去 vocal 杠杆 ③ n=1 / ≈1.8h —— 与 07-26 已归档判定正面冲突（pop-probe A/B/C 平局不固化、保留现版 A；v3 推迟至 pop-fix-v2 之后）；
+- 判定为 B 机持 pop-probe 完结前旧口径；K3 列出冲突证据提请拍板，**许旸拍板：维持 07-26 冻结判定，发 pop-fix-v2 包**；
+- 执行：`口径勘误-20260727.md`（两条勘误：pop 不回写 C、v3 推迟原因 + 队列）追加进 `handoff-主线-B-popfixv2-v1.zip`，manifest 同步为 3 文件版；zip 用 Python zipfile 重打（UTF-8 文件名，B 机 Windows 防乱码）；
+- 校验：包内探针脚本 + 任务书与仓库 main 逐字 diff 一致 ✔；zip SHA256 `8e3c8a74…7eeec`；
+- 包位置：`~/Documents/kimi/workspace/handoff-主线-B-popfixv2-v1.zip`（覆盖重打，原名不变）。
+
+### 待办
+
+1. 用户把包转交 B 机；B 机队列不变：R4（跑中）→ pop-fix-v2 →（过判固化后）组 v3 包；
+2. R4 回传 → 锁 __GLMODE__；pop-fix-v2 回传 → 按冻结判定标准核验；
+3. Q1、Q3 仍待用户回答。
