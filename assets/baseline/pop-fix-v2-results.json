@@ -1,0 +1,124 @@
+{
+  "cells": [
+    {
+      "item_id": 2,
+      "variant": "A",
+      "tier": "upbeat",
+      "seed": 4202,
+      "instruction": "夏天海边初恋的感觉，甜甜的中文流行",
+      "clap_target": "sweet upbeat Chinese pop love song, summer beach first love, bright acoustic guitar",
+      "style_prompt": "mandarin pop, emotional ballad, piano, strings, acoustic guitar, sweet dreamy mood, warm mandarin vocal, modern polished production",
+      "gen_seconds": 187.1,
+      "clap_style_score": 0.0187,
+      "score_source": "transcribed from run.log (probe clap_of multi-line JSON parse bug)"
+    },
+    {
+      "item_id": 2,
+      "variant": "L1",
+      "tier": "upbeat",
+      "seed": 4202,
+      "instruction": "夏天海边初恋的感觉，甜甜的中文流行",
+      "clap_target": "sweet upbeat Chinese pop love song, summer beach first love, bright acoustic guitar",
+      "style_prompt": "mandarin pop, danceable c-pop, jangly guitar, bouncy bass, tight pop drums, handclaps, sweet dreamy mood, warm mandarin vocal, modern polished production",
+      "gen_seconds": 172.9,
+      "clap_style_score": -0.0263,
+      "score_source": "transcribed from run.log (probe clap_of multi-line JSON parse bug)"
+    },
+    {
+      "item_id": 2,
+      "variant": "L12",
+      "tier": "upbeat",
+      "seed": 4202,
+      "instruction": "夏天海边初恋的感觉，甜甜的中文流行",
+      "clap_target": "sweet upbeat Chinese pop love song, summer beach first love, bright acoustic guitar",
+      "style_prompt": "mandarin pop, danceable c-pop, 122 bpm, jangly guitar, bouncy bass, tight pop drums, handclaps, sweet dreamy mood, warm mandarin vocal, modern polished production",
+      "gen_seconds": 181.9,
+      "clap_style_score": 0.0153,
+      "score_source": "transcribed from run.log (probe clap_of multi-line JSON parse bug)"
+    },
+    {
+      "item_id": 4,
+      "variant": "A",
+      "tier": "upbeat",
+      "seed": 4204,
+      "instruction": "加班到深夜给自己打气的歌，温暖不丧",
+      "clap_target": "warm encouraging Chinese pop song, uplifting, late night self-motivation",
+      "style_prompt": "mandarin pop, emotional ballad, piano, strings, acoustic guitar, warm healing mood, high-energy driving mood, warm mandarin vocal, modern polished production",
+      "gen_seconds": 182.8,
+      "clap_style_score": -0.0013,
+      "score_source": "transcribed from run.log (probe clap_of multi-line JSON parse bug)"
+    },
+    {
+      "item_id": 4,
+      "variant": "L1",
+      "tier": "upbeat",
+      "seed": 4204,
+      "instruction": "加班到深夜给自己打气的歌，温暖不丧",
+      "clap_target": "warm encouraging Chinese pop song, uplifting, late night self-motivation",
+      "style_prompt": "mandarin pop, danceable c-pop, jangly guitar, bouncy bass, tight pop drums, handclaps, warm healing mood, high-energy driving mood, warm mandarin vocal, modern polished production",
+      "gen_seconds": 184.6,
+      "clap_style_score": 0.0339,
+      "score_source": "transcribed from run.log (probe clap_of multi-line JSON parse bug)"
+    },
+    {
+      "item_id": 4,
+      "variant": "L12",
+      "tier": "upbeat",
+      "seed": 4204,
+      "instruction": "加班到深夜给自己打气的歌，温暖不丧",
+      "clap_target": "warm encouraging Chinese pop song, uplifting, late night self-motivation",
+      "style_prompt": "mandarin pop, danceable c-pop, 122 bpm, jangly guitar, bouncy bass, tight pop drums, handclaps, warm healing mood, high-energy driving mood, warm mandarin vocal, modern polished production",
+      "gen_seconds": 190.8,
+      "clap_style_score": 0.0218,
+      "score_source": "transcribed from run.log (probe clap_of multi-line JSON parse bug)"
+    },
+    {
+      "item_id": 1,
+      "variant": "A",
+      "tier": "ballad",
+      "seed": 4201,
+      "instruction": "雨夜便利店里的孤独感，慢一点的中文流行歌",
+      "clap_target": "slow emotional Chinese pop ballad, gentle piano and strings, rainy night loneliness, 80 bpm",
+      "style_prompt": "mandarin pop, emotional ballad, piano, strings, acoustic guitar, lonely midnight mood, warm mandarin vocal, modern polished production",
+      "gen_seconds": 188.3,
+      "clap_style_score": 0.4476,
+      "score_source": "transcribed from run.log (probe clap_of multi-line JSON parse bug)"
+    },
+    {
+      "item_id": 1,
+      "variant": "L12",
+      "tier": "ballad",
+      "seed": 4201,
+      "instruction": "雨夜便利店里的孤独感，慢一点的中文流行歌",
+      "clap_target": "slow emotional Chinese pop ballad, gentle piano and strings, rainy night loneliness, 80 bpm",
+      "style_prompt": "mandarin pop, emotional ballad, 88 bpm, piano, strings, acoustic guitar, lonely midnight mood, warm mandarin vocal, modern polished production",
+      "gen_seconds": 196.3,
+      "clap_style_score": 0.3083,
+      "score_source": "transcribed from run.log (probe clap_of multi-line JSON parse bug)"
+    },
+    {
+      "item_id": 3,
+      "variant": "A",
+      "tier": "ballad",
+      "seed": 4203,
+      "instruction": "大学毕业季，和室友告别的不舍与祝福",
+      "clap_target": "bittersweet Chinese pop ballad about graduation farewell, warm piano, nostalgic",
+      "style_prompt": "mandarin pop, emotional ballad, piano, strings, acoustic guitar, melancholic emotional mood, warm healing mood, warm mandarin vocal, modern polished production",
+      "gen_seconds": 195.8,
+      "clap_style_score": 0.2604,
+      "score_source": "transcribed from run.log (probe clap_of multi-line JSON parse bug)"
+    },
+    {
+      "item_id": 3,
+      "variant": "L12",
+      "tier": "ballad",
+      "seed": 4203,
+      "instruction": "大学毕业季，和室友告别的不舍与祝福",
+      "clap_target": "bittersweet Chinese pop ballad about graduation farewell, warm piano, nostalgic",
+      "style_prompt": "mandarin pop, emotional ballad, 88 bpm, piano, strings, acoustic guitar, melancholic emotional mood, warm healing mood, warm mandarin vocal, modern polished production",
+      "gen_seconds": 197.8,
+      "clap_style_score": 0.1003,
+      "score_source": "transcribed from run.log (probe clap_of multi-line JSON parse bug)"
+    }
+  ]
+}
