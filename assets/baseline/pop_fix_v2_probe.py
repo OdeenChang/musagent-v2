@@ -35,6 +35,7 @@ pop_fix_v2_probe.py — pop-fix-v2 微实验（Wave 2 方向一，2026-07-26）
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
@@ -83,14 +84,18 @@ def run(cmd: list, log) -> subprocess.CompletedProcess:
 
 
 def clap_of(stdout: str):
-    for line in stdout.splitlines():
-        line = line.strip()
-        if line.startswith("{"):
-            try:
-                return json.loads(line).get("clap_style_score")
-            except json.JSONDecodeError:
-                pass
-    return None
+    # clap_score.py 输出多行 pretty JSON，逐行 json.loads 必然失败（2026-07-27 实跑踩坑，
+    # B 机被迫手工誊录）。改为 raw_decode 逐块扫描，取最后一个含 clap_style_score 的 JSON 对象。
+    dec = json.JSONDecoder()
+    found = None
+    for m in re.finditer(r"\{", stdout):
+        try:
+            obj, _ = dec.raw_decode(stdout, m.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict) and "clap_style_score" in obj:
+            found = obj["clap_style_score"]
+    return found
 
 
 def main() -> int:
