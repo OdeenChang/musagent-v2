@@ -5,6 +5,10 @@ outputs/
 *.flac
 assets/baseline-wavs/t3/*.wav
 
+# 模型权重与第三方源码
+assets/models/
+vendor/
+
 # Python
 __pycache__/
 *.pyc
