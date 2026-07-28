@@ -55,8 +55,12 @@ class DiffRhythmEngine(Engine):
             cmd += ["--seed", str(req.seed)]
         # 纯音乐定死：不传 --lrc-path（立项书 §4.5）
 
+        import os
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(REPO_ROOT) + os.pathsep + env.get("PYTHONPATH", "")
         proc = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True,
-                              text=True, encoding="utf-8", errors="replace")
+                              text=True, encoding="utf-8", errors="replace",
+                              env=env)
         if proc.returncode != 0:
             raise RuntimeError(f"diffrhythm failed ({proc.returncode}):\n{proc.stderr[-2000:]}")
         m = re.search(r"inference cost ([\d.]+) seconds", proc.stdout)
