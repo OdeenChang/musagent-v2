@@ -1,0 +1,22 @@
+[fulltrack] 8 娈碉紝鐩爣 180.0s锛屼氦鍙夋贰鍖?2000ms
+[fulltrack] 鍔犺浇 facebook/musicgen-medium ...
+python : [transformers] Model config: pad_token_id must be `None` or an integer within the vocabulary (between 0 and 20
+47), got 2048. This may result in unexpected behavior.
+所在位置 行:1 字符: 71
++ ... _OFFLINE=1; python skills/style-prompt/scripts/run_fulltrack.py asset ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([transformers] ...ected behavior.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[transformers] Model config: bos_token_id must be `None` or an integer within the vocabulary (between 0 and 2047), got 
+2048. This may result in unexpected behavior.
+
+Loading weights:   0%|          | 0/996 [00:00<?, ?it/s]
+Loading weights: 100%|鈻堚枅鈻堚枅鈻堚枅鈻堚枅鈻堚枅| 996/996 [00:00<00:00, 32162.53it/s]
+[fulltrack] 灏辩华锛?s, sr=32000锛?
+forrtl: error (200): program aborting due to window-CLOSE event
+Image              PC                Routine            Line        Source             
+libifcoremd.dll    00007FFEDEB1DF54  Unknown               Unknown  Unknown
+KERNELBASE.dll     00007FFF73E23ECD  Unknown               Unknown  Unknown
+KERNEL32.DLL       00007FFF75C9E957  Unknown               Unknown  Unknown
+ntdll.dll          00007FFF76AA7C1C  Unknown               Unknown  Unknown

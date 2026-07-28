@@ -1,0 +1,169 @@
+{
+  "brief_id": "brief-20260721-oden",
+  "target_sec": 180.0,
+  "actual_sec": 183.8,
+  "crossfade_ms": 2000,
+  "mode": "restitch",
+  "chain_context_sec": null,
+  "model": "restitch(outputs\\brief-20260721-oden-r4)",
+  "segments": [
+    {
+      "index": 0,
+      "section": "intro",
+      "seed": null,
+      "gen_seconds": null,
+      "conditioned": false,
+      "seg_path": "outputs\\brief-20260721-oden-r4\\seg_00_intro.wav",
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "actual_sec": 14.6
+    },
+    {
+      "index": 1,
+      "section": "verse1",
+      "seed": null,
+      "gen_seconds": null,
+      "conditioned": false,
+      "seg_path": "outputs\\brief-20260721-oden-r4\\seg_01_verse1.wav",
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "actual_sec": 29.4
+    },
+    {
+      "index": 2,
+      "section": "chorus1",
+      "seed": null,
+      "gen_seconds": null,
+      "conditioned": false,
+      "seg_path": "outputs\\brief-20260721-oden-r4\\seg_02_chorus1.wav",
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "actual_sec": 29.4
+    },
+    {
+      "index": 3,
+      "section": "verse2",
+      "seed": null,
+      "gen_seconds": null,
+      "conditioned": false,
+      "seg_path": "outputs\\brief-20260721-oden-r4\\seg_03_verse2.wav",
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "actual_sec": 29.4
+    },
+    {
+      "index": 4,
+      "section": "chorus2",
+      "seed": null,
+      "gen_seconds": null,
+      "conditioned": false,
+      "seg_path": "outputs\\brief-20260721-oden-r4\\seg_04_chorus2.wav",
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "actual_sec": 29.4
+    },
+    {
+      "index": 5,
+      "section": "bridge",
+      "seed": null,
+      "gen_seconds": null,
+      "conditioned": false,
+      "seg_path": "outputs\\brief-20260721-oden-r4\\seg_05_bridge.wav",
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "actual_sec": 22.0
+    },
+    {
+      "index": 6,
+      "section": "chorus3",
+      "seed": null,
+      "gen_seconds": null,
+      "conditioned": false,
+      "seg_path": "outputs\\brief-20260721-oden-r4\\seg_06_chorus3.wav",
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "actual_sec": 29.4
+    },
+    {
+      "index": 7,
+      "section": "outro",
+      "seed": null,
+      "gen_seconds": null,
+      "conditioned": false,
+      "seg_path": "outputs\\brief-20260721-oden-r4\\seg_07_outro.wav",
+      "trim_lead_sec": 0.0,
+      "trim_trail_sec": 0.0,
+      "actual_sec": 14.6
+    }
+  ],
+  "trim_silence": {
+    "enabled": true,
+    "threshold_db": -50.0,
+    "pad_ms": 80
+  },
+  "beat_align": {
+    "enabled": true,
+    "joints": [
+      {
+        "joint_index": 1,
+        "shift_sec": 0.096,
+        "period_sec": 0.576,
+        "overlap_sec": 2.1
+      },
+      {
+        "joint_index": 2,
+        "shift_sec": -0.064,
+        "period_sec": 0.576,
+        "overlap_sec": 1.94
+      },
+      {
+        "joint_index": 3,
+        "shift_sec": 0.064,
+        "period_sec": 0.576,
+        "overlap_sec": 2.06
+      },
+      {
+        "joint_index": 4,
+        "shift_sec": -0.064,
+        "period_sec": 0.432,
+        "overlap_sec": 1.94
+      },
+      {
+        "joint_index": 5,
+        "shift_sec": 0.144,
+        "period_sec": 0.576,
+        "overlap_sec": 2.14
+      },
+      {
+        "joint_index": 6,
+        "shift_sec": -0.096,
+        "period_sec": 0.576,
+        "overlap_sec": 1.9
+      },
+      {
+        "joint_index": 7,
+        "shift_sec": 0.176,
+        "period_sec": 0.432,
+        "overlap_sec": 2.18
+      }
+    ]
+  },
+  "groove_lock": {
+    "enabled": true,
+    "mode": "arc",
+    "anchor": "same drum groove and bass line throughout + 分级密度词表"
+  },
+  "raw_path": "outputs\\brief-20260721-oden-r4\\full_track_raw.wav",
+  "final_path": "outputs\\brief-20260721-oden-r4\\full_track.wav",
+  "post_probe": {
+    "audio_path": "outputs\\brief-20260721-oden-r4\\full_track.wav",
+    "duration_sec": 183.8,
+    "duration_pass": true,
+    "true_peak_dbtp": -1.5,
+    "peak_pass": true,
+    "loudness_lufs": -15.2,
+    "loudness_pass": false,
+    "overall_pass": false
+  },
+  "note": "免生成重拼：分段来自 outputs\\brief-20260721-oden-r4，用于离线验证/调参重拼；groove_lock 字段为补录：生成实际以 --groove-lock arc 运行（run_r4.log Step 1 命令行 + 断点续段 gen_r4_missing.py 同 prompt 后缀/seed 链 20260722+index 可证），restitch 步骤重写本报告时该字段被置空。"
+}

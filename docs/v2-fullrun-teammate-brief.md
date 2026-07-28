@@ -5,7 +5,7 @@
 
 ## 〇、前置输入（草案冻结点，正式版逐项打勾）
 
-1. **groove-lock 模式**：R4 人评终审后定（arc / uniform），写入命令模板 `__GLMODE__` 占位；
+1. **groove-lock 模式**：✅ 已定 **uniform**（2026-07-27 R4 人评不过回退，见 assets/track-ooden/t5-round4/human_review.md）；另：段计划版本待 R5 乐句网格实验结论（正式版时标注）；
 2. **pop 包版本**：pop-probe 胜出版本固化进 `GENRE_PACKS["pop"]`（现版本在 M1-mini 两轮实测 1/4，不可带病上量）；
 3. **M1-mini-v3 过门**：全 20 条 10s 复测 ≥60% 才排本任务（40–60% 继续修，<40% 回炉——如实升级）。
 
@@ -23,7 +23,7 @@
 | seed 链 | 段 seed = item seed + 段序号（管线原生机制） | T5 同机制可复现 |
 | **lyrics-frozen/** | 20 份歌词（每份 rhyme≥60% + dedup PASS 后冻结） | B 机无 LLM，歌词 A 机预写 |
 | 编译器 | build_brief / build_style_prompt（pop 固化版） | pop-probe 选型留痕 |
-| 命令模板 | 见第三节，`__GLMODE__` 唯一占位 | R3/R4 验证过的三步模式 |
+| 命令模板 | 见第三节，GLMODE 已锁 uniform | R3/R4 验证过的三步模式 |
 
 ## 三、单条命令序列（item_id=N，已验证模式）
 
@@ -35,10 +35,10 @@ python skills/style-prompt/scripts/build_style_prompt.py item_N/brief.json lyric
 
 # ② 整曲生成 + 拼接（≈50min/条，新速度）
 python skills/style-prompt/scripts/run_fulltrack.py item_N/style_prompt.json \
-  --brief item_N/brief.json --outdir item_N --target-sec 180 --groove-lock __GLMODE__
+  --brief item_N/brief.json --outdir item_N --target-sec 180 --groove-lock uniform
 python skills/style-prompt/scripts/run_fulltrack.py item_N/style_prompt.json \
   --brief item_N/brief.json --outdir item_N --restitch-from item_N \
-  --trim-silence --beat-align --groove-lock __GLMODE__
+  --trim-silence --beat-align --groove-lock uniform
 
 # ③ QA + M4（≈2min；run_qa 输入为拼接产物 full_track.wav，响度补救由 run_qa 自动产出 _loudfix）
 python skills/track-qa/scripts/run_qa.py --candidates item_N/full_track.wav \
