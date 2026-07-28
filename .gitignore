@@ -1,0 +1,11 @@
+# 音频与大文件不入 git
+outputs/
+*.wav
+*.mp3
+*.flac
+assets/baseline-wavs/t3/*.wav
+
+# Python
+__pycache__/
+*.pyc
+.venv/
