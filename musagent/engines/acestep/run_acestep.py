@@ -66,8 +66,8 @@ def main() -> int:
     )
     gen_seconds = time.perf_counter() - t0
 
-    # ACE-Step 会在 save_path 后追加序号/时间戳，找到实际产物并规范化
-    produced = sorted(out.parent.glob(out.stem + "*"), key=lambda p: p.stat().st_mtime)
+    # ACE-Step 会在 save_path 旁写 input_params.json 等伴随文件，只认 wav
+    produced = sorted(out.parent.glob(out.stem + "*.wav"), key=lambda p: p.stat().st_mtime)
     actual = produced[-1] if produced else out
     if actual != out and actual.suffix == ".wav" and not out.exists():
         actual.rename(out)
