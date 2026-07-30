@@ -13,3 +13,4 @@ vendor/
 __pycache__/
 *.pyc
 .venv/
+assets/reference-tracks/

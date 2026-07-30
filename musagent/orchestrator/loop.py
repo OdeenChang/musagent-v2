@@ -30,12 +30,22 @@ MAX_ROUNDS = 3
 GATE_COPY_PCT = 0.45       # >0.45 = 机械重复投诉区（2026-07-30 c7 校准：0.48/0.53/0.70 三人评全判机械，0.32 以下零投诉）
 GATE_UNIQUE_RATIO = 0.10   # <0.1 = 机械重复投诉区
 
+# loop 乐种豁免（2026-07-30 名作参照标定）：disco/house/techno 等 loop 乐种 copy% 无预测力——
+# 六首 disco 名作 95s copy% 全部 0.47-0.70（Stayin' Alive 0.57 / Get Lucky 0.65 / I Feel Love 0.64），
+# 而用户耳判 s5531 copy 0.974 仍 84 分。大脑在 draft 里声明 loop_based=true 时，
+# copy%/unique 门槛降级为观察记录，不拒收。
+# 注意：仅限 disco/house/techno 类四踩 loop 乐种；funk groove 不在豁免内
+# （07_s5521 copy 0.460 用户判"听得出机械"70 分，0.45 线对 funk 仍然有效）。
+
 # M1.5 评审团强制门槛（2026-07-30 c7 校准后启用）：静默缝在密集编曲格=缺陷拒收；
 # 稀疏格（钢琴/氛围/国风）乐句停顿合法（v6b1 6.65s 缝用户验收过），保持观察
 JURY_ENFORCE_GRIDS = {"吉他摇滚", "律动电子"}
 # 高频段峰值强制线（2026-07-30 国风批次校准：seg_max≥0.14 三条全被判死 0-78 分，
 # 安全区≤0.031（摇滚 fuzz）/0.067（disco 合成）；0.10 取两者之间）
+# 2026-07-30 名作参照翻案（限电子格）：One More Time hf_seg 0.142=传世名作——
+# 0.10 线系国风原声乐器校准，对电子合成音色过严，律动电子格 hf 降级观察
 JURY_HF_SEG_REJECT = 0.10
+JURY_HF_OBSERVE_GRIDS = {"律动电子"}
 
 SYSTEM_PROMPT = """你是 MusAgent 的音乐制作编排大脑。产品：一句话需求 → 95 秒原创纯音乐。
 
@@ -63,6 +73,7 @@ prompt 铁律（都是实测换来的，违反必翻车）：
 
 DRAFT_SCHEMA = """{
   "grid": "五格之一：钢琴小品/律动电子/氛围/吉他摇滚/国风（或 null=自由）",
+  "loop_based": "true/false：目标是 disco/house/techno 等四踩 loop 乐种时 true（copy% 门槛豁免，名作参照 0.47-0.70 全超标）；funk/rock 等不算",
   "prompt_en": "英文生成 prompt（遵守铁律）",
   "rationale": "中文，为什么这么写（≤80字）",
   "expected_risk": "中文，最可能翻车的点（≤40字）"
@@ -89,8 +100,11 @@ class DecisionLog:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
-def _passes_gates(metrics: dict) -> tuple[bool, str]:
-    """结构指标门槛。返回 (过?, 原因)。"""
+def _passes_gates(metrics: dict, loop_based: bool = False) -> tuple[bool, str]:
+    """结构指标门槛。返回 (过?, 原因)。loop_based=disco/house 等 loop 乐种豁免 copy 系门槛。"""
+    if loop_based:
+        return True, (f"gates ok（loop 乐种豁免：copy_pct={metrics['copy_pct']}、"
+                      f"unique_ratio={metrics['unique_ratio']} 仅记录）")
     if metrics["copy_pct"] > GATE_COPY_PCT:
         return False, f"copy_pct={metrics['copy_pct']} > {GATE_COPY_PCT}（机械重复区）"
     if metrics["unique_ratio"] < GATE_UNIQUE_RATIO:
@@ -131,7 +145,8 @@ def run(need: str, outdir: str | Path, seed: int = 4201,
             raise
         wav = gen["audio_path"]
         metrics = tools.structure_metrics(wav)
-        gates_ok, gates_why = _passes_gates(metrics)
+        gates_ok, gates_why = _passes_gates(
+            metrics, loop_based=bool(draft.get("loop_based")))
         # M1.5 机器耳朵（观察模式：全量记录；静默缝对密集编曲格转强制拦截）
         try:
             jury = tools.ear_jury(wav)
@@ -139,14 +154,16 @@ def run(need: str, outdir: str | Path, seed: int = 4201,
             jury = {"error": str(e)[:300]}
         jury_seg_hf = (jury.get("hf_energy_ratio", {}).get("seg_max") or 0.0) \
             if isinstance(jury, dict) else 0.0
+        hf_enforced = jury_seg_hf > JURY_HF_SEG_REJECT \
+            and draft.get("grid") not in JURY_HF_OBSERVE_GRIDS
         jury_fail = isinstance(jury, dict) and (
             (draft.get("grid") in JURY_ENFORCE_GRIDS and jury.get("silence_gap_hit"))
-            or jury_seg_hf > JURY_HF_SEG_REJECT)
+            or hf_enforced)
         if jury_fail:
             why = []
             if draft.get("grid") in JURY_ENFORCE_GRIDS and jury.get("silence_gap_hit"):
                 why.append("静默缝（密集格强制）")
-            if jury_seg_hf > JURY_HF_SEG_REJECT:
+            if hf_enforced:
                 why.append(f"hf_seg={jury_seg_hf}>{JURY_HF_SEG_REJECT}（水晶蛇/炸麦强制）")
             gates_ok = False
             gates_why = "jury: " + "; ".join(why) if gates_why == "gates ok" \
