@@ -104,10 +104,32 @@ def ear_jury(wav: str | Path) -> dict:
     return analyze(wav)
 
 
+ENDING_FIX = REPO / "musagent" / "tools" / "ending_fix.py"
+
+
+def ending_fix(wav_in: str | Path, wav_out: str | Path,
+               rit_sec: float = 8.0, rit_factor: float = 1.2,
+               fade_sec: float = 3.5, rit: bool = True) -> dict:
+    """尾奏手术（治戛然而止）：结尾渐慢+渐弱，随后重新响度归一。
+    首例 09_s6141 用户验收定格（2026-07-30）：此类缺陷先手术后重抽。"""
+    args = [BASE_PYTHON, str(ENDING_FIX), str(wav_in), str(wav_out),
+            "--rit-sec", str(rit_sec), "--rit-factor", str(rit_factor),
+            "--fade-sec", str(fade_sec)]
+    if not rit:
+        args.append("--no-rit")
+    proc = subprocess.run(args, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+    if proc.returncode != 0:
+        raise RuntimeError(f"ending_fix failed: {proc.stderr[-800:]}")
+    fixed = loudness_fix(wav_out, wav_out)
+    return {"fixed_path": str(wav_out), **fixed}
+
+
 REGISTRY = {
     "generate": generate,
     "structure_metrics": structure_metrics,
     "audio_probe": audio_probe,
     "loudness_fix": loudness_fix,
     "ear_jury": ear_jury,
+    "ending_fix": ending_fix,
 }
