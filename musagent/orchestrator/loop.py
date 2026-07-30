@@ -40,9 +40,12 @@ GATE_UNIQUE_RATIO = 0.10   # <0.1 = 机械重复投诉区
 # 唯一支持票 s5521 0.460→70"机械"。指标与听感零相关，律动电子格整格豁免 copy 系门槛。
 COPY_EXEMPT_GRIDS = {"律动电子"}
 
-# M1.5 评审团强制门槛（2026-07-30 c7 校准后启用）：静默缝在密集编曲格=缺陷拒收；
-# 稀疏格（钢琴/氛围/国风）乐句停顿合法（v6b1 6.65s 缝用户验收过），保持观察
+# M1.5 评审团强制门槛（2026-07-30 c7 校准后启用）：
+# ① 尾部死寂=全格拒收（2026-07-30 深夜 01/09/10/12 四连实证：稀疏格豁免对象是"乐句间停顿"，
+#    不是"尾巴死掉"；用户定义正确尾奏=最后的音拉长渐弱，不是静默）；
+# ② 中段静默缝=密集编曲格拒收；稀疏格（钢琴/氛围/国风）乐句停顿合法（v6b1 6.65s 缝用户验收过），保持观察
 JURY_ENFORCE_GRIDS = {"吉他摇滚", "律动电子"}
+TAIL_DEAD_SEC = 4.5  # 缝延伸到结尾 4.5s 内=尾部死寂（TAIL_EXEMPT=4s 已吞掉纯尾 4s 内的缝）
 # 高频段峰值强制线（2026-07-30 国风批次校准：seg_max≥0.14 三条全被判死 0-78 分，
 # 安全区≤0.031（摇滚 fuzz）/0.067（disco 合成）；0.10 取两者之间）
 # 2026-07-30 名作参照翻案（限电子格）：One More Time hf_seg 0.142=传世名作——
@@ -162,12 +165,21 @@ def run(need: str, outdir: str | Path, seed: int = 4201,
             if isinstance(jury, dict) else 0.0
         hf_enforced = jury_seg_hf > JURY_HF_SEG_REJECT \
             and draft.get("grid") not in JURY_HF_OBSERVE_GRIDS
+        gaps = jury.get("silence_gaps") or [] if isinstance(jury, dict) else []
+        dur = (jury.get("duration_sec") or 0.0) if isinstance(jury, dict) else 0.0
+        tail_dead = any(g["end_sec"] >= dur - TAIL_DEAD_SEC for g in gaps)
+        mid_gap = any(g["end_sec"] < dur - TAIL_DEAD_SEC for g in gaps)
         jury_fail = isinstance(jury, dict) and (
-            (draft.get("grid") in JURY_ENFORCE_GRIDS and jury.get("silence_gap_hit"))
+            tail_dead
+            or (draft.get("grid") in JURY_ENFORCE_GRIDS and mid_gap)
             or hf_enforced)
         if jury_fail:
             why = []
-            if draft.get("grid") in JURY_ENFORCE_GRIDS and jury.get("silence_gap_hit"):
+            if tail_dead:
+                worst = max((g for g in gaps if g["end_sec"] >= dur - TAIL_DEAD_SEC),
+                            key=lambda g: g["dur_sec"])
+                why.append(f"尾部死寂 {worst['dur_sec']}s（全格强制）")
+            if draft.get("grid") in JURY_ENFORCE_GRIDS and mid_gap:
                 why.append("静默缝（密集格强制）")
             if hf_enforced:
                 why.append(f"hf_seg={jury_seg_hf}>{JURY_HF_SEG_REJECT}（水晶蛇/炸麦强制）")
