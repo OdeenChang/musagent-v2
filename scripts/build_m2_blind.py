@@ -18,7 +18,7 @@ OUT = Path(r"E:\MusAgent-v2\outputs\m2-blind")
 PUB = OUT / "盲听问卷"
 PUB.mkdir(parents=True, exist_ok=True)
 
-B = Path(r"E:\MusAgent-v2\assets\baseline-wavs\t3-95s")  # 2026-07-30 重制：95s 同引擎裸跑基线
+B = Path(r"E:\MusAgent-v2\assets\baseline-wavs\t3-95s-en")  # 2026-07-31 v2：朴素英文裸跑基线
 # (编号, 场景, 我方当选 wav)
 OURS = [
     ("01", "海边告别",   r"outputs\sparse-regen-r1\01_haibian_s6106_交付.wav"),
