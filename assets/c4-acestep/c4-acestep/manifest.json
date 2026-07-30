@@ -1,0 +1,199 @@
+{
+  "engine": "ACE-Step @ 5080laptop（offload关/compile关）",
+  "duration_sec": 95,
+  "items": [
+    {
+      "group": "A",
+      "id": 17,
+      "scene": "江南婉约",
+      "seed": 4217,
+      "prompt": "Chinese traditional instrumental, guzheng and dizi flute, misty Jiangnan, pentatonic gentle longing",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c4-acestep\\A17_江南婉约_s4217.wav",
+      "duration_sec": 95,
+      "gen_seconds": 27.27,
+      "wall_seconds": 39.4,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.0618,
+        "hard_cuts": 0,
+        "max_z": 3.68,
+        "unique_material_ratio": 0.2593,
+        "best_lag_sec": 7.6
+      }
+    },
+    {
+      "group": "A",
+      "id": 18,
+      "scene": "节日喜庆",
+      "seed": 4218,
+      "prompt": "festive Chinese instrumental, lively percussion, Chinese New Year celebration, joyful folk melody",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c4-acestep\\A18_节日喜庆_s4218.wav",
+      "duration_sec": 95,
+      "gen_seconds": 26.41,
+      "wall_seconds": 37.6,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.2572,
+        "hard_cuts": 1,
+        "max_z": 7.44,
+        "unique_material_ratio": 0.067,
+        "best_lag_sec": 5.2
+      },
+      "flag": true
+    },
+    {
+      "group": "A",
+      "id": 19,
+      "scene": "深山古寺",
+      "seed": 4219,
+      "prompt": "zen Chinese instrumental, temple bell, guqin and xiao flute, meditative mountain mist",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c4-acestep\\A19_深山古寺_s4219.wav",
+      "duration_sec": 95,
+      "gen_seconds": 27.1,
+      "wall_seconds": 39.1,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.1133,
+        "hard_cuts": 0,
+        "max_z": 3.4,
+        "unique_material_ratio": 0.167,
+        "best_lag_sec": 5.0
+      }
+    },
+    {
+      "group": "A",
+      "id": 20,
+      "scene": "茶马古道",
+      "seed": 4220,
+      "prompt": "Chinese folk instrumental, caravan bells, vast mountains, resilient journey, pentatonic",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c4-acestep\\A20_茶马古道_s4220.wav",
+      "duration_sec": 95,
+      "gen_seconds": 27.03,
+      "wall_seconds": 38.4,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.1155,
+        "hard_cuts": 0,
+        "max_z": 5.22,
+        "unique_material_ratio": 0.1769,
+        "best_lag_sec": 11.0
+      }
+    },
+    {
+      "group": "B",
+      "id": "guzheng_ab",
+      "scene": "古筝配方AB",
+      "seed": 4217,
+      "prompt": "solo guzheng, guzheng only, slow 65 bpm, lyrical flowing melody, plucked, bright crisp ringing tone, high register, no drums, no flute, no other instruments",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c4-acestep\\Bguzheng_ab_古筝配方AB_s4217.wav",
+      "duration_sec": 95,
+      "gen_seconds": 27.39,
+      "wall_seconds": 38.9,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.0861,
+        "hard_cuts": 0,
+        "max_z": 2.71,
+        "unique_material_ratio": 0.2758,
+        "best_lag_sec": 5.6
+      }
+    },
+    {
+      "group": "C",
+      "id": "synth_obedience",
+      "scene": "合成器服从性",
+      "seed": 4201,
+      "prompt": "solo analog synthesizer, synth pads only, slow evolving ambient, beatless, weightless floating, no drums, no guitar, no other instruments",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c4-acestep\\Csynth_obedience_合成器服从性_s4201.wav",
+      "duration_sec": 95,
+      "gen_seconds": 26.89,
+      "wall_seconds": 38.3,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.5574,
+        "hard_cuts": 0,
+        "max_z": 3.49,
+        "unique_material_ratio": 0.0286,
+        "best_lag_sec": 5.3
+      },
+      "flag": true
+    },
+    {
+      "group": "D",
+      "id": 13,
+      "scene": "公路夜奔",
+      "seed": 4213,
+      "prompt": "instrumental classic rock, driving electric guitar, fuzz lead, night highway release, energetic drums",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c4-acestep\\D13_公路夜奔_s4213.wav",
+      "duration_sec": 95,
+      "gen_seconds": 27.0,
+      "wall_seconds": 39.6,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.436,
+        "hard_cuts": 0,
+        "max_z": 4.27,
+        "unique_material_ratio": 0.0505,
+        "best_lag_sec": 6.0
+      }
+    },
+    {
+      "group": "D",
+      "id": 14,
+      "scene": "老城酒吧",
+      "seed": 4214,
+      "prompt": "instrumental blues rock, smoky late night bar jam, wah guitar, laid-back shuffle groove",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c4-acestep\\D14_老城酒吧_s4214.wav",
+      "duration_sec": 95,
+      "gen_seconds": 26.92,
+      "wall_seconds": 38.8,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.3423,
+        "hard_cuts": 0,
+        "max_z": 5.73,
+        "unique_material_ratio": 0.0648,
+        "best_lag_sec": 17.3
+      }
+    },
+    {
+      "group": "D",
+      "id": 15,
+      "scene": "逆光登台",
+      "seed": 4215,
+      "prompt": "instrumental rock anthem, soaring electric guitar solo, triumphant stage adrenaline, big finale",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c4-acestep\\D15_逆光登台_s4215.wav",
+      "duration_sec": 95,
+      "gen_seconds": 26.72,
+      "wall_seconds": 37.6,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.3404,
+        "hard_cuts": 1,
+        "max_z": 6.07,
+        "unique_material_ratio": 0.0187,
+        "best_lag_sec": 5.1
+      },
+      "flag": true
+    },
+    {
+      "group": "D",
+      "id": 16,
+      "scene": "天台烟花",
+      "seed": 4216,
+      "prompt": "instrumental guitar rock, emotional farewell, wistful soaring lead, fireworks night, bittersweet",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c4-acestep\\D16_天台烟花_s4216.wav",
+      "duration_sec": 95,
+      "gen_seconds": 27.28,
+      "wall_seconds": 40.0,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.2209,
+        "hard_cuts": 0,
+        "max_z": 2.62,
+        "unique_material_ratio": 0.1264,
+        "best_lag_sec": 4.0
+      }
+    }
+  ]
+}

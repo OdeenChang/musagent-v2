@@ -1,0 +1,165 @@
+{
+  "task": "C3 testset 全量资产池（clap_target 原样，seed 照用，95s，DiffRhythm v1.2）",
+  "grids": {
+    "01_钢琴小品": {
+      "t1": {
+        "prompt": "solo piano, flowing arpeggios like ocean waves, majestic farewell, melancholic neoclassical",
+        "seeds": [
+          4201
+        ]
+      }
+    },
+    "02_钢琴小品": {
+      "t1": {
+        "prompt": "warm nostalgic solo piano, gentle melody, fond memories, soft and tender",
+        "seeds": [
+          4202
+        ]
+      }
+    },
+    "03_钢琴小品": {
+      "t1": {
+        "prompt": "minor key solo piano, bittersweet, familiar yet sorrowful, gentle melancholy",
+        "seeds": [
+          4203
+        ]
+      }
+    },
+    "04_钢琴小品": {
+      "t1": {
+        "prompt": "solo grand piano, piano only, neoclassical piano etude, rapid turbulent arpeggios, minor key, intense anger and surging passion, no other instruments",
+        "seeds": [
+          4204
+        ]
+      }
+    },
+    "05_律动电子": {
+      "t1": {
+        "prompt": "organic percussion groove, funky bassline, tropical market vibe, playful world funk instrumental",
+        "seeds": [
+          4205
+        ]
+      }
+    },
+    "06_律动电子": {
+      "t1": {
+        "prompt": "bright upbeat groove, city pop instrumental, coastal drive, funky guitar and bass",
+        "seeds": [
+          4206
+        ]
+      }
+    },
+    "07_律动电子": {
+      "t1": {
+        "prompt": "laid-back funk bass groove, lazy weekend cafe, mellow instrumental funk",
+        "seeds": [
+          4207
+        ]
+      }
+    },
+    "08_律动电子": {
+      "t1": {
+        "prompt": "filter disco, french house, funky bassline, midnight disco groove, four on the floor",
+        "seeds": [
+          4208
+        ]
+      }
+    },
+    "09_氛围": {
+      "t1": {
+        "prompt": "ambient, weightless floating, slow evolving pads, space atmosphere, beatless",
+        "seeds": [
+          4209
+        ]
+      }
+    },
+    "10_氛围": {
+      "t1": {
+        "prompt": "quiet ambient, late night introspection, sparse textures, sleeping city hum",
+        "seeds": [
+          4210
+        ]
+      }
+    },
+    "11_氛围": {
+      "t1": {
+        "prompt": "ambient soundscape, misty forest, breathing world, soft natural textures, beatless",
+        "seeds": [
+          4211
+        ]
+      }
+    },
+    "12_氛围": {
+      "t1": {
+        "prompt": "deep ambient, slowly growing, primordial underwater, Brian Eno generative style",
+        "seeds": [
+          4212
+        ]
+      }
+    },
+    "13_盯鞋": {
+      "t1": {
+        "prompt": "instrumental shoegaze, wall of sound guitars, slow oceanic descent, dreamy reverb",
+        "seeds": [
+          4213
+        ]
+      }
+    },
+    "14_盯鞋": {
+      "t1": {
+        "prompt": "instrumental shoegaze, lo-fi static texture, nostalgic blurry wall of guitars",
+        "seeds": [
+          4214
+        ]
+      }
+    },
+    "15_盯鞋": {
+      "t1": {
+        "prompt": "instrumental shoegaze, driving night ride, lonely but soaring guitar wall",
+        "seeds": [
+          4215
+        ]
+      }
+    },
+    "16_盯鞋": {
+      "t1": {
+        "prompt": "instrumental shoegaze, distant fireworks, roar fading into emptiness, wistful reverb",
+        "seeds": [
+          4216
+        ]
+      }
+    },
+    "17_国风": {
+      "t1": {
+        "prompt": "Chinese traditional instrumental, guzheng and dizi flute, misty Jiangnan, pentatonic gentle longing",
+        "seeds": [
+          4217
+        ]
+      }
+    },
+    "18_国风": {
+      "t1": {
+        "prompt": "festive Chinese instrumental, lively percussion, Chinese New Year celebration, joyful folk melody",
+        "seeds": [
+          4218
+        ]
+      }
+    },
+    "19_国风": {
+      "t1": {
+        "prompt": "zen Chinese instrumental, temple bell, guqin and xiao flute, meditative mountain mist",
+        "seeds": [
+          4219
+        ]
+      }
+    },
+    "20_国风": {
+      "t1": {
+        "prompt": "Chinese folk instrumental, caravan bells, vast mountains, resilient journey, pentatonic",
+        "seeds": [
+          4220
+        ]
+      }
+    }
+  }
+}

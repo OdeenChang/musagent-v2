@@ -16,7 +16,7 @@ from pathlib import Path
 class GenRequest:
     """引擎无关的生成请求。引擎实现负责把字段映射到自身参数。"""
     prompt: str                      # 英文风格提示词（prompt_compile 工具产出）
-    duration_sec: int = 180          # 目标时长（整曲直出，120-240）
+    duration_sec: int = 95           # 目标时长（M0 定稿：95s 整曲直出）
     seed: int | None = None          # 可复现
     bpm: int | None = None           # 参考值；引擎不支持时写入提示词文本
     key: str | None = None

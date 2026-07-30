@@ -2,8 +2,8 @@
 """
 audio_probe.py — 音频硬指标三合一检测（track-qa 技能）
 
-判定阈值（skills/track-qa/SKILL.md，对应评测 M2）：
-  时长 duration_sec ∈ [120, 240]
+判定阈值（M0 定稿 2026-07-28，对应评测 M2）：
+  时长 duration_sec ∈ [93, 97]（引擎定档 95s 整曲直出）
   true peak < -1 dBTP（严格小于）
   响度 loudness_lufs ∈ [-15, -13]（即 -14±1）
 
@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-DURATION_RANGE = (120.0, 240.0)
+DURATION_RANGE = (93.0, 97.0)
 PEAK_LIMIT = -1.0          # 严格小于
 LUFS_RANGE = (-15.0, -13.0)
 
@@ -47,12 +47,14 @@ def probe_true_peak(path: Path) -> float:
 
 
 def probe_loudness(path: Path) -> float:
+    """BS.1770 多声道综合响度（与 ffmpeg ebur128 / 外部标准表口径一致）。
+    2026-07-28 修订：不再先混单声道——旧口径对立体声会低报 ~3-4dB，
+    导致响度归一永远对不齐（M1 e2e 实测交付 -18.2 实为 -14.0）。"""
     import soundfile as sf
     import pyloudnorm as pyln
     audio, sr = sf.read(str(path), always_2d=True)
-    mono = audio.mean(axis=1)
     meter = pyln.Meter(sr)
-    return float(meter.integrated_loudness(mono.astype("float64")))
+    return float(meter.integrated_loudness(audio.astype("float64")))
 
 
 def probe(path: Path) -> dict:

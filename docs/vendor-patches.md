@@ -16,6 +16,27 @@ vendor/ 目录被 .gitignore 排除（第三方源码+体积大），但我们�
    `.float().div(32767).clamp(-1,1)`）。
 2. **新增 `--seed` 参数**：`torch.manual_seed / random.seed / cuda.manual_seed_all`，
    上游原本无种子控制，打擂台可复现性需要。
+3. **放开 `--audio-length` 的 choices=[95,285] 限制**：中间时长按帧率换算
+   `max_frames = round(audio_length * 2048 / 95.11)`（21.53fps）。
+   原因：full 档（285s）经盲听裁决出局，v1.2 模型的中间时长（如 180s）是填补
+   立项书 120-240s 时长缺口的攻关方向。
+4. **恢复 `--repo-id` 参数**（2026-07-29 C 机报告）：上游更新把 `--repo-id` 注释掉了，
+   需恢复以便显式指定 95s（v1.2）/full 仓库——95s 必须精确 2048 帧，否则
+   prepare_model 会错选 full 仓库。
+5. **存 wav 需 `.T` 转置**（2026-07-29 C 机报告）：`generated_song` 是 [ch, N]，
+   soundfile 要 [N, ch]，直接写会被当成几百万声道报错。应为 `.numpy().T`。
+   （补丁 1 的 sf.write 改造在 C 机实测补上了这一转置，B 机重打时一并带上。）
+
+## C 机环境口径（2026-07-29 实测，RTX 5080 Laptop 16GB）
+
+- **torch 统一按 2.11.0+cu130**：torchaudio cu130 最高只发布到 2.11.0，2.13 无配对。
+  B 机若重装环境同样按此口径。
+- **aliyun pypi 会把 CPU torch 顶掉 cu130 torch**（pytorch_lightning 等依赖声明 torch，
+  解析到 CPU 版覆盖）。对策：装完依赖后 `pip install --force-reinstall --no-deps
+  <torch cu130 轮子> <torchaudio 轮子>`。
+- **soundfile 锁 0.13.1**：0.14.0 轮子的捆绑 libsndfile 缺 WAV 格式，写 wav 必炸。
+- C 机网络通道与 B 机不同：gitclone.com 不可用（超时），codeload.github.com 可拉源码
+  zip（免 git），pypi.tsinghua 403，aliyun 镜像+`--extra-index-url pypi.org` 兜底。
 
 ## vendor/DiffRhythm/infer/infer_utils.py
 

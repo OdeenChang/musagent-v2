@@ -1,0 +1,219 @@
+# -*- coding: utf-8 -*-
+"""
+loop.py — 编排器主循环（MusAgent v2.0 · M1）
+
+一句话 → 风格格匹配+稀疏 prompt 草拟（大脑）→ 生成 → 硬指标+结构指标门槛
+→ 大脑复盘（继续/换参/交付）→ ≤3 轮收敛 → loudness_fix 交付。
+
+decision_log（JSONL）全程留痕：每轮每阶段一行，含大脑输入摘要/输出原文/
+工具读数/决策。v1 的精神继承：如实记录失败。
+
+M0 教训已编码进系统提示词：
+  - 稀疏纹理标签（≤12 内容词），堆词降质
+  - 有主奏乐器时：乐器约束最前 + 显式排他
+  - 禁止抽象情绪长句；情绪靠织体/groove 词传达
+  - 已知限制：独奏乐器+剧烈情绪格（引擎天花板，不硬碰）
+"""
+from __future__ import annotations
+
+import json
+import time
+from datetime import datetime
+from pathlib import Path
+
+from .brain import Brain
+from . import tools
+
+MAX_ROUNDS = 3
+
+# 结构指标门槛（calibration 见 evaluation/README.md）
+GATE_COPY_PCT = 0.45       # >0.45 = 机械重复投诉区（2026-07-30 c7 校准：0.48/0.53/0.70 三人评全判机械，0.32 以下零投诉）
+GATE_UNIQUE_RATIO = 0.10   # <0.1 = 机械重复投诉区
+
+# M1.5 评审团强制门槛（2026-07-30 c7 校准后启用）：静默缝在密集编曲格=缺陷拒收；
+# 稀疏格（钢琴/氛围/国风）乐句停顿合法（v6b1 6.65s 缝用户验收过），保持观察
+JURY_ENFORCE_GRIDS = {"吉他摇滚", "律动电子"}
+# 高频段峰值强制线（2026-07-30 国风批次校准：seg_max≥0.14 三条全被判死 0-78 分，
+# 安全区≤0.031（摇滚 fuzz）/0.067（disco 合成）；0.10 取两者之间）
+JURY_HF_SEG_REJECT = 0.10
+
+SYSTEM_PROMPT = """你是 MusAgent 的音乐制作编排大脑。产品：一句话需求 → 95 秒原创纯音乐。
+
+你的职责：把用户的情绪叙事需求翻译成英文生成 prompt，并根据指标读数复盘决策。
+
+prompt 铁律（都是实测换来的，违反必翻车）：
+1. 稀疏纹理标签：≤12 个内容词，织体/制作/节奏词优先，禁止长句
+2. 有主奏乐器时：乐器约束放最前并显式排他（如 "solo grand piano, piano only, ..., no other instruments"）
+3. 禁止抽象情绪词（intense/passionate/emotional 等模型不响应）；情绪靠织体词传达
+   （如愤怒→low pounding chords, driving ostinato；慵懒→laid-back groove, mellow）
+4. 不要堆词：词越多音质越糊
+4b. 复杂场景做减法（2026-07-28 茶马古道实测实锤）：同时发声元素 ≤2，靠留白表现辽阔/空间；
+    retry 修重复度时禁止加元素（加词越加越糊且降不了 copy%），优先减元素
+4c. 国风走合奏顺势（2026-07-29 六轮实测定案）：乐器身份在 95s 内会漂移，"X only"
+    独奏锁是 seed 彩票（~1/3 纯度）；笛子是模型最强民乐先验且音色可保真。
+    配方用 "guzheng lead" 或 "chinese traditional instrumental" 引导配比，
+    dizi/xiao 主导的结果同样可交付（用户已验收）；wooden resonance/plucked 出木质味；
+    禁堆 bright crisp + high register（水晶音色+高音堆厚）；排他只许泛化词，禁点名否定
+4d. 速度锁：抽象速度词（slow rubato 等）模型不吃，用 BPM 数字（如 slow 65 bpm）；
+    禁配 one note at a time / long pauses（会把旋律切碎成音效拼盘）
+5. 已知引擎限制：独奏乐器+剧烈情绪的表现力是天花板，遇此需求用织体化处理
+   （如加垫底织体、改成律动呈现）并在 rationale 里说明
+
+输出只许一个 JSON 对象。"""
+
+DRAFT_SCHEMA = """{
+  "grid": "五格之一：钢琴小品/律动电子/氛围/吉他摇滚/国风（或 null=自由）",
+  "prompt_en": "英文生成 prompt（遵守铁律）",
+  "rationale": "中文，为什么这么写（≤80字）",
+  "expected_risk": "中文，最可能翻车的点（≤40字）"
+}"""
+
+REVIEW_SCHEMA = """{
+  "verdict": "accept | retry_prompt | retry_seed",
+  "reason": "中文，≤80字",
+  "prompt_en": "若 retry_prompt：修订后的 prompt（遵守铁律）；否则原样"
+}"""
+
+
+class DecisionLog:
+    """JSONL 留痕。每行一个事件，崩溃可复盘。"""
+
+    def __init__(self, path: Path):
+        self.path = path
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+    def emit(self, phase: str, **fields):
+        rec = {"ts": datetime.now().isoformat(timespec="seconds"),
+               "phase": phase, **fields}
+        with self.path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+
+def _passes_gates(metrics: dict) -> tuple[bool, str]:
+    """结构指标门槛。返回 (过?, 原因)。"""
+    if metrics["copy_pct"] > GATE_COPY_PCT:
+        return False, f"copy_pct={metrics['copy_pct']} > {GATE_COPY_PCT}（机械重复区）"
+    if metrics["unique_ratio"] < GATE_UNIQUE_RATIO:
+        return False, f"unique_ratio={metrics['unique_ratio']} < {GATE_UNIQUE_RATIO}"
+    return True, "gates ok"
+
+
+def run(need: str, outdir: str | Path, seed: int = 4201,
+        brain: Brain | None = None) -> dict:
+    """编排主循环。
+
+    need: 用户一句话（中文情绪叙事）
+    返回最终 manifest dict；同时写 decision_log.jsonl + final_manifest.json。
+    """
+    outdir = Path(outdir)
+    outdir.mkdir(parents=True, exist_ok=True)
+    log = DecisionLog(outdir / "decision_log.jsonl")
+    brain = brain or Brain()
+
+    log.emit("intake", need=need, seed=seed)
+    draft = brain.think_json(
+        SYSTEM_PROMPT,
+        f"用户需求：{need}\n\n按此 schema 输出：\n{DRAFT_SCHEMA}")
+    log.emit("draft", **draft)
+
+    prompt = draft["prompt_en"]
+    attempts = []
+    final = None
+
+    for round_no in range(1, MAX_ROUNDS + 1):
+        round_seed = seed + round_no - 1
+        gen_dir = outdir / f"round{round_no}"
+        t0 = time.time()
+        try:
+            gen = tools.generate(prompt=prompt, seed=round_seed, outdir=gen_dir)
+        except Exception as e:
+            log.emit("generate_error", round=round_no, error=str(e)[:500])
+            raise
+        wav = gen["audio_path"]
+        metrics = tools.structure_metrics(wav)
+        gates_ok, gates_why = _passes_gates(metrics)
+        # M1.5 机器耳朵（观察模式：全量记录；静默缝对密集编曲格转强制拦截）
+        try:
+            jury = tools.ear_jury(wav)
+        except Exception as e:
+            jury = {"error": str(e)[:300]}
+        jury_seg_hf = (jury.get("hf_energy_ratio", {}).get("seg_max") or 0.0) \
+            if isinstance(jury, dict) else 0.0
+        jury_fail = isinstance(jury, dict) and (
+            (draft.get("grid") in JURY_ENFORCE_GRIDS and jury.get("silence_gap_hit"))
+            or jury_seg_hf > JURY_HF_SEG_REJECT)
+        if jury_fail:
+            why = []
+            if draft.get("grid") in JURY_ENFORCE_GRIDS and jury.get("silence_gap_hit"):
+                why.append("静默缝（密集格强制）")
+            if jury_seg_hf > JURY_HF_SEG_REJECT:
+                why.append(f"hf_seg={jury_seg_hf}>{JURY_HF_SEG_REJECT}（水晶蛇/炸麦强制）")
+            gates_ok = False
+            gates_why = "jury: " + "; ".join(why) if gates_why == "gates ok" \
+                else f"{gates_why}; jury: " + "; ".join(why)
+        log.emit("round", round=round_no, prompt=prompt, seed=round_seed,
+                 gen_seconds=gen["gen_seconds"], metrics=metrics,
+                 jury=jury,
+                 gates_ok=gates_ok, gates_why=gates_why,
+                 wall_sec=round(time.time() - t0, 1))
+        attempts.append({"round": round_no, "prompt": prompt,
+                         "seed": round_seed, "wav": wav, "metrics": metrics})
+
+        if gates_ok:
+            final = attempts[-1]
+            log.emit("accept", round=round_no, reason="gates ok")
+            break
+
+        # 门槛不过：大脑复盘决策（换 prompt 还是换 seed）
+        review = brain.think_json(
+            SYSTEM_PROMPT,
+            "用户需求：" + need + "\n\n"
+            "本轮生成未过结构指标门槛：\n"
+            f"- prompt: {prompt}\n- seed: {round_seed}\n"
+            f"- 指标: {json.dumps(metrics, ensure_ascii=False)}\n"
+            f"- 门槛原因: {gates_why}\n"
+            f"- 历史尝试: {json.dumps([{'prompt': a['prompt'], 'seed': a['seed'], 'metrics': a['metrics']} for a in attempts], ensure_ascii=False)}\n\n"
+            "决策：换 prompt 修订（retry_prompt）还是只换 seed 再抽（retry_seed）？"
+            f"按此 schema 输出：\n{REVIEW_SCHEMA}")
+        log.emit("review", round=round_no, **review)
+        if review["verdict"] == "accept":
+            final = attempts[-1]
+            break
+        if review["verdict"] == "retry_prompt":
+            prompt = review["prompt_en"]
+        # retry_seed：prompt 不变，下轮换 seed
+    else:
+        # 轮数耗尽：如实记录，取指标最好的一轮交付（失败也要留证据链）
+        final = min(attempts, key=lambda a: a["metrics"]["copy_pct"])
+        log.emit("exhausted", note=f"{MAX_ROUNDS} 轮未过门槛，取 copy_pct 最低轮交付",
+                 chosen_round=final["round"])
+
+    # 交付：响度归一 + 硬指标终检
+    fixed = outdir / "final.wav"
+    tools.loudness_fix(final["wav"], fixed)
+    probe = tools.audio_probe(fixed)
+    log.emit("deliver", final_wav=str(fixed), probe=probe,
+             chosen_round=final["round"])
+
+    manifest = {
+        "need": need, "grid": draft.get("grid"),
+        "final_wav": str(fixed), "chosen_round": final["round"],
+        "attempts": attempts, "probe": probe,
+        "decision_log": str(log.path),
+    }
+    (outdir / "final_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    return manifest
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="MusAgent 编排器主循环")
+    ap.add_argument("need", help="一句话需求（中文）")
+    ap.add_argument("--outdir", required=True)
+    ap.add_argument("--seed", type=int, default=4201)
+    args = ap.parse_args()
+    m = run(args.need, args.outdir, args.seed)
+    print(json.dumps({"final_wav": m["final_wav"],
+                      "chosen_round": m["chosen_round"],
+                      "probe": m["probe"]}, ensure_ascii=False, indent=2))

@@ -34,7 +34,7 @@ def main() -> int:
     ap.add_argument("--bf16", type=bool, default=True)
     ap.add_argument("--cpu-offload", type=bool, default=True, help="8GB 显存推荐 true")
     ap.add_argument("--overlapped-decode", type=bool, default=True)
-    ap.add_argument("--torch-compile", type=bool, default=False, help="Windows 需 triton-windows")
+    ap.add_argument("--torch-compile", type=bool, default=True, help="实测 2x 加速（8.8→4.5s/it），需 triton-windows")
     ap.add_argument("--lora", default="none")
     args = ap.parse_args()
 
