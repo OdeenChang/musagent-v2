@@ -34,8 +34,11 @@ GATE_UNIQUE_RATIO = 0.10   # <0.1 = 机械重复投诉区
 # 六首 disco 名作 95s copy% 全部 0.47-0.70（Stayin' Alive 0.57 / Get Lucky 0.65 / I Feel Love 0.64），
 # 而用户耳判 s5531 copy 0.974 仍 84 分。大脑在 draft 里声明 loop_based=true 时，
 # copy%/unique 门槛降级为观察记录，不拒收。
-# 注意：仅限 disco/house/techno 类四踩 loop 乐种；funk groove 不在豁免内
-# （07_s5521 copy 0.460 用户判"听得出机械"70 分，0.45 线对 funk 仍然有效）。
+# 2026-07-30 深夜升级为整格豁免：groove 家族三连反证——
+# disco s5632 copy 1.000→87"非常好" vs s5635 0.769→75"过于重复"（反向）；
+# 05_s5816 copy 0.144→90 好听；07_s5823 copy 0.925→90"很好听符合题意"；
+# 唯一支持票 s5521 0.460→70"机械"。指标与听感零相关，律动电子格整格豁免 copy 系门槛。
+COPY_EXEMPT_GRIDS = {"律动电子"}
 
 # M1.5 评审团强制门槛（2026-07-30 c7 校准后启用）：静默缝在密集编曲格=缺陷拒收；
 # 稀疏格（钢琴/氛围/国风）乐句停顿合法（v6b1 6.65s 缝用户验收过），保持观察
@@ -100,10 +103,12 @@ class DecisionLog:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
-def _passes_gates(metrics: dict, loop_based: bool = False) -> tuple[bool, str]:
-    """结构指标门槛。返回 (过?, 原因)。loop_based=disco/house 等 loop 乐种豁免 copy 系门槛。"""
-    if loop_based:
-        return True, (f"gates ok（loop 乐种豁免：copy_pct={metrics['copy_pct']}、"
+def _passes_gates(metrics: dict, loop_based: bool = False,
+                  grid: str | None = None) -> tuple[bool, str]:
+    """结构指标门槛。返回 (过?, 原因)。
+    豁免两路：大脑声明 loop_based（disco/house 等）或整格豁免（律动电子格，三连反证）。"""
+    if loop_based or grid in COPY_EXEMPT_GRIDS:
+        return True, (f"gates ok（copy 系豁免：copy_pct={metrics['copy_pct']}、"
                       f"unique_ratio={metrics['unique_ratio']} 仅记录）")
     if metrics["copy_pct"] > GATE_COPY_PCT:
         return False, f"copy_pct={metrics['copy_pct']} > {GATE_COPY_PCT}（机械重复区）"
@@ -146,7 +151,8 @@ def run(need: str, outdir: str | Path, seed: int = 4201,
         wav = gen["audio_path"]
         metrics = tools.structure_metrics(wav)
         gates_ok, gates_why = _passes_gates(
-            metrics, loop_based=bool(draft.get("loop_based")))
+            metrics, loop_based=bool(draft.get("loop_based")),
+            grid=draft.get("grid"))
         # M1.5 机器耳朵（观察模式：全量记录；静默缝对密集编曲格转强制拦截）
         try:
             jury = tools.ear_jury(wav)
