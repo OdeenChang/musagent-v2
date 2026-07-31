@@ -18,7 +18,7 @@ OUT = Path(r"E:\MusAgent-v2\outputs\m2-blind")
 PUB = OUT / "盲听问卷"
 PUB.mkdir(parents=True, exist_ok=True)
 
-B = Path(r"E:\MusAgent-v2\assets\baseline-wavs\t3-95s-en")  # 2026-07-31 v2：朴素英文裸跑基线
+B = Path(r"E:\MusAgent-v2\assets\baseline-wavs\t3-95s-en-sametheme")  # 2026-07-31 v3：同题朴素英文裸跑
 # (编号, 场景, 我方当选 wav)
 OURS = [
     ("01", "海边告别",   r"outputs\sparse-regen-r1\01_haibian_s6106_交付.wav"),
@@ -39,7 +39,7 @@ OURS = [
     ("16", "天台烟花",   r"assets\c7-rock-curation\听判\D16_s5333.wav"),
     ("17", "江南婉约",   r"outputs\guofeng-verify\17_jiangnan_s5404_交付.wav"),
     ("18", "节日喜庆",   r"outputs\guofeng-verify-r2\18_jieri_s5442_交付.wav"),
-    ("19", "深山古寺",   r"outputs\guofeng-verify\19_gusi_s5423_交付.wav"),
+    ("19", "深山古寺",   r"outputs\guofeng-verify\19_gusi_s5423_rit_交付.wav"),
     ("20", "茶马古道",   r"outputs\guofeng-verify-r2\20_chama_s5456_交付.wav"),
 ]
 
