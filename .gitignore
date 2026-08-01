@@ -14,3 +14,6 @@ __pycache__/
 *.pyc
 .venv/
 assets/reference-tracks/
+assets/baseline-wavs/t3-95s/*.wav
+assets/baseline-wavs/t3-95s-en/*.wav
+assets/baseline-wavs/t3-95s-en-sametheme/*.wav

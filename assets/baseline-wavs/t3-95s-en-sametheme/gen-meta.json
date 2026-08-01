@@ -1,0 +1,142 @@
+{
+  "1": {
+    "seed": 4201,
+    "scene": "海边告别",
+    "prompt_en_naive": "a sad piano piece about saying goodbye at the seaside",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "2": {
+    "seed": 4202,
+    "scene": "旧照片",
+    "prompt_en_naive": "nostalgic gentle piano, looking at old photos",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "3": {
+    "seed": 4203,
+    "scene": "熟悉的街角",
+    "prompt_en_naive": "a warm familiar street corner, soft nostalgic music",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "4": {
+    "seed": 4204,
+    "scene": "孤琴怒潮",
+    "prompt_en_naive": "a lone piano with raging stormy emotions, dramatic",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "5": {
+    "seed": 4205,
+    "scene": "黄昏市集",
+    "prompt_en_naive": "a lively market at dusk, warm evening feeling",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "6": {
+    "seed": 4206,
+    "scene": "度假公路",
+    "prompt_en_naive": "driving on a holiday road trip, relaxed and happy groove",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "7": {
+    "seed": 4207,
+    "scene": "午后慵懒",
+    "prompt_en_naive": "lazy afternoon, slow mellow lofi music",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "8": {
+    "seed": 4208,
+    "scene": "镜面球午夜",
+    "prompt_en_naive": "midnight disco under a mirror ball, funky dance groove",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "9": {
+    "seed": 4209,
+    "scene": "漂浮梦境",
+    "prompt_en_naive": "floating in a dream, soft ambient music",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "10": {
+    "seed": 4210,
+    "scene": "凌晨四点",
+    "prompt_en_naive": "4 AM quiet night, sparse calm ambient piano",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "11": {
+    "seed": 4211,
+    "scene": "雾中森林",
+    "prompt_en_naive": "walking in a foggy forest, misty mysterious atmosphere",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "12": {
+    "seed": 4212,
+    "scene": "深海热泉",
+    "prompt_en_naive": "deep sea hydrothermal vent, dark deep ambient drone",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "13": {
+    "seed": 4213,
+    "scene": "公路夜奔",
+    "prompt_en_naive": "night highway drive, energetic classic rock",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "14": {
+    "seed": 4214,
+    "scene": "老城酒吧",
+    "prompt_en_naive": "slow blues rock in an old town bar at night",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "15": {
+    "seed": 4215,
+    "scene": "逆光登台",
+    "prompt_en_naive": "walking on stage against the light, triumphant rock anthem",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "16": {
+    "seed": 4216,
+    "scene": "天台烟花",
+    "prompt_en_naive": "watching fireworks on a rooftop, emotional guitar rock farewell",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "17": {
+    "seed": 4217,
+    "scene": "江南婉约",
+    "prompt_en_naive": "graceful Jiangnan water town, gentle Chinese instruments",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "18": {
+    "seed": 4218,
+    "scene": "节日喜庆",
+    "prompt_en_naive": "festive Chinese celebration, joyful and lively",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "19": {
+    "seed": 4219,
+    "scene": "深山古寺",
+    "prompt_en_naive": "ancient temple deep in the mountains, quiet and meditative",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  },
+  "20": {
+    "seed": 4220,
+    "scene": "茶马古道",
+    "prompt_en_naive": "ancient tea horse road, historical Chinese journey feeling",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v3：同题朴素英文裸跑单发，零筛选"
+  }
+}
