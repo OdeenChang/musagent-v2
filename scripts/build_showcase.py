@@ -17,6 +17,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 SESSIONS = ROOT / "outputs" / "sessions"
+M1_BATCH = ROOT / "outputs" / "m1-batch"
 PACK = ROOT / "outputs" / "submission-pack"
 OUT = ROOT / "showcase" / "index.html"
 
@@ -50,6 +51,67 @@ def load_sessions() -> list[dict]:
 
 def esc(x) -> str:
     return html.escape(str(x))
+
+
+VERDICT_LABEL = {
+    "retry_prompt": ("#9b6dd6", "换 prompt"),
+    "retry_seed": ("#c9923a", "换 seed"),
+    "revert_seed": ("#d9534f", "回退配方"),
+    "accept": ("#3aa655", "接受"),
+}
+
+
+def load_reviews() -> list[dict]:
+    """首屏"大脑复盘原文"素材（2026-08-03 拍板 2.3）：
+    全量扫描 m1-batch + sessions 的 decision_log，摘 review 裁决原文
+    （为什么换 prompt/换 seed）与 draft 起草理由，一律原文未修饰。"""
+    reviews = []
+    for base, kind in ((M1_BATCH, "批次"), (SESSIONS, "会话")):
+        if not base.exists():
+            continue
+        for d in sorted(base.iterdir()):
+            log = d / "decision_log.jsonl"
+            if not log.exists():
+                continue
+            evs = [json.loads(l) for l in log.read_text(encoding="utf-8").splitlines() if l.strip()]
+            draft = next((e for e in evs if e.get("phase") == "draft"), None)
+            for e in evs:
+                if e.get("phase") == "review" and e.get("reason"):
+                    reviews.append({
+                        "src": d.name, "kind": kind,
+                        "round": e.get("round"), "verdict": e.get("verdict", "?"),
+                        "reason": e["reason"], "prompt_en": e.get("prompt_en", ""),
+                    })
+                # 会话的 revise 事件也是复盘（人工反馈驱动的修订）
+                if e.get("phase") == "revise" and e.get("feedback"):
+                    reviews.append({
+                        "src": d.name, "kind": kind,
+                        "round": None, "verdict": "revise",
+                        "reason": f"人工反馈「{e['feedback']}」→ 大脑修订",
+                        "prompt_en": e.get("new", ""),
+                    })
+            if draft and draft.get("rationale"):
+                reviews.append({
+                    "src": d.name, "kind": kind,
+                    "round": 0, "verdict": "draft",
+                    "reason": draft["rationale"],
+                    "prompt_en": draft.get("prompt_en", ""),
+                    "risk": draft.get("expected_risk", ""),
+                })
+    return reviews
+
+
+def render_review(r: dict) -> str:
+    color, label = VERDICT_LABEL.get(r["verdict"],
+                                     ("#5b8def", {"revise": "修订", "draft": "起草"}.get(r["verdict"], r["verdict"])))
+    rnd = f"第{r['round']}轮" if r.get("round") else ("起草" if r["verdict"] == "draft" else "")
+    risk = f"<br><span class=dim>⚠️ 自评风险：{esc(r['risk'])}</span>" if r.get("risk") else ""
+    prompt = (f"<code>{esc(r['prompt_en'][:110])}{'…' if len(r['prompt_en']) > 110 else ''}</code>"
+              if r.get("prompt_en") else "")
+    return (f'<div class=card><span class=tag style="background:{color}">{label}</span>'
+            f'<span class=dim>{esc(r["src"])} · {r["kind"]}{rnd}</span>'
+            f'<div style="margin-top:6px">“{esc(r["reason"])}”</div>'
+            f'<div style="margin-top:4px">{prompt}</div>{risk}</div>')
 
 
 def render_event(e: dict, sdir: Path) -> str:
@@ -134,6 +196,17 @@ def main():
     n_delivered = sum(1 for s in sessions
                       if any(e.get("phase") == "deliver" for e in s["events"]))
 
+    # 首屏"大脑复盘原文"（2.3）：复盘裁决优先，起草理由垫后；前 6 张直出，其余折叠
+    reviews = load_reviews()
+    core = [r for r in reviews if r["verdict"] in VERDICT_LABEL]
+    rest = [r for r in reviews if r["verdict"] not in VERDICT_LABEL]
+    featured = core[:6]
+    folded = core[6:] + rest
+    review_html = "".join(render_review(r) for r in featured)
+    folded_html = (f"<details><summary>其余 {len(folded)} 条复盘/起草原文（点击展开）</summary>"
+                   f"<div class=grid style='margin-top:10px'>{''.join(render_review(r) for r in folded)}</div></details>"
+                   if folded else "")
+
     page = f"""<!DOCTYPE html>
 <html lang=zh><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
@@ -166,20 +239,27 @@ footer{{margin-top:40px;color:#8b929e;font-size:13px;border-top:1px solid #2a2e3
 
 <div>
 <span class=stat><b>20</b> 首定格成品</span>
-<span class=stat><b>83%</b> 同题盲测偏好率（5 卡）</span>
+<span class=stat><b>81.7%</b> 同题盲测偏好率（6 卡；剔低辨别力随机卡有效口径 88%）</span>
 <span class=stat><b>0</b> 疑似抄袭（双层查重）</span>
 <span class=stat><b>{n_delivered}</b> 次交互层交付 / {len(sessions)} 会话</span>
 </div>
 
-<h2>一、交互层实战会话（过程可视化）</h2>
+<h2>一、它在推理 —— 大脑复盘原文</h2>
+<p class=dim>以下每条都摘自 decision_log.jsonl 决策留痕原文，未修饰：门槛拒收后，
+大脑读指标读数写下的"为什么换 prompt / 换 seed / 回退配方"。
+复盘习惯本身也已被审计：<a href="../docs/决策习惯审计-2026-08-03.md" style="color:#7ea6f0">决策习惯审计报告</a>（retry 手段单一化 92%、信号盲区 100% 实证）。</p>
+<div class=grid>{review_html}</div>
+{folded_html}
+
+<h2>二、交互层实战会话（过程可视化）</h2>
 <p class=dim>对话式界面的真实会话全程留痕：需求 → 大脑草稿 → 人工确认 → 候选抽卡
 （含被门槛拦下的⛔）→ 拍板交付。展开可见完整决策链与候选试听。</p>
 {session_html}
 
-<h2>二、20 首定格成品（五风格格满贯，人评 83–90）</h2>
+<h2>三、20 首定格成品（五风格格满贯，人评 83–90）</h2>
 <div class=grid>{''.join(cards)}</div>
 
-<h2>三、原创性双层自证（随投稿提交）</h2>
+<h2>四、原创性双层自证（随投稿提交）</h2>
 <div class=card>
 指纹层（录音复制级，Chromaprint）：20 首对名作库最近 BER = <b>{min_ber}</b>
 （≤0.35 判复制，~0.5=随机无关）→ 全部无关<br>
