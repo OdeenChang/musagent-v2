@@ -13,9 +13,10 @@ import subprocess
 from pathlib import Path
 
 from ..base import Engine, GenRequest, GenResult
+from ...paths import (DIFFRHYTHM_REPO, DIFFRHYTHM_PYTHON, MUQ_PATH,
+                      ensure_muq_config)
 
-DIFFRHYTHM_PYTHON = r"E:\Anaconda\envs\diffrhythm\python.exe"
-REPO_ROOT = Path(r"E:\MusAgent-v2\vendor\DiffRhythm")
+REPO_ROOT = DIFFRHYTHM_REPO
 INFER_PY = REPO_ROOT / "infer" / "infer.py"
 
 # 时长档：repo-id → (秒, max_frames)
@@ -58,6 +59,15 @@ class DiffRhythmEngine(Engine):
         import os
         env = dict(os.environ)
         env["PYTHONPATH"] = str(REPO_ROOT) + os.pathsep + env.get("PYTHONPATH", "")
+        env["MUSAGENT_MUQ_PATH"] = str(MUQ_PATH)  # infer_utils 补丁：MuQ 路径随包走
+        ensure_muq_config()  # config.json 绝对路径迁移后自动改写
+        # MusAgent patch: ALL_PROXY 的 socks:// scheme 会让 huggingface_hub 的 httpx
+        # 直接抛 ValueError（httpx 只认 socks5://），子进程剥离之（https_proxy 已够用）
+        for k in ("ALL_PROXY", "all_proxy", "FTP_PROXY", "ftp_proxy"):
+            env.pop(k, None)
+        # 桌面环境（Wayland/浏览器）会占 1-2.5GB 显存，8GB 卡上余量紧张；
+        # expandable_segments 防碎片，避免模型装载期假性 OOM
+        env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
         proc = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True,
                               text=True, encoding="utf-8", errors="replace",
                               env=env)

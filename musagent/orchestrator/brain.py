@@ -30,17 +30,17 @@ class BrainError(RuntimeError):
 def _load_credentials() -> tuple[str, str, str]:
     """返回 (base_url, token, model)。"""
     base = os.environ.get("ANTHROPIC_BASE_URL")
-    token = os.environ.get("ANTHROPIC_AUTH_TOKEN")
+    token = os.environ.get("ANTHROPIC_AUTH_TOKEN") or os.environ.get("KIMI_API_KEY")
     model = os.environ.get("ANTHROPIC_MODEL")
     if not (base and token):
         settings = Path.home() / ".claude" / "settings.json"
         if settings.exists():
             env = json.loads(settings.read_text(encoding="utf-8")).get("env", {})
             base = base or env.get("ANTHROPIC_BASE_URL")
-            token = token or env.get("ANTHROPIC_AUTH_TOKEN")
+            token = token or env.get("ANTHROPIC_AUTH_TOKEN") or env.get("KIMI_API_KEY")
             model = model or env.get("ANTHROPIC_MODEL")
     if not (base and token):
-        raise BrainError("未找到 Kimi 凭证（ANTHROPIC_BASE_URL/AUTH_TOKEN，"
+        raise BrainError("未找到 Kimi 凭证（ANTHROPIC_BASE_URL + ANTHROPIC_AUTH_TOKEN/KIMI_API_KEY，"
                          "环境变量或 ~/.claude/settings.json 均需缺失）")
     return base.rstrip("/"), token, (model or "k3")
 

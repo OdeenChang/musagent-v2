@@ -3,7 +3,7 @@
 run_acestep.py — ACE-Step 引擎 CLI runner（MusAgent v2.0）
 
 在 ace_step conda 环境中运行：
-    E:\\Anaconda\\envs\\ace_step\\python.exe run_acestep.py \
+    /path/to/python run_acestep.py \
         --prompt "..." --out out.wav --duration 180 --seed 4204
 
 契约（engines/base.py 的子进程实现）：
@@ -15,11 +15,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
-DEFAULT_CHECKPOINT = r"E:\MusAgent-v2\assets\models\ACE-Step-v1-3.5B"
+DEFAULT_CHECKPOINT = os.environ.get(
+    "MUSAGENT_ACESTEP_CHECKPOINT",
+    str(Path(__file__).resolve().parents[3] / "assets" / "models" / "ACE-Step-v1-3.5B"))
 
 
 def main() -> int:

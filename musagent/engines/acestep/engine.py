@@ -11,10 +11,11 @@ import sys
 from pathlib import Path
 
 from ..base import Engine, GenRequest, GenResult
+from ...paths import ACESTEP_CHECKPOINT, ACESTEP_PYTHON
 
-ACE_STEP_PYTHON = r"E:\Anaconda\envs\ace_step\python.exe"
+ACE_STEP_PYTHON = ACESTEP_PYTHON  # 备胎引擎：acestep 依赖未装，启用时需补装
 RUNNER = Path(__file__).parent / "run_acestep.py"
-DEFAULT_CHECKPOINT = r"E:\MusAgent-v2\assets\models\ACE-Step-v1-3.5B"
+DEFAULT_CHECKPOINT = ACESTEP_CHECKPOINT
 
 
 class AceStepEngine(Engine):

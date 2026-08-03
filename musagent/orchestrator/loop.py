@@ -120,6 +120,44 @@ def _passes_gates(metrics: dict, loop_based: bool = False,
     return True, "gates ok"
 
 
+def evaluate_candidate(wav: str | Path, grid: str | None = None,
+                       loop_based: bool = False) -> dict:
+    """单候选评估（loop 与交互层共用接缝）：结构指标+评审团 → 门槛判定。
+    返回 {metrics, jury, gates_ok, gates_why}。门槛口径与本文件常量一致。"""
+    metrics = tools.structure_metrics(wav)
+    gates_ok, gates_why = _passes_gates(metrics, loop_based=loop_based, grid=grid)
+    try:
+        jury = tools.ear_jury(wav)
+    except Exception as e:
+        jury = {"error": str(e)[:300]}
+    jury_seg_hf = (jury.get("hf_energy_ratio", {}).get("seg_max") or 0.0) \
+        if isinstance(jury, dict) else 0.0
+    hf_enforced = jury_seg_hf > JURY_HF_SEG_REJECT and grid not in JURY_HF_OBSERVE_GRIDS
+    gaps = jury.get("silence_gaps") or [] if isinstance(jury, dict) else []
+    dur = (jury.get("duration_sec") or 0.0) if isinstance(jury, dict) else 0.0
+    tail_dead = any(g["end_sec"] >= dur - TAIL_DEAD_SEC for g in gaps)
+    mid_gap = any(g["end_sec"] < dur - TAIL_DEAD_SEC for g in gaps)
+    jury_fail = isinstance(jury, dict) and (
+        tail_dead
+        or (grid in JURY_ENFORCE_GRIDS and mid_gap)
+        or hf_enforced)
+    if jury_fail:
+        why = []
+        if tail_dead:
+            worst = max((g for g in gaps if g["end_sec"] >= dur - TAIL_DEAD_SEC),
+                        key=lambda g: g["dur_sec"])
+            why.append(f"尾部死寂 {worst['dur_sec']}s（全格强制）")
+        if grid in JURY_ENFORCE_GRIDS and mid_gap:
+            why.append("静默缝（密集格强制）")
+        if hf_enforced:
+            why.append(f"hf_seg={jury_seg_hf}>{JURY_HF_SEG_REJECT}（水晶蛇/炸麦强制）")
+        gates_ok = False
+        gates_why = "jury: " + "; ".join(why) if gates_why == "gates ok" \
+            else f"{gates_why}; jury: " + "; ".join(why)
+    return {"metrics": metrics, "jury": jury,
+            "gates_ok": gates_ok, "gates_why": gates_why}
+
+
 def run(need: str, outdir: str | Path, seed: int = 4201,
         brain: Brain | None = None) -> dict:
     """编排主循环。
@@ -152,40 +190,10 @@ def run(need: str, outdir: str | Path, seed: int = 4201,
             log.emit("generate_error", round=round_no, error=str(e)[:500])
             raise
         wav = gen["audio_path"]
-        metrics = tools.structure_metrics(wav)
-        gates_ok, gates_why = _passes_gates(
-            metrics, loop_based=bool(draft.get("loop_based")),
-            grid=draft.get("grid"))
-        # M1.5 机器耳朵（观察模式：全量记录；静默缝对密集编曲格转强制拦截）
-        try:
-            jury = tools.ear_jury(wav)
-        except Exception as e:
-            jury = {"error": str(e)[:300]}
-        jury_seg_hf = (jury.get("hf_energy_ratio", {}).get("seg_max") or 0.0) \
-            if isinstance(jury, dict) else 0.0
-        hf_enforced = jury_seg_hf > JURY_HF_SEG_REJECT \
-            and draft.get("grid") not in JURY_HF_OBSERVE_GRIDS
-        gaps = jury.get("silence_gaps") or [] if isinstance(jury, dict) else []
-        dur = (jury.get("duration_sec") or 0.0) if isinstance(jury, dict) else 0.0
-        tail_dead = any(g["end_sec"] >= dur - TAIL_DEAD_SEC for g in gaps)
-        mid_gap = any(g["end_sec"] < dur - TAIL_DEAD_SEC for g in gaps)
-        jury_fail = isinstance(jury, dict) and (
-            tail_dead
-            or (draft.get("grid") in JURY_ENFORCE_GRIDS and mid_gap)
-            or hf_enforced)
-        if jury_fail:
-            why = []
-            if tail_dead:
-                worst = max((g for g in gaps if g["end_sec"] >= dur - TAIL_DEAD_SEC),
-                            key=lambda g: g["dur_sec"])
-                why.append(f"尾部死寂 {worst['dur_sec']}s（全格强制）")
-            if draft.get("grid") in JURY_ENFORCE_GRIDS and mid_gap:
-                why.append("静默缝（密集格强制）")
-            if hf_enforced:
-                why.append(f"hf_seg={jury_seg_hf}>{JURY_HF_SEG_REJECT}（水晶蛇/炸麦强制）")
-            gates_ok = False
-            gates_why = "jury: " + "; ".join(why) if gates_why == "gates ok" \
-                else f"{gates_why}; jury: " + "; ".join(why)
+        ev = evaluate_candidate(wav, grid=draft.get("grid"),
+                                loop_based=bool(draft.get("loop_based")))
+        metrics, jury = ev["metrics"], ev["jury"]
+        gates_ok, gates_why = ev["gates_ok"], ev["gates_why"]
         log.emit("round", round=round_no, prompt=prompt, seed=round_seed,
                  gen_seconds=gen["gen_seconds"], metrics=metrics,
                  jury=jury,
