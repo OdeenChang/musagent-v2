@@ -6,7 +6,7 @@
 参赛方向：方向一 · 研发 AI 智能体工具
 版本：v2.0 · 2026-08-02（v1 提案见旧仓库档案，重新立项依据见 [docs/立项书-v2.0.md](docs/立项书-v2.0.md)）
 
-> 文档导航：**上手使用 [QUICKSTART.md](QUICKSTART.md)** ｜ 领域语言唯一事实源 [CONTEXT.md](CONTEXT.md) ｜ 决策记录 [docs/adr/](docs/adr/) ｜ 进度快照 [docs/进度快照-2026-08-02.md](docs/进度快照-2026-08-02.md) ｜ 原创性自证 [outputs/submission-pack/原创性自证报告.md](outputs/submission-pack/原创性自证报告.md)
+> 文档导航：**上手使用 [QUICKSTART.md](QUICKSTART.md)** ｜ 领域语言唯一事实源 [CONTEXT.md](CONTEXT.md) ｜ 决策记录 [docs/adr/](docs/adr/) ｜ 进度快照 [docs/进度快照-2026-08-02.md](docs/进度快照-2026-08-02.md) ｜ v1→v2 进步史 [docs/v1-v2-进步史.md](docs/v1-v2-进步史.md) ｜ 原创性自证 [outputs/submission-pack/原创性自证报告.md](outputs/submission-pack/原创性自证报告.md)
 
 ---
 
