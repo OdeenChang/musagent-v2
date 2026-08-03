@@ -1,0 +1,182 @@
+{
+ "01": {
+  "scene": "海边告别",
+  "grid": "钢琴小品",
+  "gates_ok": false,
+  "gates_why": "unique_ratio=0.0823 < 0.1",
+  "copy_pct": 0.21,
+  "unique_ratio": 0.0823,
+  "duration_sec": 95.02
+ },
+ "02": {
+  "scene": "旧照片",
+  "grid": "钢琴小品",
+  "gates_ok": true,
+  "gates_why": "gates ok",
+  "copy_pct": 0.0858,
+  "unique_ratio": 0.2009,
+  "duration_sec": 95.02
+ },
+ "03": {
+  "scene": "熟悉的街角",
+  "grid": "钢琴小品",
+  "gates_ok": true,
+  "gates_why": "gates ok",
+  "copy_pct": 0.1896,
+  "unique_ratio": 0.2942,
+  "duration_sec": 95.02
+ },
+ "04": {
+  "scene": "孤琴怒潮",
+  "grid": "钢琴小品",
+  "gates_ok": true,
+  "gates_why": "gates ok",
+  "copy_pct": 0.0909,
+  "unique_ratio": 0.2371,
+  "duration_sec": 95.02
+ },
+ "05": {
+  "scene": "黄昏市集",
+  "grid": "律动电子",
+  "gates_ok": true,
+  "gates_why": "gates ok（copy 系豁免：copy_pct=0.1413、unique_ratio=0.2437 仅记录）",
+  "copy_pct": 0.1413,
+  "unique_ratio": 0.2437,
+  "duration_sec": 95.02
+ },
+ "06": {
+  "scene": "度假公路",
+  "grid": "律动电子",
+  "gates_ok": true,
+  "gates_why": "gates ok（copy 系豁免：copy_pct=0.3608、unique_ratio=0.1087 仅记录）",
+  "copy_pct": 0.3608,
+  "unique_ratio": 0.1087,
+  "duration_sec": 95.02
+ },
+ "07": {
+  "scene": "午后慵懒",
+  "grid": "律动电子",
+  "gates_ok": true,
+  "gates_why": "gates ok（copy 系豁免：copy_pct=0.9237、unique_ratio=0.0724 仅记录）",
+  "copy_pct": 0.9237,
+  "unique_ratio": 0.0724,
+  "duration_sec": 95.02
+ },
+ "08": {
+  "scene": "镜面球午夜",
+  "grid": "律动电子",
+  "gates_ok": true,
+  "gates_why": "gates ok（copy 系豁免：copy_pct=1.0、unique_ratio=0.0033 仅记录）",
+  "copy_pct": 1.0,
+  "unique_ratio": 0.0033,
+  "duration_sec": 95.02
+ },
+ "09": {
+  "scene": "漂浮梦境",
+  "grid": "氛围",
+  "gates_ok": true,
+  "gates_why": "gates ok",
+  "copy_pct": 0.3237,
+  "unique_ratio": 0.1681,
+  "duration_sec": 96.12
+ },
+ "10": {
+  "scene": "凌晨四点",
+  "grid": "氛围",
+  "gates_ok": true,
+  "gates_why": "gates ok",
+  "copy_pct": 0.3193,
+  "unique_ratio": 0.1021,
+  "duration_sec": 95.02
+ },
+ "11": {
+  "scene": "雾中森林",
+  "grid": "氛围",
+  "gates_ok": true,
+  "gates_why": "gates ok",
+  "copy_pct": 0.4484,
+  "unique_ratio": 0.2327,
+  "duration_sec": 95.02
+ },
+ "12": {
+  "scene": "深海热泉",
+  "grid": "氛围",
+  "gates_ok": true,
+  "gates_why": "gates ok",
+  "copy_pct": 0.2437,
+  "unique_ratio": 0.258,
+  "duration_sec": 95.02
+ },
+ "13": {
+  "scene": "公路夜奔",
+  "grid": "吉他摇滚",
+  "gates_ok": false,
+  "gates_why": "unique_ratio=0.0692 < 0.1",
+  "copy_pct": 0.1582,
+  "unique_ratio": 0.0692,
+  "duration_sec": 94.92
+ },
+ "14": {
+  "scene": "老城酒吧",
+  "grid": "吉他摇滚",
+  "gates_ok": false,
+  "gates_why": "unique_ratio=0.022 < 0.1",
+  "copy_pct": 0.2025,
+  "unique_ratio": 0.022,
+  "duration_sec": 94.92
+ },
+ "15": {
+  "scene": "逆光登台",
+  "grid": "吉他摇滚",
+  "gates_ok": false,
+  "gates_why": "unique_ratio=0.0912 < 0.1",
+  "copy_pct": 0.0966,
+  "unique_ratio": 0.0912,
+  "duration_sec": 94.92
+ },
+ "16": {
+  "scene": "天台烟花",
+  "grid": "吉他摇滚",
+  "gates_ok": true,
+  "gates_why": "gates ok",
+  "copy_pct": 0.1969,
+  "unique_ratio": 0.1879,
+  "duration_sec": 94.92
+ },
+ "17": {
+  "scene": "江南婉约",
+  "grid": "国风",
+  "gates_ok": true,
+  "gates_why": "gates ok",
+  "copy_pct": 0.1656,
+  "unique_ratio": 0.1822,
+  "duration_sec": 95.02
+ },
+ "18": {
+  "scene": "节日喜庆",
+  "grid": "国风",
+  "gates_ok": false,
+  "gates_why": "unique_ratio=0.0703 < 0.1",
+  "copy_pct": 0.3418,
+  "unique_ratio": 0.0703,
+  "duration_sec": 95.02
+ },
+ "19": {
+  "scene": "深山古寺",
+  "grid": "国风",
+  "gates_ok": true,
+  "gates_why": "gates ok",
+  "copy_pct": 0.1373,
+  "unique_ratio": 0.2243,
+  "duration_sec": 93.59
+ },
+ "20": {
+  "scene": "茶马古道",
+  "grid": "国风",
+  "gates_ok": true,
+  "gates_why": "gates ok",
+  "copy_pct": 0.0827,
+  "unique_ratio": 0.1811,
+  "duration_sec": 95.02
+ }
+}
