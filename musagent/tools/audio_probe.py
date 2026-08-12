@@ -3,7 +3,7 @@
 audio_probe.py — 音频硬指标三合一检测（track-qa 技能）
 
 判定阈值（M0 定稿 2026-07-28，对应评测 M2）：
-  时长 duration_sec ∈ [93, 97]（引擎定档 95s 整曲直出）
+  时长 duration_sec ∈ [75, 97]（引擎定档 95s 直出；ADR-0011 剪尾救活允许短至 75s，<75s=残品不交付）
   true peak < -1 dBTP（严格小于）
   响度 loudness_lufs ∈ [-15, -13]（即 -14±1）
 
@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-DURATION_RANGE = (93.0, 97.0)
+DURATION_RANGE = (75.0, 97.0)  # [93,97]→[75,97]：ADR-0011 剪尾短曲可交付（2026-08-12 盘问拍板）
 PEAK_LIMIT = -1.0          # 严格小于
 LUFS_RANGE = (-15.0, -13.0)
 

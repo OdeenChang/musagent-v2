@@ -30,7 +30,7 @@ def check(name: str, cond: bool, detail: str = ""):
 
 
 def t_db():
-    print("[1/5] DB 持久层")
+    print("[1/6] DB 持久层")
     from musagent.db import DB
     with tempfile.TemporaryDirectory() as td:
         db = DB(Path(td) / "t.db")
@@ -61,7 +61,7 @@ def _ffmpeg_available() -> bool:
 
 
 def t_audio_chain():
-    print("[2/4] 音频工具链（audio_probe → loudness_fix 闭环）")
+    print("[2/6] 音频工具链（audio_probe → loudness_fix 闭环）")
     if not _ffmpeg_available():
         check("ffmpeg 在位", False, "PATH 无 ffmpeg，跳过（朋友机走 bat 注入）")
         return
@@ -85,7 +85,7 @@ def t_audio_chain():
 
 
 def t_gates():
-    print("[3/4] 门槛接缝 evaluate_candidate（前后端共用口径）")
+    print("[3/6] 门槛接缝 evaluate_candidate（前后端共用口径）")
     if not _ffmpeg_available():
         check("ffmpeg 在位", False, "跳过")
         return
@@ -117,8 +117,60 @@ def t_gates():
         check("豁免格口径", r3["gates_ok"], r3["gates_why"][:50])
 
 
+def t_tail_trim():
+    """剪尾（ADR-0011）：尾寂锚点 → 缓冲截断 → 尾寂消除；残品下限拦截。"""
+    print("[4/6] 尾寂剪尾（ADR-0011）")
+    if not _ffmpeg_available():
+        check("ffmpeg 在位", False, "跳过")
+        return
+    try:
+        import librosa  # noqa: F401
+        import soundfile as sf
+    except ImportError:
+        check("librosa/soundfile 在位", False, "跳过剪尾用例")
+        return
+    from musagent.orchestrator.loop import (
+        TRIM_BUFFER_SEC, TRIM_MIN_SEC, evaluate_candidate)
+    from musagent.tools.tail_trim import _UnderFloor, tail_trim
+    with tempfile.TemporaryDirectory() as td:
+        # 80s 音 + 15s 死寂 = 95s（复刻 2026-08-12 用户会话 seed 4200 形态）
+        dead = Path(td) / "deadtail.wav"
+        subprocess.run(
+            ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+             "-f", "lavfi", "-i", "sine=frequency=440:duration=95",
+             "-af", "volume=0:enable='gte(t,80)',aformat=channel_layouts=stereo",
+             str(dead)], check=True, timeout=120)
+        r1 = evaluate_candidate(dead, grid="钢琴小品")
+        ff = r1.get("fail_flags") or {}
+        check("尾寂判出且锚点≈80s",
+              bool(ff.get("tail_dead"))
+              and ff.get("tail_gap_start") is not None
+              and abs(ff["tail_gap_start"] - 80) < 3,
+              f"tail_gap_start={ff.get('tail_gap_start')}")
+        if ff.get("tail_gap_start") is None:
+            return
+        trimmed = Path(td) / "trimmed.wav"
+        tail_trim(dead, trimmed, ff["tail_gap_start"])
+        y, sr = sf.read(str(trimmed))
+        d = len(y) / sr
+        expect = ff["tail_gap_start"] - TRIM_BUFFER_SEC
+        check("剪后时长=缝起点-缓冲", abs(d - expect) < 0.5,
+              f"{d:.2f}s（期望≈{expect:.2f}s）")
+        check("剪后时长 ≥ 75s 下限", d >= TRIM_MIN_SEC)
+        r2 = evaluate_candidate(trimmed, grid="钢琴小品")
+        check("剪后尾寂消除",
+              not (r2.get("fail_flags") or {}).get("tail_dead"),
+              r2["gates_why"][:60])
+        # 残品下限：缝起点 50s → 剪完 47.5s < 75，不许剪（ADR-0011 残品不交付）
+        try:
+            tail_trim(dead, Path(td) / "t2.wav", 50.0)
+            check("残品下限拦截", False, "未抛 _UnderFloor")
+        except _UnderFloor as e:
+            check("残品下限拦截", True, str(e))
+
+
 def t_admin_api_import():
-    print("[4/5] admin_api 可导入 + 回填函数在位")
+    print("[5/6] admin_api 可导入 + 回填函数在位")
     try:
         from musagent import admin_api
         check("admin_api 导入", True)
@@ -130,7 +182,7 @@ def t_admin_api_import():
 def t_backfill_robust():
     """畸形日志回填（双审复审 #1/#5/#20 固化）：缺 seed 候选、无 ts 事件、
     坏 JSON 行、旧 loop 无 chosen_seed 的 deliver——都不许崩，且重启幂等。"""
-    print("[5/5] 回填鲁棒性（畸形日志夹具）")
+    print("[6/6] 回填鲁棒性（畸形日志夹具）")
     with tempfile.TemporaryDirectory() as td:
         sdir = Path(td) / "outputs" / "sessions" / "badcase-001"
         sdir.mkdir(parents=True)
@@ -186,6 +238,7 @@ def main() -> int:
     t_db()
     t_audio_chain()
     t_gates()
+    t_tail_trim()
     t_admin_api_import()
     t_backfill_robust()
     print()

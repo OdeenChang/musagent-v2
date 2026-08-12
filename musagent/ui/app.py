@@ -28,6 +28,7 @@ from ..orchestrator.brain import Brain, BrainError, _load_credentials
 from ..orchestrator import tools
 from ..orchestrator.loop import (
     DecisionLog, DRAFT_SCHEMA, REVIEW_SCHEMA, SYSTEM_PROMPT,
+    TRIM_BUFFER_SEC, TRIM_MIN_SEC,
     as_bool, evaluate_candidate,
 )
 from ..tools import release_pack
@@ -227,28 +228,49 @@ def do_generate(prompt: str, grid: str, n_cand: int, seed0: int, sess: dict,
                 box["ev"] = evaluate_candidate(gen["audio_path"], grid=grid_val,
                                                loop_based=loop_based)
                 box["gen"] = gen
-                # 尾部死寂自动手术（ADR-0005"先手术后重抽"在 UI 层兑现）：
-                # 结构化 fail_flags 判定"唯一失败=尾部死寂"（2026-08-09 前端复审：
-                # 原字符串前缀匹配被 copy 豁免文案堵死，豁免路径永不触发）。
-                # 复检走同一 evaluate_candidate——门槛口径零改动。
+                # 尾部死寂自动剪尾（ADR-0011：剪尾取代 ending_fix 治死寂——
+                # 拉伸静音只得更长静音，2026-08-12 实证越治越糟；
+                # fail_flags 结构化判定"唯一失败=尾部死寂"，复检口径零改动）。
                 ff = box["ev"].get("fail_flags") or {}
                 if (not box["ev"]["gates_ok"] and ff.get("tail_dead")
                         and not (ff.get("struct") or ff.get("mid_gap")
                                  or ff.get("hf_seg"))):
-                    fixed = gdir / "ending_fixed.wav"
-                    try:
-                        tools.ending_fix(gen["audio_path"], fixed)
-                        ev2 = evaluate_candidate(fixed, grid=grid_val,
-                                                 loop_based=loop_based)
-                        box["surgery"] = {"fixed_wav": str(fixed),
-                                          "before": box["ev"]["gates_why"],
-                                          "after_ok": ev2["gates_ok"],
-                                          "after": ev2["gates_why"]}
-                        if ev2["gates_ok"]:
-                            box["ev"] = ev2
-                            box["gen"] = {**gen, "audio_path": str(fixed)}
-                    except Exception as se:  # 手术失败不炸批次，按原判定走
-                        box["surgery"] = {"error": str(se)[:300]}
+                    gap_start = ff.get("tail_gap_start")
+                    if gap_start is None:
+                        box["surgery"] = {"kind": "tail_trim",
+                                          "error": "缺 tail_gap_start，无法落刀"}
+                    elif gap_start - TRIM_BUFFER_SEC < TRIM_MIN_SEC:
+                        box["surgery"] = {"kind": "tail_trim", "skipped": True,
+                                          "note": f"剪完仅 {gap_start - TRIM_BUFFER_SEC:.1f}s "
+                                                  f"< {TRIM_MIN_SEC:.0f}s 下限（残品不交付）",
+                                          "before": box["ev"]["gates_why"]}
+                    else:
+                        trimmed = gdir / "tail_trimmed.wav"
+                        try:
+                            tr = tools.tail_trim(gen["audio_path"], trimmed,
+                                                 gap_start,
+                                                 buffer_sec=TRIM_BUFFER_SEC,
+                                                 min_sec=TRIM_MIN_SEC)
+                            if tr.get("skipped"):
+                                box["surgery"] = {"kind": "tail_trim", "skipped": True,
+                                                  "note": tr.get("skip_reason", "剪完不足下限"),
+                                                  "before": box["ev"]["gates_why"]}
+                            else:
+                                ev2 = evaluate_candidate(trimmed, grid=grid_val,
+                                                         loop_based=loop_based)
+                                box["surgery"] = {"kind": "tail_trim",
+                                                  "trimmed_wav": str(trimmed),
+                                                  "before": box["ev"]["gates_why"],
+                                                  "after_ok": ev2["gates_ok"],
+                                                  "after": ev2["gates_why"],
+                                                  "trim_from_sec": tr.get("trim_from_sec"),
+                                                  "trim_to_sec": tr.get("trim_to_sec")}
+                                if ev2["gates_ok"]:
+                                    box["ev"] = ev2
+                                    box["gen"] = {**gen, "audio_path": str(trimmed)}
+                        except Exception as se:  # 剪尾失败不炸批次，按原判定走
+                            box["surgery"] = {"kind": "tail_trim",
+                                              "error": str(se)[:300]}
             except Exception as e:  # 单抽失败不炸全批，留痕后继续
                 box["err"] = e
 
@@ -272,9 +294,10 @@ def do_generate(prompt: str, grid: str, n_cand: int, seed0: int, sess: dict,
                 "gen_seconds": gen.get("gen_seconds"),
                 "metrics": ev["metrics"], "jury_flags": ev["gates_why"],
                 "gates_ok": ev["gates_ok"]}
-        if box.get("surgery"):  # 尾奏手术留痕（成/败都留）
+        if box.get("surgery"):  # 剪尾/尾奏手术留痕（成/败/跳过都留，ADR-0011）
             cand["surgery"] = box["surgery"]
-            sess["log"].emit("ending_fix", seed=seed, **box["surgery"])
+            sess["log"].emit(box["surgery"].get("kind", "ending_fix"),
+                             seed=seed, **box["surgery"])
         cands.append(cand)
         sess["log"].emit("candidate", seed=seed, gen_seconds=cand["gen_seconds"],
                          metrics=ev["metrics"], jury=ev.get("jury"),
@@ -304,12 +327,17 @@ def render_candidates(cands: list):
             m = c["metrics"]
             # 手术状态全可见（2026-08-09 前端复审：原来只显示成功案例）
             surg = c.get("surgery") or {}
-            if surg.get("after_ok"):
+            if surg.get("after_ok") and surg.get("kind") == "tail_trim":
+                surgery_note = (f"✂ 尾寂已剪（{surg.get('trim_from_sec', '?')}s → "
+                                f"{surg.get('trim_to_sec', '?')}s，ADR-0011）\n")
+            elif surg.get("after_ok"):
                 surgery_note = "🔧 尾奏手术修复\n"
+            elif surg.get("skipped"):
+                surgery_note = f"✂ 不剪：{surg.get('note', '')[:40]}\n"
             elif surg.get("error"):
-                surgery_note = "🔧 尾奏手术失败（已按原样呈现）\n"
+                surgery_note = "🔧 修复失败（已按原样呈现）\n"
             elif surg:
-                surgery_note = f"🔧 手术未过检（{surg.get('after', '')[:30]}）\n"
+                surgery_note = f"🔧 修复未过检（{surg.get('after', '')[:30]}）\n"
             else:
                 surgery_note = ""
             info = (f"seed {c['seed']} · {c['gen_seconds']}s 生成\n"

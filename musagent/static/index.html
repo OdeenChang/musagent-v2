@@ -378,9 +378,15 @@ function draftCard(d, interactive = true) {
 // 候选卡（播放器主角，指标一行小字）
 function candidateCard(c, interactive = true) {
   const m = c.metrics || {};
-  const surg = c.surgery
-    ? (c.surgery.error ? `<span class="badge warn">🔧 手术失败</span>`
-      : c.surgery.after_ok ? `<span class="badge ok">🔧 尾奏已修复</span>`
+  // 手术/剪尾徽章（ADR-0011：剪尾治死寂，ending_fix 治戛然而止）
+  const s = c.surgery;
+  const surg = s
+    ? (s.error ? `<span class="badge warn">🔧 修复失败</span>`
+      : s.after_ok && s.kind === "tail_trim"
+        ? `<span class="badge ok">✂ 尾寂已剪 ${s.trim_from_sec ?? "?"}s→${s.trim_to_sec ?? "?"}s</span>`
+      : s.after_ok ? `<span class="badge ok">🔧 尾奏已修复</span>`
+      : s.skipped ? `<span class="badge warn">✂ 不剪：剪后不足75s</span>`
+      : s.kind === "tail_trim" ? `<span class="badge warn">✂ 剪尾未过检</span>`
       : `<span class="badge warn">🔧 手术未过检</span>`) : "";
   const card = el(`<div class="card">
     <div class="card-title">🎵 候选 #${c.seed}

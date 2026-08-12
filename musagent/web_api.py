@@ -47,6 +47,7 @@ from musagent.orchestrator import tools
 from musagent.orchestrator.brain import Brain, BrainError, _load_credentials
 from musagent.orchestrator.loop import (
     DecisionLog, DRAFT_SCHEMA, REVIEW_SCHEMA, SYSTEM_PROMPT,
+    TRIM_BUFFER_SEC, TRIM_MIN_SEC,
     as_bool, evaluate_candidate,
 )
 from musagent.paths import muq_submodel_status
@@ -418,26 +419,52 @@ def _generate_job_inner(job: dict, sess: dict, body: GenerateIn):
                 gen = tools.generate(prompt=body.prompt, seed=seed, outdir=gdir)
             ev = evaluate_candidate(gen["audio_path"], grid=grid_val,
                                     loop_based=loop_based)
-            # 尾部死寂自动手术：fail_flags 结构化判定（ADR-0005 UI 层兑现）
+            # 尾部死寂自动剪尾（ADR-0011：剪尾取代 ending_fix 治死寂——ending_fix
+            # 是治戛然而止的渐慢缝合，拉伸静音只得更长静音，2026-08-12 实证
+            # 15.3s→15.9s 越治越糟。fail_flags 结构化判定"唯一失败=尾部死寂"，
+            # tail_gap_start 落刀锚点，复检走同一 evaluate_candidate 口径零改动）
             ff = ev.get("fail_flags") or {}
             surgery = None
             if (not ev["gates_ok"] and ff.get("tail_dead")
                     and not (ff.get("struct") or ff.get("mid_gap")
                              or ff.get("hf_seg"))):
-                fixed = gdir / "ending_fixed.wav"
-                try:
-                    tools.ending_fix(gen["audio_path"], fixed)
-                    ev2 = evaluate_candidate(fixed, grid=grid_val,
-                                             loop_based=loop_based)
-                    surgery = {"before": ev["gates_why"], "after": ev2["gates_why"],
-                               "after_ok": ev2["gates_ok"]}
-                    sess["log"].emit("ending_fix", seed=seed, **surgery)
-                    if ev2["gates_ok"]:
-                        ev = ev2
-                        gen = {**gen, "audio_path": str(fixed)}
-                except Exception as se:  # 手术失败不炸批次
-                    surgery = {"error": str(se)[:300]}
-                    sess["log"].emit("ending_fix", seed=seed, error=str(se)[:300])
+                gap_start = ff.get("tail_gap_start")
+                if gap_start is None:
+                    surgery = {"kind": "tail_trim",
+                               "error": "fail_flags 缺 tail_gap_start，无法落刀"}
+                    sess["log"].emit("tail_trim", seed=seed, **surgery)
+                elif gap_start - TRIM_BUFFER_SEC < TRIM_MIN_SEC:
+                    surgery = {"kind": "tail_trim", "skipped": True,
+                               "note": f"剪完仅 {gap_start - TRIM_BUFFER_SEC:.1f}s "
+                                       f"< {TRIM_MIN_SEC:.0f}s 下限（残品不交付，ADR-0011）",
+                               "before": ev["gates_why"]}
+                    sess["log"].emit("tail_trim", seed=seed, **surgery)
+                else:
+                    trimmed = gdir / "tail_trimmed.wav"
+                    try:
+                        tr = tools.tail_trim(gen["audio_path"], trimmed, gap_start,
+                                             buffer_sec=TRIM_BUFFER_SEC,
+                                             min_sec=TRIM_MIN_SEC)
+                        if tr.get("skipped"):
+                            surgery = {"kind": "tail_trim", "skipped": True,
+                                       "note": tr.get("skip_reason", "剪完不足下限"),
+                                       "before": ev["gates_why"]}
+                        else:
+                            ev2 = evaluate_candidate(trimmed, grid=grid_val,
+                                                     loop_based=loop_based)
+                            surgery = {"kind": "tail_trim",
+                                       "before": ev["gates_why"],
+                                       "after": ev2["gates_why"],
+                                       "after_ok": ev2["gates_ok"],
+                                       "trim_from_sec": tr.get("trim_from_sec"),
+                                       "trim_to_sec": tr.get("trim_to_sec")}
+                            if ev2["gates_ok"]:
+                                ev = ev2
+                                gen = {**gen, "audio_path": str(trimmed)}
+                        sess["log"].emit("tail_trim", seed=seed, **surgery)
+                    except Exception as se:  # 剪尾失败不炸批次
+                        surgery = {"kind": "tail_trim", "error": str(se)[:300]}
+                        sess["log"].emit("tail_trim", seed=seed, error=str(se)[:300])
             cand = {"seed": seed, "wav_url": _audio_url(gen["audio_path"]),
                     "gen_seconds": gen.get("gen_seconds"),
                     "metrics": ev["metrics"], "gates_why": ev["gates_why"],
@@ -538,8 +565,9 @@ def chat_pick(body: PickIn):
                 wav = row["wav_path"]
     except Exception:
         pass
-    if not wav:  # 兜底：目录约定（先手术版后原版）
-        for cand in (sdir / f"cand_{body.seed}" / "ending_fixed.wav",
+    if not wav:  # 兜底：目录约定（先剪尾版/手术版后原版，ADR-0011）
+        for cand in (sdir / f"cand_{body.seed}" / "tail_trimmed.wav",
+                     sdir / f"cand_{body.seed}" / "ending_fixed.wav",
                      sdir / f"cand_{body.seed}" / "output.wav"):
             if cand.exists():
                 wav = str(cand)
@@ -609,6 +637,12 @@ def chat_history(sid: str):
             except json.JSONDecodeError:
                 continue
     msgs = []
+    # 剪尾/尾奏手术事件按 seed 索引，候选卡回放带出留痕（ADR-0011）
+    surg_by_seed = {}
+    for r in recs:
+        if r.get("phase") in ("tail_trim", "ending_fix"):
+            surg_by_seed[r.get("seed")] = {
+                k: v for k, v in r.items() if k not in ("ts", "phase", "seed")}
     for r in recs:
         phase = r.get("phase")
         if phase == "intake":
@@ -624,12 +658,18 @@ def chat_history(sid: str):
                          "prompt_en": r.get("new", ""), "reason": r.get("reason", "")})
         elif phase == "candidate":
             wav = sdir / f"cand_{r.get('seed')}" / "output.wav"
-            fixed = sdir / f"cand_{r.get('seed')}" / "ending_fixed.wav"
-            use = fixed if fixed.exists() and r.get("gates_ok") else wav
+            use = wav
+            if r.get("gates_ok"):  # 过检候选优先放剪尾/手术版（ADR-0011）
+                for alt in (sdir / f"cand_{r.get('seed')}" / "tail_trimmed.wav",
+                            sdir / f"cand_{r.get('seed')}" / "ending_fixed.wav"):
+                    if alt.exists():
+                        use = alt
+                        break
             msgs.append({"role": "agent", "kind": "candidate",
                          "seed": r.get("seed"), "gates_ok": r.get("gates_ok"),
                          "gates_why": r.get("gates_why", ""),
                          "metrics": r.get("metrics") or {},
+                         "surgery": surg_by_seed.get(r.get("seed")),
                          "wav_url": _audio_url(use) if use.exists() else None})
         elif phase == "generate_error":
             msgs.append({"role": "status", "kind": "error",

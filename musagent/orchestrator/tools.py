@@ -142,6 +142,32 @@ def ending_fix(wav_in: str | Path, wav_out: str | Path,
     return {"fixed_path": str(wav_out), **fixed}
 
 
+TAIL_TRIM = REPO / "musagent" / "tools" / "tail_trim.py"
+
+
+def tail_trim(wav_in: str | Path, wav_out: str | Path,
+              gap_start_sec: float, buffer_sec: float = 2.5,
+              min_sec: float = 75.0) -> dict:
+    """尾寂剪尾（ADR-0011）：死寂缝起点前 buffer 缓冲处截断。
+    与 ending_fix 分工：戛然而止→ending_fix；尾部死寂→本工具。
+    退出码 3 = 剪完不足 min_sec（残品）：不抛错，回传 skipped 由上层如实留痕。"""
+    proc = subprocess.run(
+        [BASE_PYTHON, str(TAIL_TRIM), str(wav_in), str(wav_out),
+         "--gap-start", str(gap_start_sec), "--buffer", str(buffer_sec),
+         "--min-sec", str(min_sec)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=300)
+    if proc.returncode == 2:
+        raise RuntimeError(f"tail_trim failed: {proc.stderr[-800:]}")
+    info = {}
+    try:
+        info = json.loads(proc.stdout[proc.stdout.index("{"):])
+    except (ValueError, json.JSONDecodeError):
+        pass
+    if proc.returncode == 3:
+        return {"trimmed_path": None, "skipped": True, **info}
+    return {"trimmed_path": str(wav_out), "skipped": False, **info}
+
 REGISTRY = {
     "generate": generate,
     "structure_metrics": structure_metrics,
@@ -149,4 +175,5 @@ REGISTRY = {
     "loudness_fix": loudness_fix,
     "ear_jury": ear_jury,
     "ending_fix": ending_fix,
+    "tail_trim": tail_trim,
 }

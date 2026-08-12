@@ -49,6 +49,12 @@ GATE_UNIQUE_RATIO = 0.10   # <0.1 = 机械重复投诉区
 # 唯一支持票 s5521 0.460→70"机械"。指标与听感零相关，律动电子格整格豁免 copy 系门槛。
 COPY_EXEMPT_GRIDS = {"律动电子"}
 
+# 剪尾（ADR-0011，2026-08-12 盘问拍板）：尾部死寂的救活从 ending_fix 改截断——
+# ending_fix 是治戛然而止的渐慢缝合（ADR-0005），拉伸静音只得更长静音
+# （当日实证 15.3s→15.9s 越治越糟）；死寂尾巴只能剪。
+TRIM_BUFFER_SEC = 2.5   # 死寂缝起点前缓冲：防渐弱弱尾音量跌破阈值被误剪
+TRIM_MIN_SEC = 75.0     # 剪后不足=残品不交付（交付时长窗口 [75,97]，原 [93,97]）
+
 # M1.5 评审团强制门槛（2026-07-30 c7 校准后启用）：
 # ① 尾部死寂=全格拒收（2026-07-30 深夜 01/09/10/12 四连实证：稀疏格豁免对象是"乐句间停顿"，
 #    不是"尾巴死掉"；用户定义正确尾奏=最后的音拉长渐弱，不是静默）；
@@ -162,9 +168,16 @@ def evaluate_candidate(wav: str | Path, grid: str | None = None,
     # 结构化失败标记（2026-08-09 前端复审：UI 此前靠 gates_why 字符串前缀判
     # "仅尾部死寂"，被 copy 豁免文案前缀双重堵死——loop_based/律动电子路径手术
     # 永不触发。改为结构化字段，消费方不许再解析文案；判定口径不变）
+    # tail_gap_start=剪尾锚点（ADR-0011）： qualifying 尾缝的最早起点，None=无尾寂
+    tail_gap_start = None
+    if isinstance(jury, dict) and tail_dead:
+        _tg = [g for g in gaps if g.get("end_sec", 0) >= dur - TAIL_DEAD_SEC]
+        if _tg:
+            tail_gap_start = round(min(g["start_sec"] for g in _tg), 2)
     fail_flags = {
         "struct": not _passes_gates(metrics, loop_based=loop_based, grid=grid)[0],
         "tail_dead": bool(isinstance(jury, dict) and tail_dead),
+        "tail_gap_start": tail_gap_start,
         "mid_gap": bool(grid in JURY_ENFORCE_GRIDS and mid_gap),
         "hf_seg": bool(hf_enforced),
     }
