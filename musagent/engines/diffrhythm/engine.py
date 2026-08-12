@@ -14,10 +14,14 @@ from pathlib import Path
 
 from ..base import Engine, GenRequest, GenResult
 from ...paths import (DIFFRHYTHM_REPO, DIFFRHYTHM_PYTHON, MUQ_PATH,
-                      ensure_muq_config)
+                      ensure_muq_config, muq_submodel_status)
 
 REPO_ROOT = DIFFRHYTHM_REPO
 INFER_PY = REPO_ROOT / "infer" / "infer.py"
+
+# 生成子进程硬超时（2026-08-09 审查：原无 timeout，GPU 挂起时 UI 后台线程
+# 永久 spin、无取消手段。朋友机实测单首 ~40s，首次装模型 ~2min，600s 余量充足）
+GEN_TIMEOUT_SEC = 600
 
 # 时长档：repo-id → (秒, max_frames)
 LENGTH_TIERS = {
@@ -39,11 +43,17 @@ class DiffRhythmEngine(Engine):
         ckpt = REPO_ROOT / "pretrained"
         if not ckpt.exists():
             return False, "pretrained weights not downloaded"
+        ok, why = muq_submodel_status()
+        if not ok:
+            return False, why
         return True, "ok"
 
     def generate(self, req: GenRequest, outdir: Path) -> GenResult:
         outdir.mkdir(parents=True, exist_ok=True)
-        tier = LENGTH_TIERS[self.repo_id]
+        tier = LENGTH_TIERS.get(self.repo_id)
+        if tier is None:
+            raise ValueError(f"未知 repo_id（无时长档映射）：{self.repo_id}，"
+                             f"已知：{list(LENGTH_TIERS)}")
         cmd = [
             DIFFRHYTHM_PYTHON, str(INFER_PY),
             "--ref-prompt", req.prompt,
@@ -68,9 +78,15 @@ class DiffRhythmEngine(Engine):
         # 桌面环境（Wayland/浏览器）会占 1-2.5GB 显存，8GB 卡上余量紧张；
         # expandable_segments 防碎片，避免模型装载期假性 OOM
         env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
-        proc = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True,
-                              text=True, encoding="utf-8", errors="replace",
-                              env=env)
+        try:
+            proc = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True,
+                                  text=True, encoding="utf-8", errors="replace",
+                                  env=env, timeout=GEN_TIMEOUT_SEC)
+        except subprocess.TimeoutExpired as te:
+            tail = ((te.stdout or "") if isinstance(te.stdout, str) else "")[-500:]
+            raise RuntimeError(
+                f"生成超时（>{GEN_TIMEOUT_SEC}s）：GPU 可能挂起或被其他程序占满，"
+                f"关闭吃显存的程序后重试\n超时前输出尾部：{tail}") from None
         if proc.returncode != 0:
             raise RuntimeError(f"diffrhythm failed ({proc.returncode}):\n{proc.stderr[-2000:]}")
         m = re.search(r"inference cost ([\d.]+) seconds", proc.stdout)

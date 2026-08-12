@@ -34,7 +34,8 @@ def measure(path: Path) -> tuple[float, float]:
     r = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", str(path),
          "-af", "ebur128=peak=true", "-f", "null", "-"],
-        capture_output=True, text=True, timeout=300)
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=300)
     peaks = re.findall(r"Peak:\s*(-?[\d.]+)\s*dB", r.stderr[-2000:])
     tp = max(float(x) for x in peaks) if peaks else 0.0
     return lufs, tp
@@ -44,7 +45,8 @@ def run_ffmpeg(src: Path, dst: Path, af: str):
     r = subprocess.run(
         ["ffmpeg", "-y", "-hide_banner", "-nostats", "-i", str(src),
          "-af", af, str(dst)],
-        capture_output=True, text=True, timeout=600)
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=600)
     if r.returncode != 0 or not dst.exists() or dst.stat().st_size == 0:
         raise RuntimeError(f"ffmpeg 失败: {r.stderr.strip()[-300:]}")
 
@@ -88,8 +90,12 @@ def loudnorm_fix(src: Path, dst: Path) -> dict:
     for f in (tmp1, dst.with_suffix(".stage2.wav"), dst.with_suffix(".stage3.wav")):
         f.unlink(missing_ok=True)
     lufs_f, tp_f = measure(dst)
+    # 自证口径（2026-08-09 后端复审 #12：原轮数耗尽也静默交付退出码 0，
+    # 与 docstring"自证合格才交付"矛盾）
+    in_window = abs(TARGET_LUFS - lufs_f) <= 0.5 and tp_f < -1.0
     return {"src": str(src), "dst": str(dst),
             "final": {"lufs": round(lufs_f, 2), "tp": round(tp_f, 2)},
+            "in_window": in_window,
             "history": history}
 
 
@@ -107,7 +113,8 @@ def main() -> int:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
     print(json.dumps(info, ensure_ascii=False, indent=2), flush=True)
-    return 0
+    # 0=修完进窗；1=修完仍不进窗（数据非崩溃，调用方可按留痕继续）；2=真错误
+    return 0 if info.get("in_window") else 1
 
 
 if __name__ == "__main__":

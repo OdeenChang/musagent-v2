@@ -2,8 +2,8 @@
 """
 loop.py — 编排器主循环（MusAgent v2.0 · M1）
 
-一句话 → 风格格匹配+稀疏 prompt 草拟（大脑）→ 每轮多候选生成 → 硬指标+结构指标门槛
-→ 评审团初筛+copy_pct 择优 → 大脑复盘（继续/换参/回退/交付）→ ≤3 轮收敛 → loudness_fix 交付。
+一句话 → 风格格匹配+稀疏 prompt 草拟（大脑）→ 生成 → 硬指标+结构指标门槛
+→ 大脑复盘（继续/换参/交付）→ ≤3 轮收敛 → loudness_fix 交付。
 
 decision_log（JSONL）全程留痕：每轮每阶段一行，含大脑输入摘要/输出原文/
 工具读数/决策。v1 的精神继承：如实记录失败。
@@ -25,6 +25,15 @@ from .brain import Brain
 from . import tools
 
 MAX_ROUNDS = 3
+
+
+def as_bool(v) -> bool:
+    """宽松布尔归一（2026-08-09 双审实锤：LLM 按 DRAFT_SCHEMA 示例可能返回
+    字符串 "false"，bool("false") is True → copy 豁免被静默开启，门槛口径分叉）。
+    loop/app/replay 三处统一走这里。"""
+    if isinstance(v, str):
+        return v.strip().lower() in ("1", "true", "yes")
+    return bool(v)
 
 # 结构指标门槛（calibration 见 evaluation/README.md）
 GATE_COPY_PCT = 0.45       # >0.45 = 机械重复投诉区（2026-07-30 c7 校准：0.48/0.53/0.70 三人评全判机械，0.32 以下零投诉）
@@ -86,20 +95,10 @@ DRAFT_SCHEMA = """{
 }"""
 
 REVIEW_SCHEMA = """{
-  "verdict": "accept | retry_prompt | retry_seed | revert_seed",
+  "verdict": "accept | retry_prompt | retry_seed",
   "reason": "中文，≤80字",
   "prompt_en": "若 retry_prompt：修订后的 prompt（遵守铁律）；否则原样"
 }"""
-
-# 复盘手段选择依据（2026-08-03 决策习惯审计实证，docs/决策习惯审计-2026-08-03.md §2-§3）：
-# 审计 24 次复盘：92% 选 retry_prompt，且换 prompt 治机械重复下一轮过线率仅 33%、
-# 8/18 例 copy_pct 反而恶化。故给大脑显式手段纪律，而非自由心证：
-REVIEW_GUIDANCE = """手段纪律（审计实证，违反史见 decision_log）：
-1. 失败信号为音色类（hf_seg/水晶蛇/乐器质感糊）→ retry_seed。prompt 铁律治不了音色，只有种子彩票
-2. 失败信号为机械重复类（copy_pct/unique_ratio）→ retry_prompt，且只许减元素不许加元素
-3. 若上次 retry_prompt 后指标反而恶化 → revert_seed（回退到历史 copy_pct 最低的 prompt 换 seed 重抽），
-   承认改词失败，不要在错误方向上继续加词
-4. 配方本身没有明确被拒级缺陷、只是运气差 → retry_seed 直接再抽"""
 
 
 class DecisionLog:
@@ -109,11 +108,20 @@ class DecisionLog:
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
 
-    def emit(self, phase: str, **fields):
+    # 保留键：LLM 自由输出若带这些键，不许盖掉留痕骨架，也不许撞参数名
+    # （2026-08-10 自检 #3：emit("draft", **draft) 遇 "phase" 键直接 TypeError，
+    #  遇 "ts" 键静默盖掉真实时间戳；round 不列此——emit("round") 等事件合法携带，
+    #  调用点显式 round= 与 **LLM输出 并存处由调用点自行过滤，见 review 留痕）
+    _RESERVED = ("phase", "ts")
+
+    def emit(self, _phase: str, **fields):
+        for k in self._RESERVED:
+            fields.pop(k, None)
         rec = {"ts": datetime.now().isoformat(timespec="seconds"),
-               "phase": phase, **fields}
+               "phase": _phase, **fields}
         with self.path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        return rec  # 2026-08-09：返回整条记录，供调用方镜像进 DB（含 ts，回填去重键一致）
 
 
 def _passes_gates(metrics: dict, loop_based: bool = False,
@@ -151,6 +159,15 @@ def evaluate_candidate(wav: str | Path, grid: str | None = None,
         tail_dead
         or (grid in JURY_ENFORCE_GRIDS and mid_gap)
         or hf_enforced)
+    # 结构化失败标记（2026-08-09 前端复审：UI 此前靠 gates_why 字符串前缀判
+    # "仅尾部死寂"，被 copy 豁免文案前缀双重堵死——loop_based/律动电子路径手术
+    # 永不触发。改为结构化字段，消费方不许再解析文案；判定口径不变）
+    fail_flags = {
+        "struct": not _passes_gates(metrics, loop_based=loop_based, grid=grid)[0],
+        "tail_dead": bool(isinstance(jury, dict) and tail_dead),
+        "mid_gap": bool(grid in JURY_ENFORCE_GRIDS and mid_gap),
+        "hf_seg": bool(hf_enforced),
+    }
     if jury_fail:
         why = []
         if tail_dead:
@@ -165,121 +182,92 @@ def evaluate_candidate(wav: str | Path, grid: str | None = None,
         gates_why = "jury: " + "; ".join(why) if gates_why == "gates ok" \
             else f"{gates_why}; jury: " + "; ".join(why)
     return {"metrics": metrics, "jury": jury,
-            "gates_ok": gates_ok, "gates_why": gates_why}
-
-
-def _pick_best(cands: list[dict]) -> dict:
-    """多候选择优（2026-08-03 拍板口径：复用 exhausted 兜底逻辑，不发明排序器）：
-    评审团初筛（gates_ok）幸存者优先，其中取 copy_pct 最低；全灭则全体中取最低。
-    copy_pct 最低=exhausted 兜底同款判据，评审团永不作终审（ADR-0004）——它只是门，不是裁判。"""
-    survivors = [c for c in cands if c["gates_ok"]]
-    pool = survivors if survivors else cands
-    return min(pool, key=lambda c: c["metrics"]["copy_pct"])
+            "gates_ok": gates_ok, "gates_why": gates_why,
+            "fail_flags": fail_flags}
 
 
 def run(need: str, outdir: str | Path, seed: int = 4201,
-        brain: Brain | None = None, candidates: int = 2) -> dict:
+        brain: Brain | None = None) -> dict:
     """编排主循环。
 
     need: 用户一句话（中文情绪叙事）
-    candidates: 每轮生成候选数（2026-08-03 起默认 2：17s/首成本下择优近乎免费，
-        v1 M1-mini 已实证选优 +10pp；择优逻辑见 _pick_best，复用兜底判据）
     返回最终 manifest dict；同时写 decision_log.jsonl + final_manifest.json。
     """
-    outdir = Path(outdir).resolve()  # 引擎子进程 cwd=vendor/DiffRhythm，相对路径会被它解析偏（2026-08-03 冒烟实证）
+    outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     log = DecisionLog(outdir / "decision_log.jsonl")
     brain = brain or Brain()
 
-    log.emit("intake", need=need, seed=seed, candidates=candidates)
+    log.emit("intake", need=need, seed=seed)
     draft = brain.think_json(
         SYSTEM_PROMPT,
         f"用户需求：{need}\n\n按此 schema 输出：\n{DRAFT_SCHEMA}")
     log.emit("draft", **draft)
 
     prompt = draft["prompt_en"]
-    attempts = []      # 每轮当选代表（择优胜出者）
-    all_cands = []     # 全部候选（exhausted 兜底池）
+    attempts = []
     final = None
 
     for round_no in range(1, MAX_ROUNDS + 1):
+        round_seed = seed + round_no - 1
+        gen_dir = outdir / f"round{round_no}"
         t0 = time.time()
-        cands = []
-        for ci in range(candidates):
-            cand_seed = seed + (round_no - 1) * candidates + ci
-            gen_dir = outdir / f"round{round_no}" / f"cand{ci+1}"
-            try:
-                gen = tools.generate(prompt=prompt, seed=cand_seed, outdir=gen_dir)
-            except Exception as e:
-                log.emit("generate_error", round=round_no, candidate=ci + 1,
-                         error=str(e)[:500])
-                raise
-            wav = gen["audio_path"]
-            ev = evaluate_candidate(wav, grid=draft.get("grid"),
-                                    loop_based=bool(draft.get("loop_based")))
-            c = {"round": round_no, "candidate": ci + 1, "prompt": prompt,
-                 "seed": cand_seed, "wav": wav, "metrics": ev["metrics"],
-                 "jury": ev["jury"], "gates_ok": ev["gates_ok"],
-                 "gates_why": ev["gates_why"], "gen_seconds": gen["gen_seconds"]}
-            cands.append(c)
-            all_cands.append(c)
-            log.emit("candidate", **{k: v for k, v in c.items() if k != "wav"},
-                     wav=wav)
-
-        best = _pick_best(cands)
-        metrics, jury = best["metrics"], best["jury"]
-        gates_ok, gates_why = best["gates_ok"], best["gates_why"]
-        log.emit("round", round=round_no, picked=best["candidate"],
-                 n_candidates=len(cands), prompt=prompt, seed=best["seed"],
-                 metrics=metrics, jury=jury,
+        try:
+            gen = tools.generate(prompt=prompt, seed=round_seed, outdir=gen_dir)
+        except Exception as e:
+            log.emit("generate_error", round=round_no, error=str(e)[:500])
+            raise
+        wav = gen["audio_path"]
+        ev = evaluate_candidate(wav, grid=draft.get("grid"),
+                                loop_based=as_bool(draft.get("loop_based")))
+        metrics, jury = ev["metrics"], ev["jury"]
+        gates_ok, gates_why = ev["gates_ok"], ev["gates_why"]
+        log.emit("round", round=round_no, prompt=prompt, seed=round_seed,
+                 gen_seconds=gen["gen_seconds"], metrics=metrics,
+                 jury=jury,
                  gates_ok=gates_ok, gates_why=gates_why,
                  wall_sec=round(time.time() - t0, 1))
-        attempts.append(best)
+        attempts.append({"round": round_no, "prompt": prompt,
+                         "seed": round_seed, "wav": wav, "metrics": metrics})
 
         if gates_ok:
-            final = best
-            log.emit("accept", round=round_no, candidate=best["candidate"],
-                     reason=f"gates ok（{len(cands)} 候选择优）")
+            final = attempts[-1]
+            log.emit("accept", round=round_no, reason="gates ok")
             break
 
-        # 门槛不过：大脑复盘决策（手段纪律见 REVIEW_GUIDANCE，审计实证版）
+        # 门槛不过：大脑复盘决策（换 prompt 还是换 seed）
         review = brain.think_json(
             SYSTEM_PROMPT,
             "用户需求：" + need + "\n\n"
             "本轮生成未过结构指标门槛：\n"
-            f"- prompt: {prompt}\n- seed: {best['seed']}\n"
+            f"- prompt: {prompt}\n- seed: {round_seed}\n"
             f"- 指标: {json.dumps(metrics, ensure_ascii=False)}\n"
             f"- 门槛原因: {gates_why}\n"
             f"- 历史尝试: {json.dumps([{'prompt': a['prompt'], 'seed': a['seed'], 'metrics': a['metrics']} for a in attempts], ensure_ascii=False)}\n\n"
-            f"{REVIEW_GUIDANCE}\n\n"
-            "决策：换 prompt 修订（retry_prompt）/ 只换 seed 再抽（retry_seed）/ "
-            "回退到历史最优配方换 seed（revert_seed）？"
+            "决策：换 prompt 修订（retry_prompt）还是只换 seed 再抽（retry_seed）？"
             f"按此 schema 输出：\n{REVIEW_SCHEMA}")
-        log.emit("review", round=round_no, **review)
+        # review 含 "round" 键会在调用点撞 TypeError（自检 #3），先剥掉
+        log.emit("review", round=round_no,
+                 **{k: v for k, v in review.items()
+                    if k not in DecisionLog._RESERVED + ("round",)})
         if review["verdict"] == "accept":
-            final = best
+            final = attempts[-1]
             break
         if review["verdict"] == "retry_prompt":
             prompt = review["prompt_en"]
-        elif review["verdict"] == "revert_seed":
-            champion = min(attempts, key=lambda a: a["metrics"]["copy_pct"])
-            log.emit("revert", round=round_no,
-                     note=f"回退到 round{champion['round']} 配方（copy_pct 最低）",
-                     reverted_prompt=champion["prompt"])
-            prompt = champion["prompt"]
         # retry_seed：prompt 不变，下轮换 seed
     else:
-        # 轮数耗尽：如实记录，取指标最好的候选交付（失败也要留证据链）
-        final = min(all_cands, key=lambda a: a["metrics"]["copy_pct"])
-        log.emit("exhausted", note=f"{MAX_ROUNDS} 轮未过门槛，取 copy_pct 最低候选交付",
-                 chosen_round=final["round"], chosen_candidate=final["candidate"])
+        # 轮数耗尽：如实记录，取指标最好的一轮交付（失败也要留证据链）
+        final = min(attempts, key=lambda a: a["metrics"]["copy_pct"])
+        log.emit("exhausted", note=f"{MAX_ROUNDS} 轮未过门槛，取 copy_pct 最低轮交付",
+                 chosen_round=final["round"])
 
     # 交付：响度归一 + 硬指标终检
     fixed = outdir / "final.wav"
     tools.loudness_fix(final["wav"], fixed)
     probe = tools.audio_probe(fixed)
     log.emit("deliver", final_wav=str(fixed), probe=probe,
-             chosen_round=final["round"])
+             chosen_round=final["round"], chosen_seed=final["seed"])
 
     manifest = {
         "need": need, "grid": draft.get("grid"),
@@ -298,10 +286,8 @@ if __name__ == "__main__":
     ap.add_argument("need", help="一句话需求（中文）")
     ap.add_argument("--outdir", required=True)
     ap.add_argument("--seed", type=int, default=4201)
-    ap.add_argument("--candidates", type=int, default=2,
-                    help="每轮生成候选数（默认 2，择优进人评）")
     args = ap.parse_args()
-    m = run(args.need, args.outdir, args.seed, candidates=args.candidates)
+    m = run(args.need, args.outdir, args.seed)
     print(json.dumps({"final_wav": m["final_wav"],
                       "chosen_round": m["chosen_round"],
                       "probe": m["probe"]}, ensure_ascii=False, indent=2))

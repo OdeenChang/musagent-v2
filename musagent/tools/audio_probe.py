@@ -28,7 +28,8 @@ def probe_duration(path: Path) -> float:
     r = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "json", str(path)],
-        capture_output=True, text=True, timeout=60)
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=60)
     if r.returncode != 0:
         raise RuntimeError(f"ffprobe 失败: {r.stderr.strip()[:200]}")
     return float(json.loads(r.stdout)["format"]["duration"])
@@ -38,7 +39,8 @@ def probe_true_peak(path: Path) -> float:
     r = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", str(path),
          "-af", "ebur128=peak=true", "-f", "null", "-"],
-        capture_output=True, text=True, timeout=300)
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=300)
     # ffmpeg 汇总段形如 "Peak:       -6.0 dBFS"（多声道多行），取最大值
     peaks = re.findall(r"Peak:\s*(-?[\d.]+)\s*dB", r.stderr[-2000:])
     if not peaks:
@@ -65,9 +67,11 @@ def probe(path: Path) -> dict:
         "audio_path": str(path),
         "duration_sec": round(dur, 1),
         "duration_pass": DURATION_RANGE[0] <= dur <= DURATION_RANGE[1],
-        "true_peak_dbtp": round(peak, 1),
+        # 两位小数（2026-08-09 后端复审 #16：peak=-1.04 显示 -1.0 却判负，
+        # 留痕视觉矛盾；判定仍用原值）
+        "true_peak_dbtp": round(peak, 2),
         "peak_pass": peak < PEAK_LIMIT,
-        "loudness_lufs": round(lufs, 1),
+        "loudness_lufs": round(lufs, 2),
         "loudness_pass": LUFS_RANGE[0] <= lufs <= LUFS_RANGE[1],
     }
 

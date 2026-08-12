@@ -28,7 +28,7 @@ class BrainError(RuntimeError):
 
 
 def _load_credentials() -> tuple[str, str, str]:
-    """返回 (base_url, token, model)。"""
+    """返回 (base_url, token, model)。找不到时抛 BrainError。"""
     base = os.environ.get("ANTHROPIC_BASE_URL")
     token = os.environ.get("ANTHROPIC_AUTH_TOKEN") or os.environ.get("KIMI_API_KEY")
     model = os.environ.get("ANTHROPIC_MODEL")
@@ -45,6 +45,14 @@ def _load_credentials() -> tuple[str, str, str]:
     return base.rstrip("/"), token, (model or "k3")
 
 
+def _load_credentials_soft() -> tuple[str | None, str | None, str | None]:
+    """容忍版：找不到返回 (None, None, None)，由调用方决定何时报错。"""
+    try:
+        return _load_credentials()
+    except BrainError:
+        return None, None, None
+
+
 def extract_json(text: str) -> dict:
     """从 LLM 回复中提取第一个 JSON 对象（容忍前后废话）。"""
     m = re.search(r"\{.*\}", text, re.DOTALL)
@@ -59,11 +67,13 @@ class Brain:
 
     def __init__(self, base_url: str | None = None, token: str | None = None,
                  model: str | None = None, timeout: int = 120):
-        auto_base, auto_token, auto_model = _load_credentials()
-        self.base_url = (base_url or auto_base).rstrip("/")
+        auto_base, auto_token, auto_model = _load_credentials_soft()
+        self.base_url = (base_url or auto_base or "").rstrip("/")
         self.token = token or auto_token
-        self.model = model or auto_model
+        self.model = model or auto_model or "k3"
         self.timeout = timeout
+        if not (self.base_url and self.token):
+            raise BrainError("未配置大脑凭证（界面填写/环境变量/~/.claude/settings.json 均缺失）")
 
     def think(self, system: str, user: str, max_tokens: int = 2000) -> str:
         """一次思考。返回文本内容；调用方自行 extract_json。"""

@@ -18,16 +18,40 @@ VENV_PYTHON = REPO_ROOT / ".venv" / "bin" / "python"
 DIFFRHYTHM_REPO = REPO_ROOT / "vendor" / "DiffRhythm"
 MODELS_DIR = REPO_ROOT / "assets" / "models"
 
+
+def _venv_python(name: str) -> str:
+    """venv 内 python 路径:Windows 是 Scripts/python.exe,POSIX 是 bin/python。"""
+    win = REPO_ROOT / name / "Scripts" / "python.exe"
+    if win.exists():
+        return str(win)
+    return str(REPO_ROOT / name / "bin" / "python")
+
+
 DIFFRHYTHM_PYTHON = os.environ.get(
     "MUSAGENT_DIFFRHYTHM_PYTHON",
-    str(REPO_ROOT / ".venv-diffrhythm" / "bin" / "python"))
+    _venv_python(".venv-diffrhythm"))
 MUQ_PATH = os.environ.get(
     "MUSAGENT_MUQ_PATH", str(MODELS_DIR / "MuQ-MuLan-large"))
 ACESTEP_PYTHON = os.environ.get(
-    "MUSAGENT_ACESTEP_PYTHON", str(VENV_PYTHON))
+    "MUSAGENT_ACESTEP_PYTHON", _venv_python(".venv"))  # 2026-08-09 后端复审：原直引 POSIX 常量，Windows 备胎引擎永不可用
 ACESTEP_CHECKPOINT = os.environ.get(
     "MUSAGENT_ACESTEP_CHECKPOINT",
     str(MODELS_DIR / "ACE-Step-v1-3.5B"))
+
+
+def muq_submodel_status() -> tuple[bool, str]:
+    """MuQ 子模型在位检查（2026-08-09 审查实锤：最小包曾缺这两个目录，
+    朋友机 HF_HUB_OFFLINE=1 下首次生成必崩在 prepare_model）。
+    MuQMuLan.from_pretrained 会按 config.json 的 audio_model/text_model name
+    分别加载 MuQ 音频编码器与 XLM-R 文本编码器——两个目录都必须在位。"""
+    missing = []
+    for name in ("MuQ-MuLan-large", "MuQ-large-msd-iter", "xlm-roberta-base"):
+        if not (MODELS_DIR / name).exists():
+            missing.append(name)
+    if missing:
+        return False, ("模型目录缺失：" + "、".join(missing) +
+                      f"（应在 {MODELS_DIR}/ 下，找打包人补发）")
+    return True, "ok"
 
 
 def ensure_muq_config() -> None:

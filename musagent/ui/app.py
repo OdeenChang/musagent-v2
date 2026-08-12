@@ -17,6 +17,8 @@ for _k in ("ALL_PROXY", "all_proxy", "FTP_PROXY", "ftp_proxy"):
     os.environ.pop(_k, None)
 
 import json
+import threading
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -26,18 +28,50 @@ from ..orchestrator.brain import Brain, BrainError, _load_credentials
 from ..orchestrator import tools
 from ..orchestrator.loop import (
     DecisionLog, DRAFT_SCHEMA, REVIEW_SCHEMA, SYSTEM_PROMPT,
-    evaluate_candidate,
+    as_bool, evaluate_candidate,
 )
 from ..tools import release_pack
+from ..db import DB
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SESSIONS = ROOT / "outputs" / "sessions"
+
+
+# ---- SQLite 接线（2026-08-09 审查 P0 修复：此前 UI 从不写库，管理台是空壳）----
+_db = None
+
+
+def _get_db():
+    """懒加载 SQLite。任何故障都不许阻断生成主流程——降级为仅文件留痕。"""
+    global _db
+    if _db is None:
+        try:
+            _db = DB()
+        except Exception:
+            _db = False  # 标记不可用，不再重试
+    return _db or None
+
+
+def _db_call(sess: dict, fn, *args, **kwargs):
+    """DB 写操作安全壳：失败留 db_error 事件后继续（双轨制里文件轨是主）。"""
+    d = _get_db()
+    if not d:
+        return None
+    try:
+        return fn(d, *args, **kwargs)
+    except Exception as e:  # noqa: BLE001
+        try:
+            sess["log"].emit("db_error", error=str(e)[:200])
+        except Exception:
+            pass
+        return None
 
 # 大脑 API 自定义配置：存 ~/.config/musagent/（仓库外——不进网盘备份、不进提交包）
 BRAIN_CFG_FILE = Path.home() / ".config" / "musagent" / "brain.json"
 
 BRAIN_PRESETS = {
     "Kimi（月之暗面）": ("https://api.moonshot.cn/anthropic", "k3"),
+    "DeepSeek": ("https://api.deepseek.com/anthropic", "deepseek-chat"),
     "智谱 GLM": ("https://open.bigmodel.cn/api/anthropic", "glm-4.6"),
     "自定义": ("", ""),
 }
@@ -88,11 +122,19 @@ CSS = """
 """
 
 
+GRID_CHOICES = ["钢琴小品", "律动电子", "氛围", "吉他摇滚", "国风", "自由"]
+
+
 def new_session(need: str) -> dict:
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
     d = SESSIONS / f"{ts}"
+    n = 1
+    while d.exists():  # 秒级连点撞目录（2026-08-09 前端复审）：追加序号防留痕交错
+        n += 1
+        d = SESSIONS / f"{ts}-{n}"
     d.mkdir(parents=True, exist_ok=True)
-    return {"id": ts, "dir": str(d), "need": need, "log": DecisionLog(d / "decision_log.jsonl")}
+    return {"id": d.name, "dir": str(d), "need": need,
+            "log": DecisionLog(d / "decision_log.jsonl")}
 
 
 def do_draft(need: str, sess: dict):
@@ -107,11 +149,25 @@ def do_draft(need: str, sess: dict):
         SYSTEM_PROMPT,
         f"用户需求：{need}\n\n按此 schema 输出：\n{DRAFT_SCHEMA}")
     sess["draft"] = draft
-    sess["log"].emit("draft", **draft)
-    return (sess, draft.get("grid") or "自由",
+    _draft_rec = sess["log"].emit("draft", **draft)
+    _db_call(sess, DB.upsert_session, sess["id"], need,
+             grid=draft.get("grid"), loop_based=draft.get("loop_based"),
+             status="drafted", dir=sess["dir"])
+    _db_call(sess, DB.add_draft, sess["id"], draft.get("prompt_en", ""),
+             rationale=draft.get("rationale", ""),
+             expected_risk=draft.get("expected_risk", ""))
+    _db_call(sess, DB.add_event, sess["id"], "draft", _draft_rec)
+    # 大脑给的格不在 choices 内一律归"自由"（2026-08-09 前端复审：原样回填会让
+    # 豁免/强制口径随 UI 静默分叉）；在状态行如实告知
+    raw_grid = draft.get("grid")
+    grid_val = raw_grid if raw_grid in GRID_CHOICES[:-1] else "自由"
+    grid_note = "" if grid_val == raw_grid or not raw_grid else \
+        f"（大脑给了未知格「{raw_grid}」，已按自由处理）"
+    return (sess, grid_val,
             draft.get("prompt_en", ""), draft.get("rationale", ""),
             draft.get("expected_risk", ""),
-            gr.update(visible=True), f"✅ 草稿就绪（loop_based={draft.get('loop_based')}）")
+            gr.update(visible=True),
+            f"✅ 草稿就绪（loop_based={draft.get('loop_based')}）{grid_note}")
 
 
 def do_revise(feedback: str, prompt_now: str, sess: dict):
@@ -130,11 +186,17 @@ def do_revise(feedback: str, prompt_now: str, sess: dict):
         "按反馈修订 prompt（遵守铁律），按此 schema 输出（verdict 固定 retry_prompt）：\n"
         f"{REVIEW_SCHEMA}")
     new_prompt = rev.get("prompt_en", prompt_now)
-    sess["log"].emit("revise", feedback=feedback, old=prompt_now, new=new_prompt,
-                     reason=rev.get("reason", ""))
+    _revise_rec = sess["log"].emit("revise", feedback=feedback, old=prompt_now,
+                                  new=new_prompt, reason=rev.get("reason", ""))
+    _db_call(sess, DB.add_draft, sess["id"], new_prompt,
+             rationale=f"修订：{rev.get('reason', '')}")
+    _db_call(sess, DB.add_event, sess["id"], "revise", _revise_rec)
     return sess, new_prompt, f"✏️ 已修订：{rev.get('reason', '')}"
 
 
+# 本地补丁（2026-08-07，C 机 UX）：do_generate 改为生成器，生成期间持续向下推送
+# 状态行（候选 i/N · 已用时长 · 粗略 ETA）。原版靠 gr.Progress 在本机 Gradio 6.17.3
+# 上不渲染任何进度指示，用户误以为卡死。只加可视化，判定/留痕逻辑逐行未动。
 def do_generate(prompt: str, grid: str, n_cand: int, seed0: int, sess: dict,
                 progress=gr.Progress()):
     """N 抽生成 + 初筛。产出候选卡片数据。"""
@@ -144,32 +206,93 @@ def do_generate(prompt: str, grid: str, n_cand: int, seed0: int, sess: dict,
     if not prompt:
         raise gr.Error("prompt 为空")
     sess["prompt"] = prompt
-    sess["log"].emit("confirm_draft", prompt=prompt, grid=grid)
-    loop_based = bool(sess["draft"].get("loop_based"))
+    _confirm_rec = sess["log"].emit("confirm_draft", prompt=prompt, grid=grid)
+    _db_call(sess, DB.confirm_draft, sess["id"], prompt)
+    _db_call(sess, DB.add_event, sess["id"], "confirm_draft", _confirm_rec)
+    loop_based = as_bool(sess["draft"].get("loop_based"))
     grid_val = None if grid == "自由" else grid
     cands = []
-    for i in range(int(n_cand)):
+    n = int(n_cand)
+    PER_SONG_SEC = 40.0  # 本地实测单首 wall（HF 离线后）：装载 ~30s + 采样 ~9s
+    idle = [gr.update()] * 12  # 6 卡位 × (audio, text)，中间帧不动
+    for i in range(n):
         seed = int(seed0) + i
-        progress((i) / n_cand, desc=f"生成候选 {i+1}/{n_cand}（seed {seed}）…")
+        progress(i / n, desc=f"生成候选 {i+1}/{n}（seed {seed}）…")
         gdir = Path(sess["dir"]) / f"cand_{seed}"
-        try:
-            gen = tools.generate(prompt=prompt, seed=seed, outdir=gdir)
-            ev = evaluate_candidate(gen["audio_path"], grid=grid_val, loop_based=loop_based)
-        except Exception as e:  # 单抽失败不炸全批，留痕后继续
-            sess["log"].emit("generate_error", seed=seed, error=str(e)[:300])
+        box: dict = {}
+
+        def _job():  # 单抽进后台线程，主协程每 2s 刷一次状态行
+            try:
+                gen = tools.generate(prompt=prompt, seed=seed, outdir=gdir)
+                box["ev"] = evaluate_candidate(gen["audio_path"], grid=grid_val,
+                                               loop_based=loop_based)
+                box["gen"] = gen
+                # 尾部死寂自动手术（ADR-0005"先手术后重抽"在 UI 层兑现）：
+                # 结构化 fail_flags 判定"唯一失败=尾部死寂"（2026-08-09 前端复审：
+                # 原字符串前缀匹配被 copy 豁免文案堵死，豁免路径永不触发）。
+                # 复检走同一 evaluate_candidate——门槛口径零改动。
+                ff = box["ev"].get("fail_flags") or {}
+                if (not box["ev"]["gates_ok"] and ff.get("tail_dead")
+                        and not (ff.get("struct") or ff.get("mid_gap")
+                                 or ff.get("hf_seg"))):
+                    fixed = gdir / "ending_fixed.wav"
+                    try:
+                        tools.ending_fix(gen["audio_path"], fixed)
+                        ev2 = evaluate_candidate(fixed, grid=grid_val,
+                                                 loop_based=loop_based)
+                        box["surgery"] = {"fixed_wav": str(fixed),
+                                          "before": box["ev"]["gates_why"],
+                                          "after_ok": ev2["gates_ok"],
+                                          "after": ev2["gates_why"]}
+                        if ev2["gates_ok"]:
+                            box["ev"] = ev2
+                            box["gen"] = {**gen, "audio_path": str(fixed)}
+                    except Exception as se:  # 手术失败不炸批次，按原判定走
+                        box["surgery"] = {"error": str(se)[:300]}
+            except Exception as e:  # 单抽失败不炸全批，留痕后继续
+                box["err"] = e
+
+        th = threading.Thread(target=_job, daemon=True)
+        t0 = time.time()
+        th.start()
+        while th.is_alive():
+            el = time.time() - t0
+            eta = max(0.0, PER_SONG_SEC * (n - i) - el)
+            yield (sess, *idle, gr.update(),
+                   f"⏳ 候选 {i+1}/{n} 生成中（seed {seed}）· 已用 {el:.0f}s · "
+                   f"本批预计还需 ~{eta:.0f}s")
+            time.sleep(2)
+        th.join()
+        el = time.time() - t0
+        if "err" in box:
+            sess["log"].emit("generate_error", seed=seed, error=str(box["err"])[:300])
             continue
+        gen, ev = box["gen"], box["ev"]
         cand = {"seed": seed, "wav": gen["audio_path"],
                 "gen_seconds": gen.get("gen_seconds"),
                 "metrics": ev["metrics"], "jury_flags": ev["gates_why"],
                 "gates_ok": ev["gates_ok"]}
+        if box.get("surgery"):  # 尾奏手术留痕（成/败都留）
+            cand["surgery"] = box["surgery"]
+            sess["log"].emit("ending_fix", seed=seed, **box["surgery"])
         cands.append(cand)
         sess["log"].emit("candidate", seed=seed, gen_seconds=cand["gen_seconds"],
-                         metrics=ev["metrics"], gates_ok=ev["gates_ok"],
+                         metrics=ev["metrics"], jury=ev.get("jury"),
+                         gates_ok=ev["gates_ok"],
                          gates_why=ev["gates_why"])
+        _db_call(sess, DB.add_candidate, sess["id"], seed,
+                 prompt=prompt, wav_path=str(gen["audio_path"]),
+                 engine=gen.get("engine"), gen_seconds=cand["gen_seconds"],
+                 metrics=ev["metrics"], jury=ev.get("jury"),
+                 gates_ok=ev["gates_ok"], gates_why=ev["gates_why"])
+        _db_call(sess, DB.set_status, sess["id"], "generated")
+        yield (sess, *idle, gr.update(),
+               f"⏳ 候选 {i+1}/{n} 完成（用时 {el:.0f}s），继续下一首…")
     if not cands:
         raise gr.Error("本批全部生成失败，看 decision_log")
     sess["candidates"] = cands
-    return sess, *render_candidates(cands), gr.update(visible=True)
+    yield (sess, *render_candidates(cands), gr.update(visible=True),
+           f"✅ {len(cands)}/{n} 首生成完毕 — 往下③拍板")
 
 
 def render_candidates(cands: list):
@@ -179,7 +302,18 @@ def render_candidates(cands: list):
         if i < len(cands):
             c = cands[i]
             m = c["metrics"]
+            # 手术状态全可见（2026-08-09 前端复审：原来只显示成功案例）
+            surg = c.get("surgery") or {}
+            if surg.get("after_ok"):
+                surgery_note = "🔧 尾奏手术修复\n"
+            elif surg.get("error"):
+                surgery_note = "🔧 尾奏手术失败（已按原样呈现）\n"
+            elif surg:
+                surgery_note = f"🔧 手术未过检（{surg.get('after', '')[:30]}）\n"
+            else:
+                surgery_note = ""
             info = (f"seed {c['seed']} · {c['gen_seconds']}s 生成\n"
+                    f"{surgery_note}"
                     f"copy%={m.get('copy_pct')} unique={m.get('unique_ratio')}\n"
                     f"{'✅ 过门槛' if c['gates_ok'] else '⛔ ' + c['jury_flags']}")
             outs += [gr.update(visible=True, value=c["wav"]),
@@ -202,7 +336,12 @@ def do_pick(choice: str, sess: dict):
     fixed = Path(sess["dir"]) / "final.wav"
     tools.loudness_fix(cand["wav"], fixed)
     probe = tools.audio_probe(fixed)
-    sess["log"].emit("deliver", chosen_seed=cand["seed"], final_wav=str(fixed), probe=probe)
+    _deliver_rec = sess["log"].emit("deliver", chosen_seed=cand["seed"],
+                                    final_wav=str(fixed), probe=probe)
+    _db_call(sess, DB.mark_chosen, sess["id"], cand["seed"])
+    _db_call(sess, DB.add_delivery, sess["id"], str(fixed),
+             chosen_seed=cand["seed"], probe=probe)
+    _db_call(sess, DB.add_event, sess["id"], "deliver", _deliver_rec)
     manifest = {"session": sess["id"], "need": sess["need"], "prompt": sess["prompt"],
                 "grid": sess["draft"].get("grid"), "chosen_seed": cand["seed"],
                 "candidates": [{k: v for k, v in c.items()} for c in cands],
@@ -225,6 +364,9 @@ def do_pack(sess: dict, cover_img: str | None):
                               brain=get_brain(sess))
     sess["log"].emit("release_pack", title=pack["metadata"]["title"],
                      cover_status=pack["cover"]["status"])
+    _db_call(sess, DB.add_release_pack, sess["id"], pack["metadata"]["title"],
+             pack["cover"]["status"],
+             str(Path(sess["dir"]) / "release_pack.json"))
     m, c = pack["metadata"], pack["copy"]
     cover_line = (f"封面 ✅ {pack['cover']['cover_path']}"
                   if pack["cover"]["cover_path"]
@@ -236,7 +378,7 @@ def do_pack(sess: dict, cover_img: str | None):
             f"【短视频】{c['short_video']}\n\n"
             f"【音乐平台】{c['music_platform']}\n\n"
             f"【社媒】{c['social_media']}")
-    return sess, text, gr.update(visible=True)
+    return sess, gr.update(value=text, visible=True)
 
 
 def do_save_brain(base_url: str, model: str, api_key: str, sess: dict):
@@ -320,8 +462,7 @@ def build_app() -> gr.Blocks:
 
         with gr.Group(visible=False) as draft_box:
             with gr.Row():
-                grid = gr.Dropdown(label="风格格", scale=1,
-                                   choices=["钢琴小品", "律动电子", "氛围", "吉他摇滚", "国风", "自由"])
+                grid = gr.Dropdown(label="风格格", scale=1, choices=GRID_CHOICES)
                 rationale = gr.Textbox(label="大脑理由", interactive=False, scale=2)
                 risk = gr.Textbox(label="预期风险", interactive=False, scale=1)
             prompt = gr.Textbox(label="生成 prompt（可直接改）", lines=3)
@@ -334,6 +475,7 @@ def build_app() -> gr.Blocks:
                 n_cand = gr.Slider(2, 6, value=4, step=1, label="抽卡数")
                 seed0 = gr.Number(value=4201, label="起始 seed", precision=0)
                 gen_btn = gr.Button("② 确认，开抽", variant="primary")
+            gen_status = gr.Markdown("")  # 本地补丁: 生成进度状态行
 
         with gr.Group(visible=False) as cand_box:
             gr.Markdown("### 候选拍板（③ 选一个交付）")
@@ -369,12 +511,15 @@ def build_app() -> gr.Blocks:
                        brain_test_out)
         revise_btn.click(do_revise, [feedback, prompt, sess],
                          [sess, prompt, revise_status])
-        gen_btn.click(do_generate, [prompt, grid, n_cand, seed0, sess],
-                      [sess, *sum([[a, t] for a, t in zip(audios, infos)], []), cand_box])
         pick_btn.click(do_pick, [pick, sess],
                        [sess, final_audio, final_info, final_box])
         pack_btn.click(do_pack, [sess, cover_up],
-                       [sess, pack_out, pack_out])
+                       [sess, pack_out])
+        # 生成防并发（2026-08-09 前端复审：生成中再点②会双生成器并发改同一
+        # sess["candidates"] + 同 seed 目录互写 + DB 双插）
+        gen_btn.click(do_generate, [prompt, grid, n_cand, seed0, sess],
+                      [sess, *sum([[a, t] for a, t in zip(audios, infos)], []), cand_box,
+                       gen_status], concurrency_limit=1)
     return app
 
 

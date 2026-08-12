@@ -20,6 +20,35 @@ from pathlib import Path
 
 import soundfile as sf
 
+_RUBBERBAND_OK: bool | None = None
+
+
+def _has_rubberband() -> bool:
+    """探测 ffmpeg 是否含 rubberband filter（2026-08-09 审查实测：brew 与
+    npm ffmpeg-static 系构建常缺 librubberband，rit 模式直接崩）。
+    缺时降级 atempo（同样变速不变调，精度略逊于 rubberband，可接受）。"""
+    global _RUBBERBAND_OK
+    if _RUBBERBAND_OK is None:
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-filters"],
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=30)
+        _RUBBERBAND_OK = "rubberband" in r.stdout
+    return _RUBBERBAND_OK
+
+
+def _atempo_chain(tempo: float) -> str:
+    """atempo 单级限 [0.5, 2.0]（新版上限 100），超范围拆多级链（0.25→0.5,0.5）。"""
+    parts = []
+    t = tempo
+    while t < 0.5:
+        parts.append("atempo=0.5")
+        t /= 0.5
+    while t > 2.0:
+        parts.append("atempo=2.0")
+        t /= 2.0
+    parts.append(f"atempo={t:.4f}")
+    return ",".join(parts)
+
 
 def ending_fix(wav_in: str | Path, wav_out: str | Path,
                rit_sec: float = 8.0, rit_factor: float = 1.2,
@@ -27,15 +56,25 @@ def ending_fix(wav_in: str | Path, wav_out: str | Path,
                rit: bool = True) -> dict:
     y, sr = sf.read(str(wav_in), always_2d=True)
     total = len(y) / sr
+    # 参数校验（2026-08-09 后端复审：rit_factor=0 除零、<0 时拆链死循环挂死）
+    if rit and rit_factor <= 0:
+        raise ValueError(f"rit_factor 必须 > 0（收到 {rit_factor}）")
+    if rit and rit_sec >= total:
+        raise ValueError(f"rit_sec（{rit_sec}s）须短于全曲（{total:.1f}s）")
+    if fade_sec >= total:
+        raise ValueError(f"fade_sec（{fade_sec}s）须短于全曲（{total:.1f}s）")
     if rit:
         split = total - rit_sec
         tempo = 1.0 / rit_factor
-        # rubberband 后尾长 = rit_sec * rit_factor；acrossfade 重叠 xfade 秒
+        # rubberband 后尾长 = rit_sec * rit_factor；acrossfade 重叠 xfade 秒。
+        # 无 rubberband 时降级 atempo（atempo 单级限 [0.5,100]，本场景 0.83 单级够用）
+        stretch = (f"rubberband=tempo={tempo:.4f}" if _has_rubberband()
+                   else _atempo_chain(tempo))
         tail_new = rit_sec * rit_factor
         out_dur = split + tail_new - xfade
         fc = (f"[0:a]atrim=0:{split},asetpts=PTS-STARTPTS[a];"
               f"[0:a]atrim={split}:{total},asetpts=PTS-STARTPTS,"
-              f"rubberband=tempo={tempo:.4f}[b];"
+              f"{stretch}[b];"
               f"[a][b]acrossfade=d={xfade}:c1=tri:c2=tri,"
               f"afade=t=out:st={out_dur - fade_sec:.2f}:d={fade_sec}")
     else:
@@ -44,7 +83,7 @@ def ending_fix(wav_in: str | Path, wav_out: str | Path,
     proc = subprocess.run(
         ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
          "-i", str(wav_in), "-filter_complex", fc, str(wav_out)],
-        capture_output=True, text=True)
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode != 0:
         raise RuntimeError(f"ffmpeg failed: {proc.stderr[-500:]}")
     return {"fixed_path": str(wav_out), "duration_sec": round(out_dur, 2),

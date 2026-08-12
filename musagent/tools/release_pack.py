@@ -86,7 +86,11 @@ def build(session_dir: str | Path, cover_src: str | Path | None = None,
           brain: Brain | None = None) -> dict:
     sdir = Path(session_dir)
     manifest = json.loads((sdir / "final_manifest.json").read_text(encoding="utf-8"))
-    need, prompt, grid = manifest["need"], manifest["prompt"], manifest.get("grid") or "自由"
+    # 兼容自治 loop 会话（2026-08-09 后端复审 #4：loop manifest 无 prompt/session
+    # 键，原硬索引 KeyError）——prompt 取最终轮的 attempts[-1]，session 用目录名
+    need = manifest["need"]
+    prompt = manifest.get("prompt") or manifest["attempts"][-1]["prompt"]
+    grid = manifest.get("grid") or "自由"
     probe = manifest["probe"]
     brain = brain or Brain()
 
@@ -111,6 +115,13 @@ def build(session_dir: str | Path, cover_src: str | Path | None = None,
         "你是音乐发行编辑。输出只许一个 JSON 对象。",
         f"纯音乐作品：需求「{need}」，风格格 {grid}，生成 prompt「{prompt}」。\n"
         f"按此 schema 产出元数据：\n{METADATA_SCHEMA}")
+    # 大脑输出无 schema 强校验，缺字段给兜底（2026-08-09 审查：原 meta['title']
+    # 硬索引，LLM 返回合法但缺字段的 JSON 时 KeyError 崩在文案阶段）
+    meta.setdefault("title", need[:12] or "未命名")
+    meta.setdefault("artist", "MusAgent")
+    meta.setdefault("description", f"{grid}纯音乐，{need[:40]}")
+    meta.setdefault("tags", [grid])
+    meta.setdefault("genre", "instrumental")
     meta.update({
         "duration_sec": probe.get("duration_sec"),
         "loudness_lufs": probe.get("loudness_lufs"),
@@ -126,9 +137,11 @@ def build(session_dir: str | Path, cover_src: str | Path | None = None,
         f"需求背景「{need}」，风格格 {grid}，简介「{meta['description']}」，"
         f"制作细节（可取材乐器词翻中文）：{prompt}\n"
         f"按此 schema 输出：\n{COPY_SCHEMA}")
+    for k in ("short_video", "music_platform", "social_media"):
+        copy.setdefault(k, "")
 
     pack = {
-        "session": manifest["session"],
+        "session": manifest.get("session") or sdir.name,
         "audio_path": str(sdir / "final.wav"),
         "cover": {"cover_prompt": cover_prompt, "cover_path": cover_path,
                   "width_px": COVER_SIZE if cover_path else None,

@@ -16,6 +16,7 @@ from ...paths import ACESTEP_CHECKPOINT, ACESTEP_PYTHON
 ACE_STEP_PYTHON = ACESTEP_PYTHON  # 备胎引擎：acestep 依赖未装，启用时需补装
 RUNNER = Path(__file__).parent / "run_acestep.py"
 DEFAULT_CHECKPOINT = ACESTEP_CHECKPOINT
+GEN_TIMEOUT_SEC = 900  # 2026-08-09 后端复审：照 diffrhythm 同款补齐（3.5B 更慢，给 15min）
 
 
 class AceStepEngine(Engine):
@@ -49,8 +50,13 @@ class AceStepEngine(Engine):
         for k, v in req.extra.items():
             cmd += [f"--{k.replace('_', '-')}", str(v)]
 
-        proc = subprocess.run(cmd, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace")
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace",
+                                  timeout=GEN_TIMEOUT_SEC)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(
+                f"ace-step 生成超时（>{GEN_TIMEOUT_SEC}s）：GPU 可能挂起") from None
         if proc.returncode != 0:
             raise RuntimeError(f"ace-step failed ({proc.returncode}):\n{proc.stderr[-2000:]}")
         # 最后一行 JSON（多行输出用正则兜底，v1 已知坑）

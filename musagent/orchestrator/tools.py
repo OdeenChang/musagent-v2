@@ -64,6 +64,8 @@ def structure_metrics(wav: str | Path) -> dict:
     y, sr = librosa.load(str(wav), sr=22050, mono=True)
     b = boundary_metrics(y, sr)
     r = repetition_metrics(y, sr)
+    if "error" in r:  # 短音频等不适用场景（2026-08-09 后端复审 #17：原 KeyError 裸崩）
+        raise RuntimeError(f"structure_metrics 不适用：{r['error']}")
     return {
         "duration_sec": round(float(len(y) / sr), 2),
         "hard_cuts": b["hard_cut_count"],
@@ -78,28 +80,43 @@ def audio_probe(wav: str | Path) -> dict:
     """硬指标三合一（v1 幸存工具，子进程调用）。"""
     with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tf:
         tmp = tf.name
-    proc = subprocess.run(
-        [BASE_PYTHON, str(AUDIO_PROBE), str(wav), "--json", tmp],
-        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    # 退出码 1 = 存在不合格项（这是数据不是崩溃），0 = 全过，2 = 真错误
-    if proc.returncode == 2:
-        raise RuntimeError(f"audio_probe error: {proc.stderr[-800:]}")
-    return json.loads(Path(tmp).read_text(encoding="utf-8"))
+    try:
+        proc = subprocess.run(
+            [BASE_PYTHON, str(AUDIO_PROBE), str(wav), "--json", tmp],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=420)  # 2026-08-09 后端复审：解释器/import 挂住时不再无限等
+        # 退出码 1 = 存在不合格项（这是数据不是崩溃），0 = 全过，2 = 真错误
+        if proc.returncode == 2:
+            raise RuntimeError(f"audio_probe error: {proc.stderr[-800:]}")
+        return json.loads(Path(tmp).read_text(encoding="utf-8"))
+    finally:
+        Path(tmp).unlink(missing_ok=True)  # 原临时文件每次调用泄漏一个（复审 #7/#10）
 
 
 def loudness_fix(wav_in: str | Path, wav_out: str | Path) -> dict:
-    """响度归一（M2 入场券：-14±1 LUFS，true peak < -1 dBTP）。"""
+    """响度归一（M2 入场券：-14±1 LUFS，true peak < -1 dBTP）。
+    退出码 1 = 修完仍不进窗（诚实失败）：不抛错，回传 in_window=False 由上层
+    终检/人评裁决（留痕纪律：坏结果也要可交付可标记，不静默）。"""
     proc = subprocess.run(
         [BASE_PYTHON, str(LOUDNESS_FIX), str(wav_in), str(wav_out)],
-        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if proc.returncode != 0:
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=600)
+    if proc.returncode == 2:
         raise RuntimeError(f"loudness_fix failed: {proc.stderr[-800:]}")
-    return {"fixed_path": str(wav_out)}
+    info = {}
+    try:
+        info = json.loads(proc.stdout[proc.stdout.index("{"):])
+    except (ValueError, json.JSONDecodeError):
+        pass
+    if proc.returncode == 1:
+        return {"fixed_path": str(wav_out), "in_window": False, **info}
+    return {"fixed_path": str(wav_out), "in_window": True, **info}
 
 
 def ear_jury(wav: str | Path) -> dict:
-    """机器耳朵评审团（M1.5，观察模式：只记录不拦截）。
-    静默缝+高频能量比两个确定性检测器，阈值待 c7 校准后转强制。"""
+    """机器耳朵评审团（M1.5）。
+    2026-08-09 订正陈旧注释：c7 校准后已转**强制模式**——尾部死寂全格拒收、
+    密集格静默缝拒收、hf_seg 超线拒收（强制口径见 loop.py 常量区，勿分叉）。"""
     from evaluation.ear_jury import analyze
     return analyze(wav)
 
@@ -118,7 +135,7 @@ def ending_fix(wav_in: str | Path, wav_out: str | Path,
     if not rit:
         args.append("--no-rit")
     proc = subprocess.run(args, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace", timeout=600)
     if proc.returncode != 0:
         raise RuntimeError(f"ending_fix failed: {proc.stderr[-800:]}")
     fixed = loudness_fix(wav_out, wav_out)

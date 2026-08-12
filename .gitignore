@@ -13,6 +13,11 @@ vendor/
 __pycache__/
 *.pyc
 .venv/
+
+# SQLite 运行时库（web_api/admin_api 双轨制镜像，2026-08-10 合入）
+*.db
+*.db-wal
+*.db-shm
 assets/reference-tracks/
 assets/baseline-wavs/t3-95s/*.wav
 assets/baseline-wavs/t3-95s-en/*.wav

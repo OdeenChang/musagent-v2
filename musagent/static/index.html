@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MusAgent · 音乐工坊</title>
+<style>
+  :root {
+    --bg: #fdf3f7;                              /* 奶粉白 */
+    --side-bg: rgba(255, 255, 255, .66);
+    --glass: rgba(255, 255, 255, .62);
+    --glass-strong: rgba(255, 255, 255, .86);
+    --border: rgba(190, 150, 210, .24);         /* 柔薰衣草边 */
+    --text: #4a3f55;                            /* 柔紫灰，不刺眼 */
+    --dim: #8d8098;
+    --faint: #b8adc4;
+    --grad: linear-gradient(135deg, #ff9ecf 0%, #b39dff 100%);  /* 樱花粉→薰衣草 */
+    --accent: #ff8fc7;
+    --danger: #ff7d9c;
+    --warn: #f0b45c;
+    --ok: #5fcfb8;                              /* 薄荷 */
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; overflow: hidden;
+  }
+  /* ---------- 音律背景（Vanta WAVES 3D 波浪） ---------- */
+  #vantaBg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  #sidebar, #main { position: relative; z-index: 1; }
+
+  /* ---------- 侧栏（玻璃） ---------- */
+  #sidebar {
+    width: 264px; min-width: 264px; height: 100vh;
+    background: var(--side-bg);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+  }
+  #sidebar .brand {
+    padding: 20px 18px 14px; font-size: 19px; font-weight: 700; letter-spacing: .3px;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  #newChat {
+    margin: 0 14px 14px; padding: 11px 14px; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--glass); color: var(--text);
+    cursor: pointer; font-size: 14px; text-align: left; transition: .18s;
+  }
+  #newChat:hover { background: var(--glass-strong); border-color: rgba(255,143,199,.5); }
+  #sessionList { flex: 1; overflow-y: auto; padding: 0 10px; }
+  .sess-item {
+    padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    font-size: 13.5px; color: var(--dim); margin-bottom: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: .15s;
+  }
+  .sess-item:hover { background: var(--glass); color: var(--text); }
+  .sess-item.active { background: var(--glass-strong); color: var(--text);
+    box-shadow: inset 2px 0 0 var(--accent); }
+  .sess-item .meta { font-size: 11px; color: var(--faint); margin-top: 3px; }
+  #sidebar .foot { padding: 12px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+  .foot button {
+    flex: 1; padding: 8px; background: var(--glass); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--dim); cursor: pointer; font-size: 12.5px; transition: .15s;
+  }
+  .foot button:hover { color: var(--text); background: var(--glass-strong); }
+
+  /* ---------- 主区 ---------- */
+  #main { flex: 1; display: flex; flex-direction: column; height: 100vh; min-width: 0; }
+  #thread { flex: 1; overflow-y: auto; padding: 28px 0 12px; scroll-behavior: smooth; }
+  .col { max-width: 760px; margin: 0 auto; padding: 0 26px; }
+
+  /* 欢迎页 */
+  #welcome { text-align: center; margin-top: 13vh; }
+  #welcome h1 {
+    font-size: 34px; font-weight: 700; margin-bottom: 14px;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  #welcome p { color: var(--dim); font-size: 14.5px; margin-bottom: 34px; }
+  .examples { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 560px; margin: 0 auto; }
+  .ex-card {
+    background: var(--glass); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; font-size: 13.5px; color: var(--dim); cursor: pointer;
+    text-align: left; transition: .18s; line-height: 1.55;
+  }
+  .ex-card:hover { background: var(--glass-strong); color: var(--text);
+    border-color: rgba(255,143,199,.45); transform: translateY(-2px); }
+  .ex-card b { display: block; color: var(--text); font-size: 13.5px; margin-bottom: 3px; font-weight: 600; }
+
+  /* ---------- 消息流（对话是主角） ---------- */
+  .msg { margin-bottom: 22px; display: flex; animation: fadeUp .25s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .msg.user { justify-content: flex-end; }
+  .msg.user .bubble {
+    max-width: 78%; padding: 12px 17px; border-radius: 18px 18px 5px 18px;
+    background: linear-gradient(135deg, rgba(255,158,207,.95), rgba(179,157,255,.95));
+    color: #fff; font-size: 14.5px; line-height: 1.65;
+    white-space: pre-wrap; word-break: break-word;
+    box-shadow: 0 4px 18px rgba(255,143,199,.30);
+  }
+  .msg.agent { justify-content: flex-start; }
+  .msg.agent .bubble { width: 100%; }
+  .msg.status { justify-content: center; }
+  .msg.status .bubble { color: var(--faint); font-size: 12.5px; padding: 2px; }
+  .msg.status .bubble.err { color: var(--danger); }
+
+  /* ---------- 卡片（玻璃拟态，内容收敛） ---------- */
+  .card {
+    background: var(--glass); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px 18px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .card .card-title { font-size: 13px; color: var(--dim); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11.5px; }
+  .badge.ok { background: rgba(95,207,184,.18); color: var(--ok); }
+  .badge.bad { background: rgba(255,125,156,.16); color: var(--danger); }
+  .badge.info { background: rgba(179,157,255,.20); color: #8f7bd8; }
+  .badge.warn { background: rgba(240,180,92,.20); color: var(--warn); }
+  .kv { font-size: 12px; color: var(--faint); margin-top: 8px; line-height: 1.6; }
+  .kv b { color: var(--dim); font-weight: 600; }
+  details.fold { margin-top: 10px; }
+  details.fold summary {
+    cursor: pointer; font-size: 12px; color: var(--faint); user-select: none;
+    list-style: none; display: inline-flex; align-items: center; gap: 4px;
+  }
+  details.fold summary::before { content: "▸"; transition: .15s; }
+  details.fold[open] summary::before { content: "▾"; }
+  details.fold summary:hover { color: var(--dim); }
+  details.fold .fold-body { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .card textarea {
+    width: 100%; background: rgba(255,255,255,.72); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); padding: 11px 12px; font-size: 12.5px;
+    font-family: ui-monospace, "SF Mono", monospace; resize: vertical; min-height: 66px;
+    line-height: 1.6; outline: none; transition: border .15s;
+  }
+  .card textarea:focus { border-color: rgba(255,143,199,.55); }
+  .card textarea[readonly] { color: var(--dim); }
+  audio { width: 100%; height: 38px; margin-top: 10px; outline: none; border-radius: 10px; }
+  .btn {
+    padding: 9px 20px; border-radius: 11px; border: none; cursor: pointer;
+    font-size: 13.5px; transition: .16s; text-decoration: none; display: inline-block;
+  }
+  .btn-primary { background: var(--grad); color: #fff; box-shadow: 0 3px 14px rgba(255,143,199,.32); }
+  .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .btn-ghost { background: var(--glass); border: 1px solid var(--border); color: var(--text); }
+  .btn-ghost:hover { background: var(--glass-strong); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn-row { display: flex; gap: 10px; margin-top: 13px; align-items: center; flex-wrap: wrap; }
+  .gen-opts { display: flex; gap: 14px; margin-top: 12px; font-size: 12.5px; color: var(--dim); align-items: center; flex-wrap: wrap; }
+  .gen-opts input, .gen-opts select {
+    background: rgba(255,255,255,.72); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); padding: 5px 9px; font-size: 12.5px; width: 68px; outline: none;
+  }
+  .gen-opts select { width: auto; }
+  /* 交付卡 */
+  .card.deliver { border-color: rgba(95,207,184,.55); box-shadow: 0 0 24px rgba(95,207,184,.18); }
+  .name-row { margin-top: 12px; display: flex; align-items: center; gap: 8px; }
+  .name-row span { font-size: 12.5px; color: var(--dim); flex-shrink: 0; }
+  .nameIn {
+    flex: 1; background: rgba(255,255,255,.72); border: 1px solid var(--border); border-radius: 9px;
+    color: var(--text); padding: 8px 11px; font-size: 13px; outline: none; transition: border .15s;
+  }
+  .nameIn:focus { border-color: rgba(95,207,184,.65); }
+
+  /* ---------- 进度 ---------- */
+  .progress-wrap { background: var(--glass); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
+  .progress-bar { height: 5px; background: rgba(190,150,210,.16); border-radius: 3px; overflow: hidden; margin-top: 10px; }
+  .progress-bar > div { height: 100%; background: var(--grad); border-radius: 3px; transition: width .5s; }
+  .progress-wrap .kv { margin-top: 0; }
+
+  /* ---------- 输入区 ---------- */
+  #composer { padding: 12px 0 18px; }
+  #inputBox {
+    background: rgba(255,255,255,.80); border: 1px solid var(--border); border-radius: 24px;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    padding: 13px 14px 13px 20px; display: flex; align-items: flex-end; gap: 10px;
+    box-shadow: 0 8px 32px rgba(190,150,210,.28); transition: border .18s;
+  }
+  #inputBox:focus-within { border-color: rgba(255,143,199,.55); }
+  #inputBox textarea {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 15px; resize: none; max-height: 150px;
+    font-family: inherit; line-height: 1.55;
+  }
+  #inputBox textarea::placeholder { color: var(--faint); }
+  #sendBtn {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--grad);
+    border: none; color: #fff; cursor: pointer; font-size: 16px; flex-shrink: 0; transition: .16s;
+  }
+  #sendBtn:hover { filter: brightness(1.15); transform: scale(1.06); }
+  #sendBtn:disabled { background: var(--glass-strong); cursor: not-allowed; transform: none; }
+  #composerHint { text-align: center; font-size: 11.5px; color: var(--faint); margin-top: 9px; }
+
+  /* ---------- 弹窗 ---------- */
+  .modal-mask { position: fixed; inset: 0; background: rgba(130,100,150,.32); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; z-index: 100; }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: rgba(26,26,40,.92); border: 1px solid var(--border); border-radius: 18px;
+    backdrop-filter: blur(20px); padding: 24px; width: 460px; max-width: 92vw;
+    box-shadow: 0 20px 60px rgba(190,150,210,.35); animation: fadeUp .2s ease;
+  }
+  .modal h3 { margin-bottom: 14px; font-size: 16px; }
+  .modal label { display: block; font-size: 12px; color: var(--dim); margin: 13px 0 5px; }
+  .modal input {
+    width: 100%; background: rgba(255,255,255,.72); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); padding: 10px 12px; font-size: 13.5px; outline: none;
+  }
+  .modal input:focus { border-color: rgba(255,143,199,.55); }
+  .modal .btn-row { justify-content: flex-end; }
+  .cur-cfg {
+    background: var(--glass); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; font-size: 12.5px; color: var(--dim); line-height: 1.9;
+  }
+  .cur-cfg .badge { margin-left: 0; }
+  #testResult { font-size: 12.5px; margin-top: 11px; min-height: 18px; line-height: 1.7; word-break: break-all; }
+  .health-row { display: flex; justify-content: space-between; font-size: 13px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .health-row:last-child { border-bottom: none; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 4px; }
+
+  @media (max-width: 720px) {
+    #sidebar { display: none; }
+    .examples { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="vantaBg"></div>
+
+<div id="sidebar">
+  <div class="brand">🎼 MusAgent</div>
+  <button id="newChat">＋ 新创作</button>
+  <div id="sessionList"></div>
+  <div class="foot">
+    <button id="brainBtn">⚙ 大脑设置</button>
+    <button id="healthBtn" style="display:none">🔧 自检</button>
+  </div>
+</div>
+
+<div id="main">
+  <div id="thread"><div class="col" id="threadCol">
+    <div id="welcome">
+      <h1>说一句话，还你一首歌</h1>
+      <p>95 秒原创纯音乐 · 机器评审团初筛 · 你拍板才交付</p>
+      <div class="examples">
+        <div class="ex-card" data-say="雨夜便利店里的孤独感，慢一点的钢琴"><b>🌧 雨夜便利店</b>孤独感，慢一点的钢琴</div>
+        <div class="ex-card" data-say="清晨山顶看日出，希望感一点点升起来"><b>🌄 清晨山顶</b>看日出，希望感一点点升起来</div>
+        <div class="ex-card" data-say="深夜加班后独自开车回家，城市灯光往后退"><b>🌃 深夜驾车</b>加班后独自回家，有点累但平静</div>
+        <div class="ex-card" data-say="夏日午后蝉鸣，老式电风扇转着的慵懒"><b>🍉 夏日午后</b>蝉鸣和电风扇的慵懒</div>
+      </div>
+    </div>
+  </div></div>
+  <div id="composer"><div class="col">
+    <div id="inputBox">
+      <textarea id="input" rows="1" placeholder="说点什么…（例：雨夜便利店里的孤独感，慢一点的钢琴）"></textarea>
+      <button id="sendBtn" title="发送">↑</button>
+    </div>
+    <div id="composerHint">像聊天一样提需求 · 简报确认 → 候选拍板 → 交付下载</div>
+  </div></div>
+</div>
+
+<!-- 大脑设置弹窗 -->
+<div class="modal-mask" id="brainModal">
+  <div class="modal">
+    <h3>🧠 大脑 API 设置</h3>
+    <div class="cur-cfg" id="brainCurrent">当前生效：加载中…</div>
+    <label>Base URL（Anthropic 兼容服务）</label>
+    <input id="brainUrl" placeholder="https://api.moonshot.cn/anthropic">
+    <label>模型（可空，用服务端默认）</label>
+    <input id="brainModel" placeholder="k3 / deepseek-chat / glm-4.6">
+    <label>API Key</label>
+    <input id="brainToken" type="password" placeholder="sk-...">
+    <div id="testResult"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="brainClear">恢复默认</button>
+      <button class="btn btn-ghost" id="brainTest">测试连接</button>
+      <button class="btn btn-primary" id="brainSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 自检弹窗（开发者，?dev=1 才出现入口） -->
+<div class="modal-mask" id="healthModal">
+  <div class="modal">
+    <h3>🔧 环境自检</h3>
+    <div id="healthBody">检查中…</div>
+    <div class="btn-row"><button class="btn btn-ghost" id="healthClose">关闭</button></div>
+  </div>
+</div>
+
+<script src="/static/vendor/three.r134.min.js"></script>
+<script src="/static/vendor/vanta.ripple.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const DEV = new URLSearchParams(location.search).get("dev") === "1";
+if (DEV) $("healthBtn").style.display = "";
+
+const api = async (url, opts = {}) => {
+  const r = await fetch(url, opts.body === undefined ? opts :
+    {headers: {"Content-Type": "application/json"}, ...opts,
+     body: typeof opts.body === "string" ? opts.body : JSON.stringify(opts.body)});
+  if (!r.ok) { let e; try { const d = (await r.json()).detail;
+      // FastAPI 422 的 detail 是数组（pydantic 校验错误），直接塞 Error 会变 [object Object]
+      e = Array.isArray(d) ? d.map(x => x.msg || JSON.stringify(x)).join("；") : d;
+    } catch { e = r.statusText; }
+    throw new Error(e || r.status); }
+  return r.json();
+};
+
+// ---------- 状态 ----------
+let cur = {session_id: null, prompt: "", grid: "自由", loop_based: false,
+           job_id: null, readOnly: false, need: ""};
+
+// ---------- 渲染 ----------
+function scrollBottom() { const t = $("thread"); t.scrollTop = t.scrollHeight; }
+function el(html) { const d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function addUserMsg(text) {
+  $("welcome")?.remove();
+  $("threadCol").appendChild(el(
+    `<div class="msg user"><div class="bubble">${esc(text)}</div></div>`));
+  scrollBottom();
+}
+function addStatus(text, isErr = false) {
+  $("threadCol").appendChild(el(
+    `<div class="msg status"><div class="bubble ${isErr ? "err" : ""}">${esc(text)}</div></div>`));
+  scrollBottom();
+}
+function addAgentBlock(node) {
+  $("welcome")?.remove();
+  const w = el(`<div class="msg agent"><div class="bubble"></div></div>`);
+  w.querySelector(".bubble").appendChild(node);
+  $("threadCol").appendChild(w);
+  scrollBottom();
+  return node;
+}
+
+// 简报卡（收敛：思路/风险折叠，prompt 可编辑，确认开抽）
+function draftCard(d, interactive = true) {
+  const card = el(`<div class="card">
+    <div class="card-title">📋 创作简报
+      ${d.grid ? `<span class="badge info">${esc(d.grid)}</span>` : ""}
+      ${d.loop_based ? `<span class="badge info">loop</span>` : ""}</div>
+    ${d.grid_note ? `<div class="kv" style="color:var(--warn)">⚠️ ${esc(d.grid_note)}</div>` : ""}
+    <textarea ${interactive ? "" : "readonly"}>${esc(d.prompt_en)}</textarea>
+    ${(d.rationale || d.expected_risk) ? `<details class="fold"><summary>思路与风险</summary>
+      <div class="fold-body">
+        ${d.rationale ? `<div class="kv"><b>思路</b> ${esc(d.rationale)}</div>` : ""}
+        ${d.expected_risk ? `<div class="kv"><b>风险</b> ${esc(d.expected_risk)}</div>` : ""}
+      </div></details>` : ""}
+    ${interactive ? `<div class="gen-opts">
+      格 <select id="gridSel">${d.grid_choices.map(g =>
+        `<option ${g === d.grid ? "selected" : ""}>${g}</option>`).join("")}</select>
+      抽几首 <input id="nIn" type="number" value="3" min="1" max="6">
+      起始 seed <input id="seedIn" type="number" value="4200">
+    </div>
+    <div class="btn-row"><button class="btn btn-primary" id="genBtn">🎲 确认，开始生成</button></div>` : ""}
+  </div>`);
+  if (interactive) {
+    card.querySelector("#genBtn").onclick = (ev) => {
+      ev.target.disabled = true;  // 防双击：第二次提交会被后端 409 拒且报错误导
+      ev.target.textContent = "🎲 已提交…";
+      cur.prompt = card.querySelector("textarea").value.trim();
+      cur.grid = card.querySelector("#gridSel").value;
+      startGenerate(+card.querySelector("#nIn").value || 3,
+                    +card.querySelector("#seedIn").value || 4200);
+    };
+  }
+  return card;
+}
+
+// 候选卡（播放器主角，指标一行小字）
+function candidateCard(c, interactive = true) {
+  const m = c.metrics || {};
+  const surg = c.surgery
+    ? (c.surgery.error ? `<span class="badge warn">🔧 手术失败</span>`
+      : c.surgery.after_ok ? `<span class="badge ok">🔧 尾奏已修复</span>`
+      : `<span class="badge warn">🔧 手术未过检</span>`) : "";
+  const card = el(`<div class="card">
+    <div class="card-title">🎵 候选 #${c.seed}
+      ${c.gates_ok ? `<span class="badge ok">✅ 过门槛</span>`
+                   : `<span class="badge bad">未过检</span>`}${surg}</div>
+    ${c.wav_url ? `<audio controls src="${c.wav_url}"></audio>` : `<div class="kv">音频文件缺失</div>`}
+    <div class="kv">copy%=${m.copy_pct ?? "?"} · unique=${m.unique_ratio ?? "?"} · 生成 ${c.gen_seconds ?? "?"}s
+      ${c.gates_ok ? "" : ` · <span style="color:var(--danger)">${esc(c.gates_why || "")}</span>`}</div>
+    ${interactive ? `<div class="btn-row">
+      <button class="btn btn-primary">🏆 就这首，交付</button></div>` : ""}
+  </div>`);
+  if (interactive) card.querySelector("button").onclick = (ev) => {
+    ev.target.disabled = true;  // 防双击：重复响度归一 + 转码会产出两张交付卡
+    ev.target.textContent = "🏆 交付中…";
+    pick(c.seed);
+  };
+  return card;
+}
+
+// 交付卡（命名框 → 下载文件名用户自己取）
+function deliverCard(d, defaultName = "") {
+  const p = d.probe || {};
+  const card = el(`<div class="card deliver">
+    <div class="card-title">🏆 交付 · 候选 #${d.seed}
+      ${p.overall_pass ? `<span class="badge ok">硬指标全过</span>`
+                       : `<span class="badge warn">有不合格项</span>`}</div>
+    ${d.mp3_url || d.wav_url ? `<audio controls src="${d.mp3_url || d.wav_url}"></audio>` : ""}
+    <div class="kv">响度 ${p.loudness_lufs ?? "?"} LUFS · 峰值 ${p.true_peak_dbtp ?? "?"} dBTP · 时长 ${p.duration_sec ?? "?"}s</div>
+    <div class="name-row"><span>🎵 歌名</span>
+      <input class="nameIn" value="${esc(defaultName || `候选${d.seed}`)}" maxlength="60" placeholder="给这首歌起个名字"></div>
+    <div class="btn-row">
+      ${d.mp3_url ? `<a class="btn btn-primary dl" data-ext="mp3" href="${d.mp3_url}" download>⬇ 下载 MP3</a>` : ""}
+      ${d.wav_url ? `<a class="btn btn-ghost dl" data-ext="wav" href="${d.wav_url}" download>⬇ 下载 WAV</a>` : ""}
+    </div>
+  </div>`);
+  const nameIn = card.querySelector(".nameIn");
+  const syncName = () => {
+    // 文件名非法字符归一，空名回退默认
+    const n = (nameIn.value.trim() || `候选${d.seed}`).replace(/[\/\\:*?"<>|]/g, "_");
+    card.querySelectorAll("a.dl").forEach(a => a.download = `${n}.${a.dataset.ext}`);
+  };
+  nameIn.addEventListener("input", syncName);
+  syncName();
+  return card;
+}
+
+// ---------- 流程 ----------
+async function sendNeed(need) {
+  addUserMsg(need);
+  addStatus("🧠 大脑草拟简报中…");
+  try {
+    const d = await api("/api/chat/draft", {method: "POST", body: {need}});
+    cur.session_id = d.session_id; cur.prompt = d.prompt_en;
+    cur.grid = d.grid; cur.loop_based = d.loop_based; cur.readOnly = false;
+    cur.need = need;
+    refreshSessions();
+    addAgentBlock(draftCard(d));
+  } catch (e) { addStatus("⛔ " + e.message, true); }
+}
+
+async function sendFeedback(text) {
+  addUserMsg(text);
+  addStatus("🧠 按反馈修订中…");
+  try {
+    const r = await api("/api/chat/revise", {method: "POST",
+      body: {session_id: cur.session_id, prompt: cur.prompt, feedback: text}});
+    cur.prompt = r.prompt_en;
+    addAgentBlock(draftCard({grid: cur.grid, loop_based: cur.loop_based,
+      prompt_en: r.prompt_en, rationale: "修订：" + (r.reason || ""),
+      expected_risk: "", grid_choices: ["钢琴小品","律动电子","氛围","吉他摇滚","国风","自由"]}));
+  } catch (e) { addStatus("⛔ " + e.message, true); }
+}
+
+async function startGenerate(n, seed0) {
+  addStatus(`🎲 开抽 ${n} 首…`);
+  try {
+    const {job_id} = await api("/api/chat/generate", {method: "POST",
+      body: {session_id: cur.session_id, prompt: cur.prompt, grid: cur.grid,
+             n, seed0, loop_based: cur.loop_based}});
+    cur.job_id = job_id;
+    const pw = el(`<div class="progress-wrap">
+      <div class="kv" id="pvText">排队中…</div>
+      <div class="progress-bar"><div style="width:0%"></div></div></div>`);
+    addAgentBlock(pw);
+    pollJob(job_id, pw);
+  } catch (e) { addStatus("⛔ " + e.message, true); }
+}
+
+async function pollJob(job_id, pw) {
+  const bar = pw.querySelector(".progress-bar > div");
+  const txt = pw.querySelector("#pvText");
+  const shown = new Set();
+  let fails = 0;
+  while (true) {
+    await new Promise(r => setTimeout(r, 2000));
+    if (cur.job_id !== job_id) return;  // 自检修复：切会话/新创作后旧 job 轮询即死，候选卡不许串线程
+    let j;
+    try { j = await api("/api/chat/jobs/" + job_id); fails = 0; }
+    catch {
+      if (++fails >= 5) {
+        txt.textContent = "⛔ 进度失联（服务可能重启了）——重新开抽即可";
+        txt.parentElement.style.borderColor = "var(--danger)";
+        return;
+      }
+      await new Promise(r => setTimeout(r, 3000)); continue;
+    }
+    bar.style.width = (j.done / j.total * 100) + "%";
+    txt.textContent = `⏳ ${j.message} · 已用 ${j.elapsed}s · 预计还需 ~${j.eta}s`;
+    scrollBottom();
+    for (const c of j.candidates) {
+      if (!shown.has(c.seed)) { shown.add(c.seed); addAgentBlock(candidateCard(c)); }
+    }
+    for (const err of j.errors) {
+      const k = "e" + err.seed;
+      if (!shown.has(k)) { shown.add(k); addStatus(`⛔ seed ${err.seed}：${err.error}`, true); }
+    }
+    if (j.status !== "running") {
+      bar.style.width = "100%";
+      txt.textContent = j.status === "done"
+        ? `✅ ${j.message} — 听一遍，挑一首交付` : `⛔ ${j.message}`;
+      if (j.status !== "done") txt.parentElement.style.borderColor = "var(--danger)";
+      scrollBottom();
+      break;
+    }
+  }
+}
+
+async function pick(seed) {
+  addStatus(`🏆 拍板候选 #${seed}，响度归一 + 转码中…`);
+  try {
+    const d = await api("/api/chat/pick", {method: "POST",
+      body: {session_id: cur.session_id, seed}});
+    addAgentBlock(deliverCard(d, cur.need));
+    refreshSessions();
+  } catch (e) { addStatus("⛔ " + e.message, true); }
+}
+
+// ---------- 历史 ----------
+async function refreshSessions() {
+  try {
+    const list = await api("/api/sessions");
+    $("sessionList").innerHTML = "";
+    for (const s of list) {
+      const item = el(`<div class="sess-item ${s.id === cur.session_id ? "active" : ""}">
+        ${esc(s.need || "(无题)")}
+        <div class="meta">${s.id} · ${s.n_candidates}候选${s.chosen_seed != null ? " · 🏆" : ""}</div>
+      </div>`);
+      item.onclick = () => loadHistory(s.id);
+      $("sessionList").appendChild(item);
+    }
+  } catch { /* DB 挂了侧栏静默 */ }
+}
+
+async function loadHistory(sid) {
+  cur = {session_id: sid, prompt: "", grid: "自由", loop_based: false,
+         job_id: null, readOnly: true, need: ""};
+  $("threadCol").innerHTML = "";
+  try {
+    const h = await api(`/api/chat/${sid}/history`);
+    if (!h.messages.length) { addStatus("（此会话无留痕）"); return; }
+    for (const m of h.messages) {
+      if (m.role === "user") { addUserMsg(m.text); if (m.kind === "need") cur.need = m.text; }
+      else if (m.kind === "draft" || m.kind === "revise")
+        addAgentBlock(draftCard({grid: m.grid, loop_based: false,
+          prompt_en: m.prompt_en, rationale: m.rationale || m.reason,
+          expected_risk: m.expected_risk || "", grid_choices: []}, false));
+      else if (m.kind === "candidate") addAgentBlock(candidateCard(m, false));
+      else if (m.kind === "deliver") addAgentBlock(deliverCard(m, cur.need));
+      else addStatus(m.text || "", m.kind === "error");
+    }
+    addStatus("—— 历史回放（只读）· 点「＋ 新创作」开新局 ——");
+  } catch (e) { addStatus("⛔ " + e.message, true); }
+  refreshSessions();
+}
+
+// ---------- 大脑设置 ----------
+function srcBadge(source) {
+  const cls = source === "环境变量" ? "info" : source === "未配置" ? "bad" : "ok";
+  return `<span class="badge ${cls}">${esc(source)}</span>`;
+}
+
+$("brainBtn").onclick = async () => {
+  $("brainModal").classList.add("show"); $("testResult").textContent = "";
+  try {
+    const c = await api("/api/brain");
+    $("brainCurrent").innerHTML = c.source === "未配置"
+      ? `当前生效：${srcBadge("未配置")} 还没有任何配置，填下面三项保存`
+      : `当前生效：${srcBadge(c.source)} ${esc(c.base_url || "")}<br>
+         key ${esc(c.token_masked || "")} · 模型 ${esc(c.model || "（服务端默认）")}`;
+    $("brainUrl").value = c.base_url || ""; $("brainModel").value = c.model || "";
+    $("brainToken").value = "";
+  } catch { $("brainCurrent").textContent = "当前生效：读取失败"; }
+};
+$("brainModal").onclick = (e) => { if (e.target === $("brainModal")) $("brainModal").classList.remove("show"); };
+$("brainSave").onclick = async () => {
+  try {
+    await api("/api/brain", {method: "POST", body: {
+      base_url: $("brainUrl").value, model: $("brainModel").value,
+      token: $("brainToken").value}});
+    $("brainModal").classList.remove("show");
+    addStatus("✅ 大脑配置已保存，之后的对话用新配置");
+  } catch (e) { $("testResult").textContent = "⛔ " + e.message; }
+};
+$("brainClear").onclick = async () => {
+  await api("/api/brain", {method: "DELETE"});
+  $("brainModal").classList.remove("show");
+  addStatus("已恢复默认（环境变量）");
+};
+$("brainTest").onclick = async () => {
+  $("testResult").textContent = "测试中…";
+  // 判据是 token：填了 key = 测表单；key 空 = 测当前生效配置
+  // （url 是预填的，不能算"用户输入"，否则打开弹窗直接点测试必 400）
+  const body = $("brainToken").value
+    ? {base_url: $("brainUrl").value, model: $("brainModel").value, token: $("brainToken").value}
+    : {};
+  try {
+    const r = await api("/api/brain/test", {method: "POST", body});
+    $("testResult").innerHTML = r.ok
+      ? `✅ 连接正常（${r.seconds}s）<br><span style="color:var(--faint)">测试来源：${esc(r.source)} · ${esc(r.base_url || "")}</span>`
+      : `⛔ ${esc(r.error)}<br><span style="color:var(--faint)">测试来源：${esc(r.source)} · ${esc(r.base_url || "")}</span>`;
+  } catch (e) { $("testResult").textContent = "⛔ " + e.message; }
+};
+
+// ---------- 自检（仅 ?dev=1） ----------
+$("healthBtn").onclick = async () => {
+  $("healthModal").classList.add("show");
+  $("healthBody").textContent = "检查中…";
+  try {
+    const h = await api("/api/health");
+    const row = (name, ok, note = "") =>
+      `<div class="health-row"><span>${name}</span><span>${ok ? "✅" : "⛔"} ${note}</span></div>`;
+    $("healthBody").innerHTML =
+      row("ffmpeg", h.ffmpeg) +
+      row("rubberband 滤镜", h.rubberband, h.rubberband ? "" : "（缺失自动降级 atempo）") +
+      row("libmp3lame（MP3 导出）", h.libmp3lame, h.libmp3lame ? "" : "（只出 WAV）") +
+      row("MuQ 模型三件套", h.muq_models, h.muq_models ? "" : h.muq_why) +
+      row("大脑已配置", h.brain_configured) +
+      (h.fake_engine ? `<div class="health-row"><span>引擎模式</span><span>⚠️ 打桩（合成音频）</span></div>` : "");
+  } catch (e) { $("healthBody").textContent = "⛔ " + e.message; }
+};
+$("healthClose").onclick = () => $("healthModal").classList.remove("show");
+
+// ---------- 输入 ----------
+const input = $("input");
+input.addEventListener("input", () => {
+  input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 150) + "px";
+});
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("sendBtn").click(); }
+});
+$("sendBtn").onclick = () => {
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = ""; input.style.height = "auto";
+  if (!cur.session_id || cur.readOnly) sendNeed(text);
+  else sendFeedback(text);
+};
+$("newChat").onclick = () => {
+  cur = {session_id: null, prompt: "", grid: "自由", loop_based: false,
+         job_id: null, readOnly: false, need: ""};
+  $("threadCol").innerHTML = `<div id="welcome">
+    <h1>说一句话，还你一首歌</h1>
+    <p>95 秒原创纯音乐 · 机器评审团初筛 · 你拍板才交付</p></div>`;
+  input.focus(); refreshSessions();
+};
+document.querySelectorAll(".ex-card").forEach(c =>
+  c.onclick = () => { input.value = c.dataset.say; $("sendBtn").click(); });
+
+// ---------- 音律背景（Vanta RIPPLE 水波纹 · MIT · github.com/tengbao/vanta）----------
+// 2026-08-10 全换：GitHub 搬 Vanta（6870 star, MIT）。本地 vendor，无 CDN 离线可跑；
+// WebAudio 能量联动振幅/波速。默认背景是浅灰 0xF6F2F6，必须换深色！
+let __vanta = null;
+(function vantaBg() {
+  if (typeof VANTA === "undefined" || !VANTA.RIPPLE) return;  // vendor 缺失静默降级
+  __vanta = VANTA.RIPPLE({
+    el: "#vantaBg",
+    mouseControls: true, touchControls: true,
+    color1: 0xa8dcf2,            // 浅蓝水面（可爱风）
+    color2: 0xffc9e3,            // 涟漪高光：樱花粉
+    backgroundColor: 0xfdf3f7,   // 与 --bg 奶粉白一致
+    amplitudeFactor: 1.2,
+    ringFactor: 3,
+    rotationFactor: 0,         // 默认 0.1 会把涟漪拧成螺旋，同心环必须 0
+    speed: 0.4                   // 用户口味：慢（默认 1 太急）
+  });
+
+  // WebAudio 能量：播放时浪高波快，空闲回落（沿用原 bgfx 的接线方式）
+  let ac = null, analyser = null, fd = null, playing = 0;
+  const hooked = new WeakMap();
+  document.addEventListener("play", (e) => {
+    const a = e.target;
+    if (!(a instanceof HTMLAudioElement)) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+      if (!hooked.has(a)) {
+        const src = ac.createMediaElementSource(a);
+        const an = ac.createAnalyser();
+        an.fftSize = 512; an.smoothingTimeConstant = .8;
+        src.connect(an); an.connect(ac.destination);
+        hooked.set(a, an);
+      }
+      analyser = hooked.get(a);
+      fd = fd || new Uint8Array(analyser.frequencyBinCount);
+      playing++;
+    } catch { /* 音频图挂了背景照样浪 */ }
+  }, true);
+  const stop = () => { playing = Math.max(0, playing - 1); };
+  document.addEventListener("pause", stop, true);
+  document.addEventListener("ended", stop, true);
+
+  let lastSet = 0;  // 240ms 节流，别每帧 setOptions
+  (function drive(ts) {
+    requestAnimationFrame(drive);
+    if (!__vanta || ts - lastSet < 240) return;
+    lastSet = ts;
+    let energy = 0;
+    if (playing > 0 && analyser) {
+      analyser.getByteFrequencyData(fd);
+      let sum = 0;
+      for (let i = 0; i < fd.length * .7; i++) sum += fd[i];
+      energy = sum / (fd.length * .7) / 255;  // 0..1 频谱能量
+    }
+    __vanta.setOptions({
+      amplitudeFactor: 1.2 + energy * 1.8,  // 播放时涟漪振幅拉高
+      speed: 0.4 + energy * 0.6             // 播放时波速加快，空闲落回慢档
+    });
+  })(0);
+})();
+
+refreshSessions();
+input.focus();
+
+</script>
+</body>
+</html>

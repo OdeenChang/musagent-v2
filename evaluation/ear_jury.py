@@ -93,10 +93,12 @@ def hf_energy(y: np.ndarray, sr: int) -> dict:
         hi = sp[freqs >= HF_CUTOFF_HZ].sum()
         tot = sp.sum()
         ratios.append(float(hi / tot) if tot > 0 else 0.0)
-    # 全局
+    # 全局（2026-08-09 后端复审 #16：静音输入 tot=0 除零出 NaN，decision_log
+    # 写入非法 JSON 字面量——与分段同款防护）
     sp = np.abs(np.fft.rfft(mono * np.hanning(len(mono)))) ** 2
     freqs = np.fft.rfftfreq(len(mono), 1 / sr)
-    g = float(sp[freqs >= HF_CUTOFF_HZ].sum() / sp.sum())
+    tot_g = sp.sum()
+    g = float(sp[freqs >= HF_CUTOFF_HZ].sum() / tot_g) if tot_g > 0 else 0.0
     return {"global": round(g, 5),
             "segments": [round(r, 5) for r in ratios],
             "seg_min": round(min(ratios), 5) if ratios else None,
