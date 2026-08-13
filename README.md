@@ -4,9 +4,9 @@
 
 参赛赛道：AIGC 技术赛道 · 音乐大模型子赛道
 参赛方向：方向一 · 研发 AI 智能体工具
-版本：v2.0 · 2026-08-02（v1 提案见旧仓库档案，重新立项依据见 [docs/立项书-v2.0.md](docs/立项书-v2.0.md)）
+版本：v2.0 · 2026-08-02（Wave 2 提交口径 2026-08-13 刷新；v1 提案见旧仓库档案，重新立项依据见 [docs/立项书-v2.0.md](docs/立项书-v2.0.md)）
 
-> 文档导航：**上手使用 [QUICKSTART.md](QUICKSTART.md)** ｜ 领域语言唯一事实源 [CONTEXT.md](CONTEXT.md) ｜ 决策记录 [docs/adr/](docs/adr/) ｜ 进度快照 [docs/进度快照-2026-08-02.md](docs/进度快照-2026-08-02.md) ｜ v1→v2 进步史 [docs/v1-v2-进步史.md](docs/v1-v2-进步史.md) ｜ 原创性自证 [outputs/submission-pack/原创性自证报告.md](outputs/submission-pack/原创性自证报告.md)
+> 文档导航：**上手使用 [QUICKSTART.md](QUICKSTART.md)** ｜ 领域语言唯一事实源 [CONTEXT.md](CONTEXT.md) ｜ 决策记录 [docs/adr/](docs/adr/) ｜ 进度快照 [docs/进度快照-2026-08-02.md](docs/进度快照-2026-08-02.md) ｜ v1→v2 进步史 [docs/v1-v2-进步史.md](docs/v1-v2-进步史.md) ｜ 原创性自证（双层查重零疑似，报告在 B 机 `outputs/submission-pack/`，未入库）
 
 ---
 
@@ -22,8 +22,9 @@
 | 工具集 | `musagent/tools/` + `musagent/engines/`（契约隔离，换引擎不动管线） | ✅ |
 | 流程图 | 3.1 系统架构 / 3.2 核心业务流程 | ✅ |
 | 逐轮迭代计划 | [docs/adr/](docs/adr/) 十条 ADR + 各轮听判记录（决策留痕即迭代史） | ✅ |
-| 演示证据 | 20 首定格成品 + 盲听 83% + 双层原创性查重（[提交包](outputs/submission-pack/)） | ✅ |
-| 对话式交互界面 | ✅ FR7 已交付（`musagent/ui/app.py`）；FR9 展示页见 [showcase/index.html](showcase/index.html) | 剩 FR8 |
+| 演示证据 | 同题盲测 6 卡 81.7%（剔低辨别力卡 88%，[结果档案](docs/m2-同题盲测结果.md)）+ 大脑决策留痕直出（[showcase/index.html](showcase/index.html)）；20 首定格成品与提交包在 B 机 `outputs/`（音频体积原因未入库，可按赛事要求补传） | ✅ |
+| M1 端到端成功率 ≥70%（20 条全量） | M1 收官批次 **20/20 端到端打通**（2026-07-28）；20 场景定格五格全满贯、人评 83–90（[进度快照](docs/进度快照-2026-08-02.md)） | ✅ 已达成 |
+| 对话式交互界面 | ✅ 全交付：对话式网页「音乐工坊」（`web_api/` :8000 + 管理台 :8010，N 抽+用户拍板流程）· Gradio 版（`musagent/ui/app.py` :7860）· 物料包（`musagent/tools/release_pack.py`）· 展示页（[showcase/index.html](showcase/index.html)） | ✅ |
 
 ## 一、项目概述
 
