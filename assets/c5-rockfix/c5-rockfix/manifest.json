@@ -1,0 +1,83 @@
+{
+  "engine": "ACE-Step @ 5080laptop（offload关/compile关）",
+  "duration_sec": 95,
+  "note": "C5 摇滚格纠偏：C4-D 配方 + BPM/音色锚点",
+  "items": [
+    {
+      "group": "D",
+      "id": 13,
+      "scene": "公路夜奔",
+      "seed": 4213,
+      "prompt": "instrumental classic rock, blues-based, driving electric guitar, vintage 70s rock tone, fuzz lead, energetic drums, 120 bpm",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c5-rockfix\\D13_公路夜奔_s4213.wav",
+      "duration_sec": 95,
+      "gen_seconds": 26.23,
+      "wall_seconds": 37.7,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.4205,
+        "hard_cuts": 0,
+        "max_z": 2.88,
+        "unique_material_ratio": 0.0099,
+        "best_lag_sec": 5.1
+      }
+    },
+    {
+      "group": "D",
+      "id": 14,
+      "scene": "老城酒吧",
+      "seed": 4214,
+      "prompt": "instrumental blues rock, slow 65 bpm, smoky late night bar jam, wah guitar, laid-back shuffle groove, relaxed",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c5-rockfix\\D14_老城酒吧_s4214.wav",
+      "duration_sec": 95,
+      "gen_seconds": 26.33,
+      "wall_seconds": 38.1,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.4065,
+        "hard_cuts": 0,
+        "max_z": 3.0,
+        "unique_material_ratio": 0.0571,
+        "best_lag_sec": 18.0
+      }
+    },
+    {
+      "group": "D",
+      "id": 15,
+      "scene": "逆光登台",
+      "seed": 4215,
+      "prompt": "instrumental rock anthem, mid-tempo 100 bpm, soaring electric guitar solo, triumphant, big finale",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c5-rockfix\\D15_逆光登台_s4215.wav",
+      "duration_sec": 95,
+      "gen_seconds": 26.74,
+      "wall_seconds": 38.0,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.3407,
+        "hard_cuts": 0,
+        "max_z": 4.6,
+        "unique_material_ratio": 0.0418,
+        "best_lag_sec": 4.9
+      }
+    },
+    {
+      "group": "D",
+      "id": 16,
+      "scene": "天台烟花",
+      "seed": 4216,
+      "prompt": "instrumental guitar rock, slow 70 bpm, warm analog tube amp tone, emotional farewell, wistful soaring lead, bittersweet",
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c5-rockfix\\D16_天台烟花_s4216.wav",
+      "duration_sec": 95,
+      "gen_seconds": 27.47,
+      "wall_seconds": 39.8,
+      "duration": 94.92,
+      "structure_metrics": {
+        "copy_pct": 0.1617,
+        "hard_cuts": 0,
+        "max_z": 2.86,
+        "unique_material_ratio": 0.1044,
+        "best_lag_sec": 4.1
+      }
+    }
+  ]
+}

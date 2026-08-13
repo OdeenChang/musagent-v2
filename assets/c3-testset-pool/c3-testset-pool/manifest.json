@@ -1,0 +1,388 @@
+{
+  "items": [
+    {
+      "grid": "01_钢琴小品",
+      "variant_id": "t1",
+      "prompt": "solo piano, flowing arpeggios like ocean waves, majestic farewell, melancholic neoclassical",
+      "seed": 4201,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\01_钢琴小品\\t1_s4201.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.67,
+      "wall_seconds": 36.1,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.3395,
+        "hard_cuts": 0,
+        "max_z": 3.37,
+        "unique_material_ratio": 0.2686,
+        "best_lag_sec": 8.3
+      }
+    },
+    {
+      "grid": "02_钢琴小品",
+      "variant_id": "t1",
+      "prompt": "warm nostalgic solo piano, gentle melody, fond memories, soft and tender",
+      "seed": 4202,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\02_钢琴小品\\t1_s4202.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.89,
+      "wall_seconds": 34.8,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.0785,
+        "hard_cuts": 0,
+        "max_z": 3.17,
+        "unique_material_ratio": 0.3936,
+        "best_lag_sec": 14.9
+      }
+    },
+    {
+      "grid": "03_钢琴小品",
+      "variant_id": "t1",
+      "prompt": "minor key solo piano, bittersweet, familiar yet sorrowful, gentle melancholy",
+      "seed": 4203,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\03_钢琴小品\\t1_s4203.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.7,
+      "wall_seconds": 36.1,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.328,
+        "hard_cuts": 0,
+        "max_z": 3.82,
+        "unique_material_ratio": 0.0866,
+        "best_lag_sec": 8.3
+      }
+    },
+    {
+      "grid": "04_钢琴小品",
+      "variant_id": "t1",
+      "prompt": "solo grand piano, piano only, neoclassical piano etude, rapid turbulent arpeggios, minor key, intense anger and surging passion, no other instruments",
+      "seed": 4204,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\04_钢琴小品\\t1_s4204.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.74,
+      "wall_seconds": 34.6,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.2324,
+        "hard_cuts": 0,
+        "max_z": 2.29,
+        "unique_material_ratio": 0.1743,
+        "best_lag_sec": 4.4
+      }
+    },
+    {
+      "grid": "05_律动电子",
+      "variant_id": "t1",
+      "prompt": "organic percussion groove, funky bassline, tropical market vibe, playful world funk instrumental",
+      "seed": 4205,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\05_律动电子\\t1_s4205.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.75,
+      "wall_seconds": 35.3,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.4748,
+        "hard_cuts": 0,
+        "max_z": 3.17,
+        "unique_material_ratio": 0.0888,
+        "best_lag_sec": 4.0
+      }
+    },
+    {
+      "grid": "06_律动电子",
+      "variant_id": "t1",
+      "prompt": "bright upbeat groove, city pop instrumental, coastal drive, funky guitar and bass",
+      "seed": 4206,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\06_律动电子\\t1_s4206.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.72,
+      "wall_seconds": 34.5,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.0742,
+        "hard_cuts": 0,
+        "max_z": 2.46,
+        "unique_material_ratio": 0.1919,
+        "best_lag_sec": 10.3
+      }
+    },
+    {
+      "grid": "07_律动电子",
+      "variant_id": "t1",
+      "prompt": "laid-back funk bass groove, lazy weekend cafe, mellow instrumental funk",
+      "seed": 4207,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\07_律动电子\\t1_s4207.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.84,
+      "wall_seconds": 34.9,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.7423,
+        "hard_cuts": 0,
+        "max_z": 3.05,
+        "unique_material_ratio": 0.0241,
+        "best_lag_sec": 7.9
+      },
+      "flag": true
+    },
+    {
+      "grid": "08_律动电子",
+      "variant_id": "t1",
+      "prompt": "filter disco, french house, funky bassline, midnight disco groove, four on the floor",
+      "seed": 4208,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\08_律动电子\\t1_s4208.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.74,
+      "wall_seconds": 35.1,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.6754,
+        "hard_cuts": 0,
+        "max_z": 4.06,
+        "unique_material_ratio": 0.0461,
+        "best_lag_sec": 7.4
+      },
+      "flag": true
+    },
+    {
+      "grid": "09_氛围",
+      "variant_id": "t1",
+      "prompt": "ambient, weightless floating, slow evolving pads, space atmosphere, beatless",
+      "seed": 4209,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\09_氛围\\t1_s4209.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.83,
+      "wall_seconds": 36.6,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.3809,
+        "hard_cuts": 0,
+        "max_z": 1.52,
+        "unique_material_ratio": 0.0647,
+        "best_lag_sec": 4.1
+      }
+    },
+    {
+      "grid": "10_氛围",
+      "variant_id": "t1",
+      "prompt": "quiet ambient, late night introspection, sparse textures, sleeping city hum",
+      "seed": 4210,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\10_氛围\\t1_s4210.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.79,
+      "wall_seconds": 34.6,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.3598,
+        "hard_cuts": 0,
+        "max_z": 2.08,
+        "unique_material_ratio": 0.1469,
+        "best_lag_sec": 10.7
+      }
+    },
+    {
+      "grid": "11_氛围",
+      "variant_id": "t1",
+      "prompt": "ambient soundscape, misty forest, breathing world, soft natural textures, beatless",
+      "seed": 4211,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\11_氛围\\t1_s4211.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.75,
+      "wall_seconds": 34.6,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.1656,
+        "hard_cuts": 0,
+        "max_z": 3.62,
+        "unique_material_ratio": 0.1228,
+        "best_lag_sec": 4.0
+      }
+    },
+    {
+      "grid": "12_氛围",
+      "variant_id": "t1",
+      "prompt": "deep ambient, slowly growing, primordial underwater, Brian Eno generative style",
+      "seed": 4212,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\12_氛围\\t1_s4212.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.76,
+      "wall_seconds": 35.4,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.512,
+        "hard_cuts": 0,
+        "max_z": 3.79,
+        "unique_material_ratio": 0.0351,
+        "best_lag_sec": 7.7
+      },
+      "flag": true
+    },
+    {
+      "grid": "13_盯鞋",
+      "variant_id": "t1",
+      "prompt": "instrumental shoegaze, wall of sound guitars, slow oceanic descent, dreamy reverb",
+      "seed": 4213,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\13_盯鞋\\t1_s4213.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.73,
+      "wall_seconds": 35.6,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.3128,
+        "hard_cuts": 0,
+        "max_z": 3.79,
+        "unique_material_ratio": 0.2829,
+        "best_lag_sec": 27.1
+      }
+    },
+    {
+      "grid": "14_盯鞋",
+      "variant_id": "t1",
+      "prompt": "instrumental shoegaze, lo-fi static texture, nostalgic blurry wall of guitars",
+      "seed": 4214,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\14_盯鞋\\t1_s4214.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.77,
+      "wall_seconds": 35.3,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.243,
+        "hard_cuts": 0,
+        "max_z": 3.61,
+        "unique_material_ratio": 0.1239,
+        "best_lag_sec": 13.3
+      }
+    },
+    {
+      "grid": "15_盯鞋",
+      "variant_id": "t1",
+      "prompt": "instrumental shoegaze, driving night ride, lonely but soaring guitar wall",
+      "seed": 4215,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\15_盯鞋\\t1_s4215.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.69,
+      "wall_seconds": 34.4,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.6507,
+        "hard_cuts": 0,
+        "max_z": 5.16,
+        "unique_material_ratio": 0.057,
+        "best_lag_sec": 9.6
+      },
+      "flag": true
+    },
+    {
+      "grid": "16_盯鞋",
+      "variant_id": "t1",
+      "prompt": "instrumental shoegaze, distant fireworks, roar fading into emptiness, wistful reverb",
+      "seed": 4216,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\16_盯鞋\\t1_s4216.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.79,
+      "wall_seconds": 34.9,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.3139,
+        "hard_cuts": 0,
+        "max_z": 2.08,
+        "unique_material_ratio": 0.2061,
+        "best_lag_sec": 4.4
+      }
+    },
+    {
+      "grid": "17_国风",
+      "variant_id": "t1",
+      "prompt": "Chinese traditional instrumental, guzheng and dizi flute, misty Jiangnan, pentatonic gentle longing",
+      "seed": 4217,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\17_国风\\t1_s4217.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.74,
+      "wall_seconds": 35.2,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.0378,
+        "hard_cuts": 0,
+        "max_z": 3.03,
+        "unique_material_ratio": 0.2215,
+        "best_lag_sec": 10.5
+      }
+    },
+    {
+      "grid": "18_国风",
+      "variant_id": "t1",
+      "prompt": "festive Chinese instrumental, lively percussion, Chinese New Year celebration, joyful folk melody",
+      "seed": 4218,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\18_国风\\t1_s4218.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.72,
+      "wall_seconds": 35.4,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.4316,
+        "hard_cuts": 0,
+        "max_z": 5.04,
+        "unique_material_ratio": 0.0932,
+        "best_lag_sec": 4.6
+      }
+    },
+    {
+      "grid": "19_国风",
+      "variant_id": "t1",
+      "prompt": "zen Chinese instrumental, temple bell, guqin and xiao flute, meditative mountain mist",
+      "seed": 4219,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\19_国风\\t1_s4219.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.76,
+      "wall_seconds": 35.0,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.191,
+        "hard_cuts": 0,
+        "max_z": 3.96,
+        "unique_material_ratio": 0.1875,
+        "best_lag_sec": 4.1
+      }
+    },
+    {
+      "grid": "20_国风",
+      "variant_id": "t1",
+      "prompt": "Chinese folk instrumental, caravan bells, vast mountains, resilient journey, pentatonic",
+      "seed": 4220,
+      "wav_path": "D:\\qquser\\musagent-v2\\outputs\\c3-testset-pool\\20_国风\\t1_s4220.wav",
+      "tag": null,
+      "chunked": true,
+      "gen_seconds": 9.76,
+      "wall_seconds": 35.3,
+      "duration": 95.11,
+      "structure_metrics": {
+        "copy_pct": 0.0908,
+        "hard_cuts": 0,
+        "max_z": 3.38,
+        "unique_material_ratio": 0.2029,
+        "best_lag_sec": 10.4
+      }
+    }
+  ]
+}

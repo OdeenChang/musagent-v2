@@ -1,0 +1,44 @@
+{
+  "task": "C1 风格×prompt 配方库扫描",
+  "designed_at": "2026-07-28",
+  "design_principles": [
+    "英文、稀疏（≤12 内容词），纹理/织体词优先，禁止抽象情绪长句",
+    "有主奏乐器的格：乐器约束放最前 + 显式排他（X only, no other instruments）",
+    "4 变体控制变量：v1 基准 / v2 换织体词 / v3 换制作词 / v4 换节奏词",
+    "国风主奏乐器必须点名；盯鞋必须含 wall of sound/distorted guitars",
+    "国风格签名允许西洋垫底，故不做全乐器排他，只点名主奏"
+  ],
+  "seeds": [4201, 4202],
+  "grids": {
+    "钢琴小品": {
+      "v1": {"role": "基准", "prompt": "solo piano, piano only, flowing arpeggios, gentle melody, no other instruments"},
+      "v2": {"role": "换织体词", "prompt": "solo piano, piano only, sparse broken chords, delicate touch, no other instruments"},
+      "v3": {"role": "换制作词", "prompt": "solo piano, piano only, warm tape saturation, soft reverb, no other instruments"},
+      "v4": {"role": "换节奏词", "prompt": "solo piano, piano only, lilting waltz rhythm, triple meter, no other instruments"}
+    },
+    "律动电子": {
+      "v1": {"role": "基准", "prompt": "funky bassline, organic percussion groove, four on the floor, playful"},
+      "v2": {"role": "换织体词", "prompt": "funky bassline, crisp hi-hats, tight syncopated groove, dry mix"},
+      "v3": {"role": "换制作词", "prompt": "funky bassline, lo-fi house groove, dusty drums, filtered chords, tape hiss"},
+      "v4": {"role": "换节奏词", "prompt": "funky bassline, half-time shuffle, swung percussion groove, laid-back bounce"}
+    },
+    "氛围": {
+      "v1": {"role": "基准", "prompt": "ambient, slow evolving pads, beatless, weightless floating, soft textures"},
+      "v2": {"role": "换织体词", "prompt": "ambient, granular shimmer, airy drones, beatless, sparse textures"},
+      "v3": {"role": "换制作词", "prompt": "ambient, warm tape loops, heavy reverb, muffled pads, beatless"},
+      "v4": {"role": "换节奏词", "prompt": "ambient, slow pulsing drone, gentle rhythmic throb, deep pads, beatless"}
+    },
+    "盯鞋": {
+      "v1": {"role": "基准", "prompt": "instrumental shoegaze, wall of sound, distorted guitars, dreamy reverb, slow"},
+      "v2": {"role": "换织体词", "prompt": "instrumental shoegaze, wall of sound, distorted guitars, fuzzy haze, blurred drones"},
+      "v3": {"role": "换制作词", "prompt": "instrumental shoegaze, wall of sound, distorted guitars, lo-fi static, tape warble"},
+      "v4": {"role": "换节奏词", "prompt": "instrumental shoegaze, wall of sound, distorted guitars, driving drums, fast"}
+    },
+    "国风": {
+      "v1": {"role": "基准", "prompt": "guzheng lead, chinese traditional instrumental, pentatonic melody, gentle dizi"},
+      "v2": {"role": "换织体词", "prompt": "guzheng lead, flowing pentatonic arpeggios, airy xiao flute, sparse"},
+      "v3": {"role": "换制作词", "prompt": "guzheng lead, pentatonic melody, wide hall reverb, dizi flute, warm"},
+      "v4": {"role": "换节奏词", "prompt": "guzheng lead, lively pentatonic melody, festive chinese percussion, upbeat"}
+    }
+  }
+}

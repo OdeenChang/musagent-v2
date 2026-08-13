@@ -1,0 +1,142 @@
+{
+  "1": {
+    "seed": 4201,
+    "prompt_zh": "雨夜便利店里的孤独感，慢一点的中文流行歌",
+    "prompt_en_naive": "a slow Chinese pop song, lonely feeling in a convenience store on a rainy night",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "2": {
+    "seed": 4202,
+    "prompt_zh": "夏天海边初恋的感觉，甜甜的中文流行",
+    "prompt_en_naive": "sweet Chinese pop, first love feeling at the seaside in summer",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "3": {
+    "seed": 4203,
+    "prompt_zh": "大学毕业季，和室友告别的不舍与祝福",
+    "prompt_en_naive": "college graduation season, saying goodbye to roommates, reluctant and blessing",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "4": {
+    "seed": 4204,
+    "prompt_zh": "加班到深夜给自己打气的歌，温暖不丧",
+    "prompt_en_naive": "a warm encouraging song for working overtime late at night, not sad",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "5": {
+    "seed": 4205,
+    "prompt_zh": "仗剑走天涯的江湖豪情，要有戏腔",
+    "prompt_en_naive": "heroic swordsman Jianghu spirit, wandering the world, with Chinese opera style",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "6": {
+    "seed": 4206,
+    "prompt_zh": "烟雨江南的婉约思念，古筝和笛子",
+    "prompt_en_naive": "misty rain Jiangnan, graceful longing, guzheng and dizi flute",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "7": {
+    "seed": 4207,
+    "prompt_zh": "春节全家团圆的喜庆歌，热闹有年味",
+    "prompt_en_naive": "festive Chinese New Year family reunion song, lively and bustling",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "8": {
+    "seed": 4208,
+    "prompt_zh": "大漠边塞的苍凉与乡愁",
+    "prompt_en_naive": "vast desert frontier, desolate and homesick",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "9": {
+    "seed": 4209,
+    "prompt_zh": "赛博朋克城市午夜飙车，合成器浪潮",
+    "prompt_en_naive": "cyberpunk city midnight racing, synthwave",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "10": {
+    "seed": 4210,
+    "prompt_zh": "音乐节现场万人蹦迪，EDM 大 drop",
+    "prompt_en_naive": "music festival with ten thousand people dancing, big EDM drop",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "11": {
+    "seed": 4211,
+    "prompt_zh": "漂浮在太空里的失重感，氛围电子",
+    "prompt_en_naive": "floating weightless in space, ambient electronic",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "12": {
+    "seed": 4212,
+    "prompt_zh": "健身房跑步机上越跑越燃，高 BPM",
+    "prompt_en_naive": "running on a gym treadmill, more and more fired up, high BPM",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "13": {
+    "seed": 4213,
+    "prompt_zh": "00 后整顿职场的态度，trap beat",
+    "prompt_en_naive": "Gen Z attitude fixing the workplace, trap beat",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "14": {
+    "seed": 4214,
+    "prompt_zh": "和发小多年后再聚的兄弟情义，boom bap",
+    "prompt_en_naive": "childhood friends reuniting after years, brotherhood, boom bap",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "15": {
+    "seed": 4215,
+    "prompt_zh": "凌晨三点睡不着的 emo 说唱，lofi",
+    "prompt_en_naive": "3 AM cannot sleep, emo rap, lofi",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "16": {
+    "seed": 4216,
+    "prompt_zh": "唱给老家县城的歌，方言感的旋律说唱",
+    "prompt_en_naive": "a song for my small hometown county, dialect-flavored melodic rap",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "17": {
+    "seed": 4217,
+    "prompt_zh": "80 年代东京都市夜驾，霓虹和海岸线",
+    "prompt_en_naive": "80s Tokyo city night drive, neon lights and coastline",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "18": {
+    "seed": 4218,
+    "prompt_zh": "周末午后咖啡馆的慵懒，funk 贝斯",
+    "prompt_en_naive": "lazy weekend afternoon in a coffee shop, funk bass",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "19": {
+    "seed": 4219,
+    "prompt_zh": "在老迪斯科舞厅失恋，复古合成器",
+    "prompt_en_naive": "heartbroken in an old disco hall, retro synthesizers",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  },
+  "20": {
+    "seed": 4220,
+    "prompt_zh": "开着敞篷车沿海公路度假，轻松明亮",
+    "prompt_en_naive": "driving a convertible on a coastal highway on vacation, relaxed and bright",
+    "duration_sec": 95.0,
+    "note": "2026-07-31 v2：朴素英文直译裸跑单发，零筛选"
+  }
+}

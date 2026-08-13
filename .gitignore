@@ -1,11 +1,24 @@
-# 音频样例不入库（报告与脚本入库）
+# 音频与大文件不入 git
+outputs/
 *.wav
 *.mp3
 *.flac
-*.m4a
-__pycache__/
-.DS_Store
+assets/baseline-wavs/t3/*.wav
 
-# 前端工程（web/showcase）：依赖与构建产物不入库，源码与 lockfile 入库
-node_modules/
-dist/
+# 模型权重与第三方源码
+assets/models/
+vendor/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# SQLite 运行时库（web_api/admin_api 双轨制镜像，2026-08-10 合入）
+*.db
+*.db-wal
+*.db-shm
+assets/reference-tracks/
+assets/baseline-wavs/t3-95s/*.wav
+assets/baseline-wavs/t3-95s-en/*.wav
+assets/baseline-wavs/t3-95s-en-sametheme/*.wav

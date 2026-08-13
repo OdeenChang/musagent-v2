@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang=zh><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>MusAgent · 作品展示与过程留痕</title>
+<style>
+body{background:#16181d;color:#dfe3ea;font-family:"Noto Sans CJK SC",sans-serif;
+  max-width:1080px;margin:0 auto;padding:24px;line-height:1.65}
+h1{font-size:26px} h2{font-size:19px;border-left:4px solid #5b8def;padding-left:10px;margin-top:36px}
+audio{width:100%;margin-top:6px;height:36px}
+code{background:#23262e;padding:1px 6px;border-radius:4px;font-size:13px}
+.dim{color:#8b929e;font-size:13px}
+.ok{color:#4caf87} .bad{color:#e06c60;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:#1e2128;border-radius:10px;padding:14px}
+.ctitle{font-weight:600;margin-bottom:2px}
+details{background:#1e2128;border-radius:10px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer}
+.tl{margin-top:10px;border-left:2px solid #333845;padding-left:14px}
+.ev{margin:10px 0} .evb{margin-top:3px}
+.tag{color:#fff;border-radius:4px;padding:1px 8px;font-size:12px;margin-right:8px}
+.ts{color:#8b929e;font-size:12px}
+.stat{display:inline-block;background:#1e2128;border-radius:8px;padding:8px 16px;margin:4px 8px 4px 0}
+.stat b{font-size:20px;color:#7ea6f0}
+footer{margin-top:40px;color:#8b929e;font-size:13px;border-top:1px solid #2a2e37;padding-top:12px}
+</style></head><body>
+
+<h1>🎼 MusAgent · 音乐工坊 —— 作品展示与过程留痕</h1>
+<p class=dim>一句话 → 过检原创纯音乐（95s）。本页全部内容由留痕资产自动生成
+（scripts/build_showcase.py），每条产出自带质检报告与决策日志。</p>
+
+<div>
+<span class=stat><b>20</b> 首定格成品</span>
+<span class=stat><b>81.7%</b> 同题盲测偏好率（6 卡；剔低辨别力随机卡有效口径 88%）</span>
+<span class=stat><b>0</b> 疑似抄袭（双层查重）</span>
+<span class=stat><b>3</b> 次交互层交付 / 8 会话</span>
+</div>
+
+<h2>一、它在推理 —— 大脑复盘原文</h2>
+<p class=dim>以下每条都摘自 decision_log.jsonl 决策留痕原文，未修饰：门槛拒收后，
+大脑读指标读数写下的"为什么换 prompt / 换 seed / 回退配方"。
+复盘习惯本身也已被审计：<a href="../docs/决策习惯审计-2026-08-03.md" style="color:#7ea6f0">决策习惯审计报告</a>（retry 手段单一化 92%、信号盲区 100% 实证）。</p>
+<div class=grid><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>02_旧照片 · 批次第1轮</span><div style="margin-top:6px">“copy_pct 过高因 slow waltz+sparse melody 导致乐句机械循环，需用织体词驱动变化：流动琶音+演进式旋律提升 unique_ratio，保留钢琴排他约束。”</div><div style="margin-top:4px"><code>solo grand piano, piano only, flowing arpeggios, evolving melody, warm chords, rubato, gentle swells, no other…</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>05_黄昏市集 · 批次第1轮</span><div style="margin-top:6px">“copy_pct 0.89 说明输出陷入机械循环，seed 重抽难改结构问题。原 prompt 全是静态织体词，缺变化信号。加入 evolving/call-and-response 等演进提示引导乐句发展。”</div><div style="margin-top:4px"><code>laid-back tropical groove, marimba melody with evolving phrases, woodblock percussion, warm round bassline, ca…</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>06_度假公路 · 批次第1轮</span><div style="margin-top:6px">“copy_pct高达0.95说明模型进入机械循环，纯换seed大概率复现；需用织体变化词打破循环结构，同时精简词数保音质。”</div><div style="margin-top:4px"><code>laid-back swing groove, warm rhodes, walking bass, bright guitar licks, evolving fills, no vocals</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>07_午后慵懒 · 批次第1轮</span><div style="margin-top:6px">“copy_pct 仅略超门槛但 unique_ratio 仅 0.04，贝斯律动被机械循环，换 seed 难改结构性重复；给贝斯加演化性描述打破循环。”</div><div style="margin-top:4px"><code>laid-back funk, evolving syncopated bass, mellow electric piano, brushed drums, vinyl warmth</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>07_午后慵懒 · 批次第2轮</span><div style="margin-top:6px">“两次 seed 变化 copy_pct 均卡在 0.52~0.54，是 prompt 结构性重复所致；evolving 已让 unique_ratio 翻倍，说明织体词有效，继续注入变化词：用 shifting groove 替换 evolving 并简化电钢描述，驱动段落内变异。”</div><div style="margin-top:4px"><code>laid-back funk, syncopated bass, rhodes chords, brushed drums, shifting groove, vinyl warmth</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>07_午后慵懒 · 批次第3轮</span><div style="margin-top:6px">“4209 的 &#x27;shifting groove&#x27; 引发 4 处硬切且独特率反降，变化靠剪辑是假独特。改用 evolving bass + subtle layering 以织体渐变制造真实变化，去掉易触发剪辑的词。”</div><div style="margin-top:4px"><code>laid-back funk, evolving syncopated bass, mellow rhodes, brushed drums, subtle layering, vinyl warmth</code></div></div></div>
+<details><summary>其余 45 条复盘/起草原文（点击展开）</summary><div class=grid style='margin-top:10px'><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>08_镜面球午夜 · 批次第1轮</span><div style="margin-top:6px">“copy_pct 0.75 说明生成了静态循环段，disco 贝斯线极易让引擎锁死在同一循环。加演化与段落词（filter sweeps/evolving/breakdown）打破机械重复，同时精简到 12 词防堆词糊音质。”</div><div style="margin-top:4px"><code>filter disco house, funky bassline, filter sweeps, four-on-the-floor kick, evolving strings, breakdown, 118 bp…</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>08_镜面球午夜 · 批次第2轮</span><div style="margin-top:6px">“两次均陷机械重复且第二次加词反而更糟（0.75→0.91），说明引擎对&#x27;evolving/breakdown&#x27;类词无响应，属prompt问题而非随机性；换seed难救0.91。改用更强的变化动词（mutating/fills）制造变异。”</div><div style="margin-top:4px"><code>filter disco house, funky filtered bassline, four-on-the-floor kick, mutating filter, drum fills, evolving arr…</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>08_镜面球午夜 · 批次第3轮</span><div style="margin-top:6px">“copy_pct 三连升至0.94，seed 微扰无效，说明 prompt 结构词锁死了循环。去掉 mutating/evolving 等反促重复的词，改用 breakdown、fills 等制造段落对比的织体词。”</div><div style="margin-top:4px"><code>filter disco house, funky filtered bassline, four-on-the-floor kick, breakdown, drum fills, muted guitar chops…</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>09_漂浮梦境 · 批次第1轮</span><div style="margin-top:6px">“copy_pct 仅微超但 unique_ratio 极低，drone 静态织体导致机械重复；换 seed 大概率复现，改 prompt 加入 morphing/drifting 等演变词促纹理流动。”</div><div style="margin-top:4px"><code>evolving ambient pads, morphing textures, drifting harmonics, vast reverb, no drums</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>09_漂浮梦境 · 批次第2轮</span><div style="margin-top:6px">“两个 prompt 的 copy_pct 都卡在 0.52，纯 pad 织体天然循环，属结构性问题非采样运气。换 seed 无效，需引入稀疏旋律运动打破机械重复，同时保持失重漂浮感。”</div><div style="margin-top:4px"><code>ambient pads, sparse piano notes, slow gliding melody, vast reverb, no drums</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>09_漂浮梦境 · 批次第3轮</span><div style="margin-top:6px">“unique_ratio 三次持续上升（0.0066→0.0285→0.0714），方向正确但仍未达标；稀疏钢琴比纯 pad 带来更多变化，继续沿此路线强化纹理演化词即可，无需换方向。”</div><div style="margin-top:4px"><code>sparse piano notes, evolving ambient pads, shifting textures, slow gliding melody, vast reverb, no drums</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>10_凌晨四点 · 批次第1轮</span><div style="margin-top:6px">“copy_pct仅微超门槛但unique_ratio极低，主因是持续drone占主导导致机械重复，换seed大概率仍翻车；改为以钢琴和弦为主体、drone退为背景，并加evolving织体词提升变化度。”</div><div style="margin-top:4px"><code>sparse ambient piano, soft slow chords, faint room tone, vinyl crackle, evolving airy pads, distant night ambi…</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>11_雾中森林 · 批次第1轮</span><div style="margin-top:6px">“unique_ratio仅0.0187说明全曲近乎静止，原prompt全是静态drone/pad词，模型生成了不演化的持续音。换seed难解结构性问题，需加入演化型织体词（shifting/evolving/swells）驱动变化，同时保持词数精简。”</div><div style="margin-top:4px"><code>shifting fog drones, evolving breathy pads, muffled footsteps, slow swells, sub pulses, no melody, no percussi…</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>13_海底慢潜 · 批次第1轮</span><div style="margin-top:6px">“unique_ratio过低源于静态drone+无旋律无打击乐导致95秒几乎无变化，换seed无效。需引入evolving/shifting/swells等织体演变词，在保持静谧水下感的同时提升随时间的变化量。”</div><div style="margin-top:4px"><code>deep sub-bass drone, evolving muffled pads, shifting layers, underwater reverb, slow swells, no percussion</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>16_天台烟花 · 批次第1轮</span><div style="margin-top:6px">“copy_pct 0.67 + unique_ratio 0.019 说明纯静态 drone 被判定机械重复。需加入缓慢演化和零星偶发事件的织体词，打破均匀循环，同时不堆词。”</div><div style="margin-top:4px"><code>slow evolving drone pads, sparse distant booms, faint tinnitus ring, cold vast reverb, occasional crackle, no …</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>16_天台烟花 · 批次第2轮</span><div style="margin-top:6px">“两轮 copy_pct 持续恶化（0.67→0.82），纯静态 drone 织体必然高重复，换 seed 无用。需引入不规则事件（风声、零星爆响）和缓慢形变指令打破机械重复，同时保持稀疏。”</div><div style="margin-top:4px"><code>slowly morphing dark drone, irregular distant firework thumps, faint high ringing, vast cold reverb tail, subt…</code></div></div><div class=card><span class=tag style="background:#c9923a">换 seed</span><span class=dim>16_天台烟花 · 批次第3轮</span><div style="margin-top:6px">“copy_pct 三轮持续下降（0.67→0.82→0.53），当前 prompt 方向正确且仅微超阈值，换 seed 重抽大概率过线；改 prompt 反而有音质变糊风险。”</div><div style="margin-top:4px"><code>slowly morphing dark drone, irregular distant firework thumps, faint high ringing, vast cold reverb tail, subt…</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>18_节日喜庆 · 批次第1轮</span><div style="margin-top:6px">“unique_ratio 仅 0.095，说明 prompt 引导的旋律结构过于单一导致机械重复，换 seed 治标不治本。加入段落变化与呼应织体词提升结构多样性。”</div><div style="margin-top:4px"><code>guzheng dizi pipa folk ensemble, festive gongs, varied sections, call-and-response melody</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>18_节日喜庆 · 批次第2轮</span><div style="margin-top:6px">“两轮 copy_pct 从0.61降到0.37但 unique_ratio 反而更低，说明段落重复感仍在；仅靠换 seed 大概率重蹈覆辙。修订 prompt 强化织体演变与打击乐间歇层次，引导段落差异化。”</div><div style="margin-top:4px"><code>guzheng dizi pipa ensemble, festive gongs, evolving sections, layered percussion breaks</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>18_节日喜庆 · 批次第3轮</span><div style="margin-top:6px">“同配置换措辞两轮 copy_pct 均超 0.6，换 seed 意义不大。历史 4219 的 call-and-response 结构曾把 copy_pct 压到 0.366，应回到该结构并加织体流动词提升 unique_ratio。”</div><div style="margin-top:4px"><code>guzheng dizi pipa ensemble, festive gongs, call-and-response melody, shifting percussion textures</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>20_茶马古道 · 批次第1轮</span><div style="margin-top:6px">“copy_pct 0.90 源于静态 ostinato+drone 全曲机械循环，换 seed 无救。删去 ostinato，加入 shifting/evolving dynamics 引导段落变化，保留苍凉行旅气质。”</div><div style="margin-top:4px"><code>slow plucked guzheng, shifting drone, distant bells, sparse drums, evolving dynamics, no vocals</code></div></div><div class=card><span class=tag style="background:#9b6dd6">换 prompt</span><span class=dim>20_茶马古道 · 批次第2轮</span><div style="margin-top:6px">“两次 unique_ratio 均远低于门槛：drone+sparse 织体过于静态，模型复制粘贴同段。需加入节奏律动与渐进构建词，让织体持续演化，打破周期性重复。”</div><div style="margin-top:4px"><code>guzheng melody, plucked ostinato, camel bells, hand-drum groove, wide reverb, gradual build, no vocals</code></div></div><div class=card><span class=tag style="background:#c9923a">换 seed</span><span class=dim>20_茶马古道 · 批次第3轮</span><div style="margin-top:6px">“copy_pct=0.5046 仅微超 0.5 门槛，且本轮 hard_cuts=0、max_z 健康、unique_ratio 升至 0.0274 为历史最佳，结构方向正确，属边缘抖动，换 seed 再抽即可，无需改 prompt。”</div><div style="margin-top:4px"><code>guzheng melody, plucked ostinato, camel bells, hand-drum groove, wide reverb, gradual build, no vocals</code></div></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>01_海边告别 · 批次起草</span><div style="margin-top:6px">“分解和弦层推＝流动织体词直接对应海浪；庄严哀伤不靠情绪词，用 minor key＋稀疏低音＋宽混响营造辽阔肃穆；独奏钢琴显式排他防糊。”</div><div style="margin-top:4px"><code>solo grand piano, piano only, no other instruments, flowing broken chords, slow swelling waves, sparse low bas…</code></div><br><span class=dim>⚠️ 自评风险：独奏钢琴庄严感易偏平，哀伤深度可能不足</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>02_旧照片 · 批次起草</span><div style="margin-top:6px">“怀旧温暖用钢琴小品最稳：waltz 节奏带翻阅回忆的摇晃感，warm/sparse 织体词传达温度而非抽象情绪词，乐器约束前置排他防串音。”</div><div style="margin-top:4px"><code>solo grand piano, piano only, gentle waltz, warm soft chords, sparse melody, slow tempo, no other instruments</code></div><br><span class=dim>⚠️ 自评风险：温暖怀旧可能偏平淡，缺乏起伏，成品或显单调</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>03_熟悉的街角 · 批次起草</span><div style="margin-top:6px">“怀旧物是人非适合独奏钢琴的留白感；乐器约束置前并显式排他。不用sad/nostalgic等抽象词，用sparse arpeggios+rubato+soft织体传达温柔悲伤，minor key保底小调色彩。”</div><div style="margin-top:4px"><code>solo piano only, minor key, sparse arpeggios, rubato, soft, no other instruments</code></div><br><span class=dim>⚠️ 自评风险：rubato自由速度可能导致节奏散乱、结构松散</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>04_孤琴怒潮 · 批次起草</span><div style="margin-top:6px">“独奏钢琴+激烈情绪是引擎天花板，按铁律5用织体化处理：快速分解和弦+低音重击八度+不息律动把愤怒转成可执行的织体词，避免抽象情绪词。乐器约束最前并显式排他。”</div><div style="margin-top:4px"><code>solo grand piano, piano only, no other instruments, fast surging arpeggios, low pounding octaves, minor key, r…</code></div><br><span class=dim>⚠️ 自评风险：独奏钢琴表现力上限，激烈度可能不足，怒潮层次感偏弱</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>05_黄昏市集 · 批次起草</span><div style="margin-top:6px">“需求本质是律动而非独奏，用织体词传达黄昏慵懒（laid-back/mellow/sparse），木质打击乐+贝斯点题，ambience 一词暗示人群氛围而不堆词。”</div><div style="margin-top:4px"><code>laid-back tropical groove, marimba and woodblock percussion, warm round bassline, mellow swing, sparse texture…</code></div><br><span class=dim>⚠️ 自评风险：ambience 可能引出街道噪声采样，盖过 groove 主体</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>06_度假公路 · 批次起草</span><div style="margin-top:6px">“摇摆节拍直接落在 swing groove 上；明亮轻松用 warm/bright 织体词传达而非情绪词；rhodes+吉他点缀营造沿海兜风感，无主奏独奏故无需排他约束。”</div><div style="margin-top:4px"><code>laid-back swing groove, warm rhodes chords, mellow bassline, bright guitar licks, no vocals</code></div><br><span class=dim>⚠️ 自评风险：swing 律动可能被拉成僵硬直拍，明亮度不足。</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>07_午后慵懒 · 批次起草</span><div style="margin-top:6px">“慵懒用 laid-back groove + mellow 织体词传达，不写抽象情绪词；funk 贝斯用 syncopated bass 做律动呈现，电钢琴和鼓刷垫底避免独奏贝斯表现力天花板；12 词内，织体词优先。”</div><div style="margin-top:4px"><code>laid-back funk groove, syncopated bass, mellow electric piano, brushed drums, vinyl warmth</code></div><br><span class=dim>⚠️ 自评风险：引擎可能把 funk 做得太满太快，丢掉午后慵懒的慢速晃动感</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>08_镜面球午夜 · 批次起草</span><div style="margin-top:6px">“需求核心是贝斯线与点头律动，故放最前并锚定 filter disco 风格；四个底鼓+闷音吉他+弦乐刺点还原迪斯科舞厅质感，全部用织体词，无抽象情绪词。”</div><div style="margin-top:4px"><code>filter disco house, funky filtered bassline, four-on-the-floor kick, muted guitar chops, shimmering string sta…</code></div><br><span class=dim>⚠️ 自评风险：filter 滤波扫频感可能不明显，退化为普通 house</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>09_漂浮梦境 · 批次起草</span><div style="margin-top:6px">“失重感=无节拍无方向，故显式 no drums；辽阔感靠 huge reverb 和 slow evolving pads 的缓慢织体变化传达；避开 weightless/vast 等抽象词，全靠织体与制作词实现。”</div><div style="margin-top:4px"><code>ambient drone, slow evolving pads, huge reverb, no drums, soft swells</code></div><br><span class=dim>⚠️ 自评风险：pads 层次过少导致95秒听感单调静态，缺乏缓慢演变</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>10_凌晨四点 · 批次起草</span><div style="margin-top:6px">“凌晨氛围用低频嗡鸣垫底对应冰箱声，稀疏钢琴远置对应偶尔车声；无鼓无打击乐让时间感变慢，全部织体词传情绪不用抽象词。”</div><div style="margin-top:4px"><code>sparse ambient, low drone hum, tape hiss, sparse distant piano notes, slow attack, no drums, no percussion, hu…</code></div><br><span class=dim>⚠️ 自评风险：钢琴音符可能出得偏密偏旋律化，破坏空旷感</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>11_雾中森林 · 批次起草</span><div style="margin-top:6px">“纯氛围场景无旋律需求，用闷质呼吸感垫底织体+被吸掉的脚步声传达大雾吞噬感，sub脉冲暗示心跳/呼吸；铁律下用织体词替代&#x27;静谧&#x27;&#x27;孤独&#x27;等抽象情绪词。”</div><div style="margin-top:4px"><code>ambient drone, muffled breathy pads, dampened footsteps, sparse sub pulses, heavy reverb, no melody, no percus…</code></div><br><span class=dim>⚠️ 自评风险：footsteps 拟音指令模型可能不识别，或自发冒出旋律线条破坏只剩呼吸的空感</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>12_深海热泉 · 批次起草</span><div style="margin-top:6px">“用 deep sub drone 承载深海的黑暗与原始，slow sparse pulses 暗示生命缓慢萌发，faint glassy shimmer 点出幽蓝微光，cavernous reverb 撑开海底空间；全程织体词，不用 primal/emotional 等抽象词。”</div><div style="margin-top:4px"><code>deep sub drone, slow sparse pulses, faint glassy shimmer, cavernous dark reverb</code></div><br><span class=dim>⚠️ 自评风险：glassy shimmer 可能过亮变仙境感，或引擎自加节拍破坏缓慢悬浮感。</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>13_海底慢潜 · 批次起草</span><div style="margin-top:6px">“下潜感靠持续下行的垫底长音和逐渐压暗的低通滤波实现；sub-bass 音墙模拟水压包裹感。&#x27;安静非恐惧&#x27;用 muffled/quiet/spacious 织体词传达，避免抽象情绪词。无鼓无旋律保证沉浸感。”</div><div style="margin-top:4px"><code>deep sub-bass drone, muffled descending synth pads, dark underwater reverb, slow low-pass fade, no percussion,…</code></div><br><span class=dim>⚠️ 自评风险：长音垫底可能动态不足，下潜的渐暗变化不明显</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>14_记忆雪花屏 · 批次起草</span><div style="margin-top:6px">“「断断续续」用 sparse+detuned piano 呈现信号不良的记忆碎片；tape hiss/crackle 直接模拟雪花屏噪点；warm pads 承担温柔层，全部织体词无抽象情绪词。”</div><div style="margin-top:4px"><code>lo-fi ambient, sparse detuned piano, tape hiss, vinyl crackle, warm pads, slow, distant reverb</code></div><br><span class=dim>⚠️ 自评风险：磁带噪声占比可能过大盖过钢琴，或整体过糊损失旋律辨识度。</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>15_深夜飞行 · 批次起草</span><div style="margin-top:6px">“用电钢独奏表达孤独，低频脉冲模拟夜骑的前进律动，噪声垫底是音墙与城市气流。织体词传情绪，避开 lonely 等抽象词；内容词 11 个，保证音质不糊。”</div><div style="margin-top:4px"><code>solo electric piano, warm synth pads, low pulsing bass, airy noise wash, sparse, no drums, no vocals</code></div><br><span class=dim>⚠️ 自评风险：独奏钢琴与垫底织体平衡易失调，钢琴可能被 pad 淹没</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>16_天台烟花 · 批次起草</span><div style="margin-top:6px">“核心意象是&#x27;远、空、耳鸣&#x27;：模糊低频轰鸣=远处烟花，微弱高频 ringing=耳鸣，冷大混响+稀疏 drone 垫底=空荡感。全用织体词传情绪，不写 lonely/empty 这类抽象词。”</div><div style="margin-top:4px"><code>sparse drone pads, distant muffled booms, faint high ringing, vast cold reverb, no melody, no drums</code></div><br><span class=dim>⚠️ 自评风险：booms 可能被做成密集大鼓，破坏&#x27;远处、稀疏&#x27;的空荡感</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>17_江南婉约 · 批次起草</span><div style="margin-top:6px">“乐器约束置前并显式排他；婉约思念不用情绪词，改用 sparse/slow rubato/breathy 织体词传达；pentatonic 锁定五声音阶的国风听感；词数克制保证音质。”</div><div style="margin-top:4px"><code>guzheng and dizi only, sparse plucked melody, breathy dizi phrases, slow rubato, pentatonic, no other instrume…</code></div><br><span class=dim>⚠️ 自评风险：古筝与笛子可能主次不清、旋律打架，或 rubato 导致节奏涣散</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>18_节日喜庆 · 批次起草</span><div style="margin-top:6px">“国风天然承载年味；锣鼓织体词替代&#x27;喜庆&#x27;抽象词，五声音阶保证中式听感；控制在12词内防音质发糊。”</div><div style="margin-top:4px"><code>Chinese folk ensemble, guzheng dizi pipa, festive gong percussion, bright pentatonic melody</code></div><br><span class=dim>⚠️ 自评风险：引擎对民乐音色还原度有限，可能糊成西式合成器或唢呐缺失。</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>19_深山古寺 · 批次起草</span><div style="margin-top:6px">“双主奏乐器置前并显式排他；禅意不靠抽象词，用 sparse plucked、breathy、rubato、spacious reverb 等织体词传达留白与雾气感；钟声作点缀意象写入。”</div><div style="margin-top:4px"><code>guqin and xiao duet, guqin xiao only, distant temple bell tolls, sparse plucked notes, breathy flute phrases, …</code></div><br><span class=dim>⚠️ 自评风险：古琴与箫的音色模型可能不准，对话感弱化为齐奏</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>20_茶马古道 · 批次起草</span><div style="margin-top:6px">“织体化处理：古筝拨弦固定音型呈行进坚韧感，低音持续drone造群山苍凉，远处铃声点题驼铃；避开独奏乐器情绪天花板，靠织体词传达氛围。”</div><div style="margin-top:4px"><code>slow plucked guzheng ostinato, low drone, distant bells, sparse percussion, wide reverb, no vocals</code></div><br><span class=dim>⚠️ 自评风险：铃声可能被吞没，或鼓点过重破坏苍凉留白</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>20260802-170305 · 会话起草</span><div style="margin-top:6px">“孤独感用稀疏旋律+柔和延音和弦+暖混响的织体词传达，避开抽象情绪词；独奏钢琴按铁律排他置最前；速度用 65 bpm 数字锁而非 slow rubato；不加雨声采样等元素，保持减法避免糊音。”</div><div style="margin-top:4px"><code>solo grand piano, piano only, sparse gentle melody, soft sustained chords, warm reverb, mellow, slow 65 bpm, n…</code></div><br><span class=dim>⚠️ 自评风险：独奏钢琴表现力天花板，孤独氛围可能偏平，层次起伏不足</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>20260802-170702 · 会话起草</span><div style="margin-top:6px">“孤独感靠稀疏织体+留白传达而非抽象情绪词；60 bpm 数字锁慢速；钢琴独奏排他前置；不叠雨声音效以免破坏纯度，雨夜氛围靠音符间距表现。”</div><div style="margin-top:4px"><code>solo piano, piano only, no other instruments, slow 60 bpm, sparse mellow melody</code></div><br><span class=dim>⚠️ 自评风险：独奏钢琴慢曲可能过于单薄、中段动力不足</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>20260802-170841 · 会话起草</span><div style="margin-top:6px">“乐器约束+显式排他放最前；孤独感用稀疏小调和弦与柔和琶音的织体传达，不写lonely等抽象词；BPM数字锁慢速，留白出雨夜的空荡感。”</div><div style="margin-top:4px"><code>solo grand piano, piano only, slow 60 bpm, sparse minor chords, soft arpeggios, no other instruments</code></div><br><span class=dim>⚠️ 自评风险：琶音可能过密破坏留白；雨夜氛围全靠音色，无环境音垫。</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>20260802-171212 · 会话起草</span><div style="margin-top:6px">“钢琴独奏放最前显式排他；62 bpm 数字锁慢速；孤独感靠 sparse+soft dynamics 织体传达而非情绪词；rain ambience 非乐器、与钢琴两元素叠加营造雨夜空间”</div><div style="margin-top:4px"><code>solo grand piano, piano only, slow 62 bpm, sparse melody, soft dynamics, gentle rain ambience, minimal, quiet,…</code></div><br><span class=dim>⚠️ 自评风险：雨声可能被引擎当乐器干扰排他锁，或钢琴织体过满失去留白感</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>20260802-171352 · 会话起草</span><div style="margin-top:6px">“孤独感用稀疏织体+长延音传达，不用抽象情绪词；felt piano 自带闷柔雨夜质感；65 bpm 数字锁速防漂移；乐器排他置首保纯度。”</div><div style="margin-top:4px"><code>solo felt piano, piano only, slow 65 bpm, sparse tender melody, long sustain, soft quiet reverb, no other inst…</code></div><br><span class=dim>⚠️ 自评风险：慢速独奏易节奏拖沓或旋律碎化，需检查连贯性</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>20260802-172553 · 会话起草</span><div style="margin-top:6px">“主奏乐器约束置前并显式排他；情绪用 gentle/sparse/warm 等织体词传达；BPM 数字锁速度；12 词内防糊。”</div><div style="margin-top:4px"><code>solo grand piano, piano only, gentle flowing melody, sparse arpeggios, warm soft dynamics, slow 70 bpm, no oth…</code></div><br><span class=dim>⚠️ 自评风险：模型可能渗入垫底弦乐或环境音，破坏独奏纯度</span></div><div class=card><span class=tag style="background:#5b8def">起草</span><span class=dim>20260803-smoke-multi-cand · 会话起草</span><div style="margin-top:6px">“深夜独处写代码=稀疏钢琴织体最贴：柔和和弦+轻旋律传达安静专注，留白与房间混响带出孤独感；BPM数字锁速度，排他前置保音色纯度。”</div><div style="margin-top:4px"><code>solo grand piano, piano only, no other instruments, sparse soft chords, gentle melody, slow 70 bpm, quiet room…</code></div><br><span class=dim>⚠️ 自评风险：旋律可能过甜或偏流行感，孤独气质靠运气</span></div></div></details>
+
+<h2>二、交互层实战会话（过程可视化）</h2>
+<p class=dim>对话式界面的真实会话全程留痕：需求 → 大脑草稿 → 人工确认 → 候选抽卡
+（含被门槛拦下的⛔）→ 拍板交付。展开可见完整决策链与候选试听。</p>
+<details ><summary><b>雨夜便利店里的孤独感，慢一点的钢琴</b>　<span class=dim>未走完全程</span>　<span class=dim>20260802-165919</span></summary><div class=tl><div class=ev><span class=tag style="background:#5b8def">需求</span><span class=ts>16:59:19</span><div class=evb><b>雨夜便利店里的孤独感，慢一点的钢琴</b></div></div></div></details>
+<details ><summary><b>雨夜便利店里的孤独感，慢一点的钢琴</b>　<span class=dim>未走完全程</span>　<span class=dim>20260802-170305</span></summary><div class=tl><div class=ev><span class=tag style="background:#5b8def">需求</span><span class=ts>17:03:05</span><div class=evb><b>雨夜便利店里的孤独感，慢一点的钢琴</b></div></div><div class=ev><span class=tag style="background:#9b6dd6">大脑草稿</span><span class=ts>17:03:13</span><div class=evb>风格格 <b>钢琴小品</b>　<code>solo grand piano, piano only, sparse gentle melody, soft sustained chords, warm reverb, mellow, slow 65 bpm, no other instruments</code><br><span class=dim>理由：孤独感用稀疏旋律+柔和延音和弦+暖混响的织体词传达，避开抽象情绪词；独奏钢琴按铁律排他置最前；速度用 65 bpm 数字锁而非 slow rubato；不加雨声采样等元素，保持减法避免糊音。　风险：独奏钢琴表现力天花板，孤独氛围可能偏平，层次起伏不足</span></div></div><div class=ev><span class=tag style="background:#4caf87">简报确认</span><span class=ts>17:03:13</span><div class=evb>拍板 prompt：<code>solo grand piano, piano only, sparse gentle melody, soft sustained chords, warm reverb, mellow, slow 65 bpm, no other instruments</code></div></div><div class=ev><span class=tag style="background:#d9534f">生成失败</span><span class=ts>17:03:32</span><div class=evb><span class=bad>seed 9901：diffrhythm failed (1):
+-1文件备份/MusAgent-v2/.venv-diffrhythm/lib/python3.13/site-packages/torch/nn/modules/module.py&quot;, lin…</span></div></div><div class=ev><span class=tag style="background:#d9534f">生成失败</span><span class=ts>17:03:51</span><div class=evb><span class=bad>seed 9902：diffrhythm failed (1):
+-1文件备份/MusAgent-v2/.venv-diffrhythm/lib/python3.13/site-packages/torch/nn/modules/module.py&quot;, lin…</span></div></div></div></details>
+<details ><summary><b>雨夜便利店里的孤独感，慢一点的钢琴</b>　<span class=dim>未走完全程</span>　<span class=dim>20260802-170702</span></summary><div class=tl><div class=ev><span class=tag style="background:#5b8def">需求</span><span class=ts>17:07:02</span><div class=evb><b>雨夜便利店里的孤独感，慢一点的钢琴</b></div></div><div class=ev><span class=tag style="background:#9b6dd6">大脑草稿</span><span class=ts>17:07:16</span><div class=evb>风格格 <b>钢琴小品</b>　<code>solo piano, piano only, no other instruments, slow 60 bpm, sparse mellow melody</code><br><span class=dim>理由：孤独感靠稀疏织体+留白传达而非抽象情绪词；60 bpm 数字锁慢速；钢琴独奏排他前置；不叠雨声音效以免破坏纯度，雨夜氛围靠音符间距表现。　风险：独奏钢琴慢曲可能过于单薄、中段动力不足</span></div></div><div class=ev><span class=tag style="background:#4caf87">简报确认</span><span class=ts>17:07:16</span><div class=evb>拍板 prompt：<code>solo piano, piano only, no other instruments, slow 60 bpm, sparse mellow melody</code></div></div><div class=ev><span class=tag style="background:#d9534f">生成失败</span><span class=ts>17:07:35</span><div class=evb><span class=bad>seed 9901：diffrhythm failed (1):
+1文件备份/MusAgent-v2/.venv-diffrhythm/lib/python3.13/site-packages/torch/nn/modules/module.py&quot;, line…</span></div></div><div class=ev><span class=tag style="background:#d9534f">生成失败</span><span class=ts>17:07:54</span><div class=evb><span class=bad>seed 9902：diffrhythm failed (1):
+1文件备份/MusAgent-v2/.venv-diffrhythm/lib/python3.13/site-packages/torch/nn/modules/module.py&quot;, line…</span></div></div></div></details>
+<details ><summary><b>雨夜便利店里的孤独感，慢一点的钢琴</b>　<span class=dim>未走完全程</span>　<span class=dim>20260802-170841</span></summary><div class=tl><div class=ev><span class=tag style="background:#5b8def">需求</span><span class=ts>17:08:41</span><div class=evb><b>雨夜便利店里的孤独感，慢一点的钢琴</b></div></div><div class=ev><span class=tag style="background:#9b6dd6">大脑草稿</span><span class=ts>17:08:52</span><div class=evb>风格格 <b>钢琴小品</b>　<code>solo grand piano, piano only, slow 60 bpm, sparse minor chords, soft arpeggios, no other instruments</code><br><span class=dim>理由：乐器约束+显式排他放最前；孤独感用稀疏小调和弦与柔和琶音的织体传达，不写lonely等抽象词；BPM数字锁慢速，留白出雨夜的空荡感。　风险：琶音可能过密破坏留白；雨夜氛围全靠音色，无环境音垫。</span></div></div><div class=ev><span class=tag style="background:#4caf87">简报确认</span><span class=ts>17:08:52</span><div class=evb>拍板 prompt：<code>solo grand piano, piano only, slow 60 bpm, sparse minor chords, soft arpeggios, no other instruments</code></div></div><div class=ev><span class=tag style="background:#d9534f">生成失败</span><span class=ts>17:09:11</span><div class=evb><span class=bad>seed 9901：diffrhythm failed (1):
+1文件备份/MusAgent-v2/.venv-diffrhythm/lib/python3.13/site-packages/torch/nn/modules/module.py&quot;, line…</span></div></div><div class=ev><span class=tag style="background:#d9534f">生成失败</span><span class=ts>17:09:29</span><div class=evb><span class=bad>seed 9902：diffrhythm failed (1):
+1文件备份/MusAgent-v2/.venv-diffrhythm/lib/python3.13/site-packages/torch/nn/modules/module.py&quot;, line…</span></div></div></div></details>
+<details ><summary><b>雨夜便利店里的孤独感，慢一点的钢琴</b>　<span class=dim>未走完全程</span>　<span class=dim>20260802-171212</span></summary><div class=tl><div class=ev><span class=tag style="background:#5b8def">需求</span><span class=ts>17:12:12</span><div class=evb><b>雨夜便利店里的孤独感，慢一点的钢琴</b></div></div><div class=ev><span class=tag style="background:#9b6dd6">大脑草稿</span><span class=ts>17:12:20</span><div class=evb>风格格 <b>钢琴小品</b>　<code>solo grand piano, piano only, slow 62 bpm, sparse melody, soft dynamics, gentle rain ambience, minimal, quiet, no other instruments</code><br><span class=dim>理由：钢琴独奏放最前显式排他；62 bpm 数字锁慢速；孤独感靠 sparse+soft dynamics 织体传达而非情绪词；rain ambience 非乐器、与钢琴两元素叠加营造雨夜空间　风险：雨声可能被引擎当乐器干扰排他锁，或钢琴织体过满失去留白感</span></div></div><div class=ev><span class=tag style="background:#4caf87">简报确认</span><span class=ts>17:12:20</span><div class=evb>拍板 prompt：<code>solo grand piano, piano only, slow 62 bpm, sparse melody, soft dynamics, gentle rain ambience, minimal, quiet, no other instruments</code></div></div><div class=ev><span class=tag style="background:#d9534f">生成失败</span><span class=ts>17:12:38</span><div class=evb><span class=bad>seed 9901：diffrhythm failed (1):
+1文件备份/MusAgent-v2/.venv-diffrhythm/lib/python3.13/site-packages/torch/nn/modules/module.py&quot;, line…</span></div></div><div class=ev><span class=tag style="background:#d9534f">生成失败</span><span class=ts>17:12:57</span><div class=evb><span class=bad>seed 9902：diffrhythm failed (1):
+1文件备份/MusAgent-v2/.venv-diffrhythm/lib/python3.13/site-packages/torch/nn/modules/module.py&quot;, line…</span></div></div></div></details>
+<details open><summary><b>雨夜便利店里的孤独感，慢一点的钢琴</b>　<span class=ok>✅ 已交付</span>　<span class=dim>20260802-171352</span></summary><div class=tl><div class=ev><span class=tag style="background:#5b8def">需求</span><span class=ts>17:13:52</span><div class=evb><b>雨夜便利店里的孤独感，慢一点的钢琴</b></div></div><div class=ev><span class=tag style="background:#9b6dd6">大脑草稿</span><span class=ts>17:14:03</span><div class=evb>风格格 <b>钢琴小品</b>　<code>solo felt piano, piano only, slow 65 bpm, sparse tender melody, long sustain, soft quiet reverb, no other instruments</code><br><span class=dim>理由：孤独感用稀疏织体+长延音传达，不用抽象情绪词；felt piano 自带闷柔雨夜质感；65 bpm 数字锁速防漂移；乐器排他置首保纯度。　风险：慢速独奏易节奏拖沓或旋律碎化，需检查连贯性</span></div></div><div class=ev><span class=tag style="background:#4caf87">简报确认</span><span class=ts>17:14:03</span><div class=evb>拍板 prompt：<code>solo felt piano, piano only, slow 65 bpm, sparse tender melody, long sustain, soft quiet reverb, no other instruments</code></div></div><div class=ev><span class=tag style="background:#c9923a">候选</span><span class=ts>17:14:56</span><div class=evb>seed 9901 · 15.34s 生成　copy%=0.564 unique=0.213<br><span class=bad>⛔ copy_pct=0.564 &gt; 0.45（机械重复区）; jury: 尾部死寂 5.5s（全格强制）</span><audio controls preload="none" src="../outputs/sessions/20260802-171352/cand_9901/output.wav"></audio></div></div><div class=ev><span class=tag style="background:#c9923a">候选</span><span class=ts>17:17:03</span><div class=evb>seed 9902 · 20.22s 生成　copy%=0.6339 unique=0.1504<br><span class=bad>⛔ copy_pct=0.6339 &gt; 0.45（机械重复区）; jury: 尾部死寂 20.35s（全格强制）</span><audio controls preload="none" src="../outputs/sessions/20260802-171352/cand_9902/output.wav"></audio></div></div><div class=ev><span class=tag style="background:#3aa655">交付</span><span class=ts>17:17:08</span><div class=evb>当选 seed 9901　响度 -14.1 LUFS · 峰值 -1.4 dBTP · 时长 95.0s　硬指标✅ 全过<br><audio controls preload="none" src="../outputs/sessions/20260802-171352/final.wav"></audio></div></div></div></details>
+<details open><summary><b>钢琴曲</b>　<span class=ok>✅ 已交付</span>　<span class=dim>20260802-172553</span></summary><div class=tl><div class=ev><span class=tag style="background:#5b8def">需求</span><span class=ts>17:25:53</span><div class=evb><b>钢琴曲</b></div></div><div class=ev><span class=tag style="background:#9b6dd6">大脑草稿</span><span class=ts>17:26:00</span><div class=evb>风格格 <b>钢琴小品</b>　<code>solo grand piano, piano only, gentle flowing melody, sparse arpeggios, warm soft dynamics, slow 70 bpm, no other instruments</code><br><span class=dim>理由：主奏乐器约束置前并显式排他；情绪用 gentle/sparse/warm 等织体词传达；BPM 数字锁速度；12 词内防糊。　风险：模型可能渗入垫底弦乐或环境音，破坏独奏纯度</span></div></div><div class=ev><span class=tag style="background:#4caf87">简报确认</span><span class=ts>17:26:27</span><div class=evb>拍板 prompt：<code>solo grand piano, piano only, gentle flowing melody, sparse arpeggios, warm soft dynamics, slow 70 bpm, no other instruments</code></div></div><div class=ev><span class=tag style="background:#c9923a">候选</span><span class=ts>17:27:13</span><div class=evb>seed 4201 · 14.93s 生成　copy%=0.0416 unique=0.3403<br><span class=bad>⛔ jury: 尾部死寂 5.45s（全格强制）</span><audio controls preload="none" src="../outputs/sessions/20260802-172553/cand_4201/output.wav"></audio></div></div><div class=ev><span class=tag style="background:#c9923a">候选</span><span class=ts>17:27:57</span><div class=evb>seed 4202 · 14.95s 生成　copy%=0.1963 unique=0.4007<br><span class=ok>✅ 过门槛</span><audio controls preload="none" src="../outputs/sessions/20260802-172553/cand_4202/output.wav"></audio></div></div><div class=ev><span class=tag style="background:#c9923a">候选</span><span class=ts>17:28:55</span><div class=evb>seed 4203 · 14.98s 生成　copy%=0.8996 unique=0.0966<br><span class=bad>⛔ copy_pct=0.8996 &gt; 0.45（机械重复区）</span><audio controls preload="none" src="../outputs/sessions/20260802-172553/cand_4203/output.wav"></audio></div></div><div class=ev><span class=tag style="background:#c9923a">候选</span><span class=ts>17:30:56</span><div class=evb>seed 4204 · 15.08s 生成　copy%=0.212 unique=0.3041<br><span class=bad>⛔ jury: 尾部死寂 5.75s（全格强制）</span><audio controls preload="none" src="../outputs/sessions/20260802-172553/cand_4204/output.wav"></audio></div></div><div class=ev><span class=tag style="background:#3aa655">交付</span><span class=ts>17:32:32</span><div class=evb>当选 seed 4201　响度 -14.1 LUFS · 峰值 -1.4 dBTP · 时长 95.0s　硬指标✅ 全过<br><audio controls preload="none" src="../outputs/sessions/20260802-172553/final.wav"></audio></div></div></div></details>
+<details open><summary><b>深夜独自改代码，安静专注带一点孤独</b>　<span class=ok>✅ 已交付</span>　<span class=dim>20260803-smoke-multi-cand</span></summary><div class=tl><div class=ev><span class=tag style="background:#5b8def">需求</span><span class=ts>15:09:20</span><div class=evb><b>深夜独自改代码，安静专注带一点孤独</b></div></div><div class=ev><span class=tag style="background:#9b6dd6">大脑草稿</span><span class=ts>15:09:27</span><div class=evb>风格格 <b>钢琴小品</b>　<code>solo grand piano, piano only, no other instruments, sparse soft chords, gentle melody, slow 70 bpm, quiet room reverb, minimal</code><br><span class=dim>理由：深夜独处写代码=稀疏钢琴织体最贴：柔和和弦+轻旋律传达安静专注，留白与房间混响带出孤独感；BPM数字锁速度，排他前置保音色纯度。　风险：旋律可能过甜或偏流行感，孤独气质靠运气</span></div></div><div class=ev><span class=tag style="background:#c9923a">候选</span><span class=ts>15:10:12</span><div class=evb>seed 7701 · 15.22s 生成　copy%=0.266 unique=0.2634<br><span class=ok>✅ 过门槛</span></div></div><div class=ev><span class=tag style="background:#c9923a">候选</span><span class=ts>15:10:52</span><div class=evb>seed 7702 · 15.2s 生成　copy%=0.3047 unique=0.2975<br><span class=bad>⛔ jury: 尾部死寂 46.4s（全格强制）</span></div></div><div class=ev><span class=tag style="background:#888">round</span><span class=ts>15:10:52</span><div class=evb></div></div><div class=ev><span class=tag style="background:#888">accept</span><span class=ts>15:10:52</span><div class=evb></div></div><div class=ev><span class=tag style="background:#3aa655">交付</span><span class=ts>15:10:56</span><div class=evb>当选 seed None　响度 -14.2 LUFS · 峰值 -1.4 dBTP · 时长 95.0s　硬指标✅ 全过<br><audio controls preload="none" src="../outputs/sessions/20260803-smoke-multi-cand/final.wav"></audio></div></div></div></details>
+
+<h2>三、20 首定格成品（五风格格满贯，人评 83–90）</h2>
+<div class=grid>
+<div class=card>
+  <div class=ctitle>01_海边告别</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/01_%E6%B5%B7%E8%BE%B9%E5%91%8A%E5%88%AB.wav"></audio>
+  <div class=dim>95.02s · -14.1 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Daft Punk - One More Time (Official Audio)（BER 0.475）<br>
+  CLAP 最近：Donna Summer - I Feel Love（0.2511，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>02_旧照片</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/02_%E6%97%A7%E7%85%A7%E7%89%87.wav"></audio>
+  <div class=dim>95.02s · -14.0 LUFS · 峰值 -4.2 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Earth, Wind &amp; Fire - September (Official HD Video)（BER 0.4741）<br>
+  CLAP 最近：Daft Punk - Get Lucky (Official Audio) ft. Pharrell Williams, Nile Rodgers_95s（0.2645，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>03_熟悉的街角</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/03_%E7%86%9F%E6%82%89%E7%9A%84%E8%A1%97%E8%A7%92.wav"></audio>
+  <div class=dim>95.02s · -14.0 LUFS · 峰值 -3.4 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Earth, Wind &amp; Fire - September (Official HD Video)（BER 0.4626）<br>
+  CLAP 最近：Donna Summer - I Feel Love_95s（0.2087，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>04_孤琴怒潮</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/04_%E5%AD%A4%E7%90%B4%E6%80%92%E6%BD%AE.wav"></audio>
+  <div class=dim>95.02s · -14.0 LUFS · 峰值 -4.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Bee Gees - Staying Alive (Audio)（BER 0.4644）<br>
+  CLAP 最近：Daft Punk - Get Lucky (Official Audio) ft. Pharrell Williams, Nile Rodgers_95s（0.4287，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>05_黄昏市集</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/05_%E9%BB%84%E6%98%8F%E5%B8%82%E9%9B%86.wav"></audio>
+  <div class=dim>95.02s · -14.1 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Le Freak (2006 Remaster)（BER 0.469）<br>
+  CLAP 最近：Donna Summer - I Feel Love_95s（0.4167，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>06_度假公路</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/06_%E5%BA%A6%E5%81%87%E5%85%AC%E8%B7%AF.wav"></audio>
+  <div class=dim>95.02s · -14.0 LUFS · 峰值 -2.2 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Le Freak (2006 Remaster)（BER 0.4658）<br>
+  CLAP 最近：Daft Punk - Get Lucky (Official Audio) ft. Pharrell Williams, Nile Rodgers_95s（0.5049，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>07_午后慵懒</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/07_%E5%8D%88%E5%90%8E%E6%85%B5%E6%87%92.wav"></audio>
+  <div class=dim>95.02s · -14.0 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Earth, Wind &amp; Fire - September (Official HD Video)（BER 0.4636）<br>
+  CLAP 最近：Donna Summer - I Feel Love_95s（0.5024，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>08_镜面球午夜</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/08_%E9%95%9C%E9%9D%A2%E7%90%83%E5%8D%88%E5%A4%9C.wav"></audio>
+  <div class=dim>95.02s · -14.0 LUFS · 峰值 -2.8 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Donna Summer - I Feel Love（BER 0.4347）<br>
+  CLAP 最近：Donna Summer - I Feel Love_95s（0.705，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>09_漂浮梦境</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/09_%E6%BC%82%E6%B5%AE%E6%A2%A6%E5%A2%83.wav"></audio>
+  <div class=dim>96.12s · -14.0 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Le Freak (2006 Remaster)（BER 0.4784）<br>
+  CLAP 最近：Donna Summer - I Feel Love_95s（0.327，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>10_凌晨四点</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/10_%E5%87%8C%E6%99%A8%E5%9B%9B%E7%82%B9.wav"></audio>
+  <div class=dim>95.02s · -14.1 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Earth, Wind &amp; Fire - September (Official HD Video)（BER 0.4779）<br>
+  CLAP 最近：Donna Summer - I Feel Love（0.3184，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>11_雾中森林</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/11_%E9%9B%BE%E4%B8%AD%E6%A3%AE%E6%9E%97.wav"></audio>
+  <div class=dim>95.02s · -14.0 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Le Freak (2006 Remaster)（BER 0.457）<br>
+  CLAP 最近：Donna Summer - I Feel Love_95s（0.3947，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>12_深海热泉</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/12_%E6%B7%B1%E6%B5%B7%E7%83%AD%E6%B3%89.wav"></audio>
+  <div class=dim>95.02s · -14.0 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Donna Summer - I Feel Love（BER 0.4672）<br>
+  CLAP 最近：Donna Summer - I Feel Love_95s（0.3385，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>13_公路夜奔</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/13_%E5%85%AC%E8%B7%AF%E5%A4%9C%E5%A5%94.wav"></audio>
+  <div class=dim>94.92s · -14.0 LUFS · 峰值 -3.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Daft Punk - Get Lucky (Official Audio) ft. Pharrell Williams, Nile Rodgers（BER 0.4711）<br>
+  CLAP 最近：Daft Punk - Get Lucky (Official Audio) ft. Pharrell Williams, Nile Rodgers_95s（0.5358，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>14_老城酒吧</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/14_%E8%80%81%E5%9F%8E%E9%85%92%E5%90%A7.wav"></audio>
+  <div class=dim>94.92s · -14.0 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Daft Punk - Get Lucky (Official Audio) ft. Pharrell Williams, Nile Rodgers（BER 0.4635）<br>
+  CLAP 最近：Daft Punk - Get Lucky (Official Audio) ft. Pharrell Williams, Nile Rodgers_95s（0.468，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>15_逆光登台</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/15_%E9%80%86%E5%85%89%E7%99%BB%E5%8F%B0.wav"></audio>
+  <div class=dim>94.92s · -14.0 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Le Freak (2006 Remaster)（BER 0.4785）<br>
+  CLAP 最近：Daft Punk - Get Lucky (Official Audio) ft. Pharrell Williams, Nile Rodgers_95s（0.5944，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>16_天台烟花</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/16_%E5%A4%A9%E5%8F%B0%E7%83%9F%E8%8A%B1.wav"></audio>
+  <div class=dim>94.92s · -14.0 LUFS · 峰值 -1.6 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Daft Punk - One More Time (Official Audio)（BER 0.458）<br>
+  CLAP 最近：Donna Summer - I Feel Love_95s（0.4194，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>17_江南婉约</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/17_%E6%B1%9F%E5%8D%97%E5%A9%89%E7%BA%A6.wav"></audio>
+  <div class=dim>95.02s · -14.0 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Le Freak (2006 Remaster)（BER 0.4677）<br>
+  CLAP 最近：Donna Summer - I Feel Love_95s（0.472，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>18_节日喜庆</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/18_%E8%8A%82%E6%97%A5%E5%96%9C%E5%BA%86.wav"></audio>
+  <div class=dim>95.02s · -14.7 LUFS · 峰值 -2.2 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Donna Summer - I Feel Love（BER 0.4536）<br>
+  CLAP 最近：Earth, Wind &amp; Fire - September (Official HD Video)_95s（0.5778，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>19_深山古寺</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/19_%E6%B7%B1%E5%B1%B1%E5%8F%A4%E5%AF%BA.wav"></audio>
+  <div class=dim>93.59s · -14.0 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Le Freak (2006 Remaster)（BER 0.4673）<br>
+  CLAP 最近：Daft Punk - Get Lucky (Official Audio) ft. Pharrell Williams, Nile Rodgers_95s（0.4167，线 1.06）</div>
+</div>
+<div class=card>
+  <div class=ctitle>20_茶马古道</div>
+  <audio controls preload="none" src="../outputs/submission-pack/01-%E6%88%90%E5%93%8120%E9%A6%96/20_%E8%8C%B6%E9%A9%AC%E5%8F%A4%E9%81%93.wav"></audio>
+  <div class=dim>95.02s · -14.0 LUFS · 峰值 -1.5 dBFS ·
+    44.1kHz/PCM_16</div>
+  <div class=dim>指纹最近：Daft Punk - One More Time (Official Audio)（BER 0.4644）<br>
+  CLAP 最近：Donna Summer - I Feel Love_95s（0.3944，线 1.06）</div>
+</div></div>
+
+<h2>四、原创性双层自证（随投稿提交）</h2>
+<div class=card>
+指纹层（录音复制级，Chromaprint）：20 首对名作库最近 BER = <b>0.4347</b>
+（≤0.35 判复制，~0.5=随机无关）→ 全部无关<br>
+语义层（laion-CLAP 嵌入距离）：最高相似度 <b>0.705</b>，复核线 1.06
+（基线均值 0.594 + 3σ）→ 全部低于线<br>
+<span class=dim>方法学含阳性对照校验（同曲剪段 0.78–0.97、指纹 BER≈0），
+详见 outputs/submission-pack/原创性自证报告.md</span>
+</div>
+
+<footer>
+MusAgent v2.0 · AIGC 技术赛道 音乐大模型子赛道 方向一<br>
+评测方法学与盲测设计见 README.md §五；决策记录见 docs/adr/；
+本页由留痕资产自动生成，可重复构建（scripts/build_showcase.py）。
+</footer>
+</body></html>

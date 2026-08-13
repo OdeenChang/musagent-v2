@@ -1,0 +1,247 @@
+{
+  "engine": "ACE-Step @ 5080laptop（offload关/compile关）",
+  "duration_sec": 95,
+  "note": "c7 摇滚格精选批次：c5 配方 × 6 seeds，评审团校准集",
+  "items": [
+    {
+      "group": "D",
+      "id": 13,
+      "scene": "公路夜奔",
+      "seed": 5301,
+      "prompt": "instrumental classic rock, blues-based, driving electric guitar, vintage 70s rock tone, fuzz lead, energetic drums, 120 bpm",
+      "duration": 94.92,
+      "gen_seconds": 26.17,
+      "wall_seconds": 37.2
+    },
+    {
+      "group": "D",
+      "id": 13,
+      "scene": "公路夜奔",
+      "seed": 5302,
+      "prompt": "instrumental classic rock, blues-based, driving electric guitar, vintage 70s rock tone, fuzz lead, energetic drums, 120 bpm",
+      "duration": 94.92,
+      "gen_seconds": 25.75,
+      "wall_seconds": 36.1
+    },
+    {
+      "group": "D",
+      "id": 13,
+      "scene": "公路夜奔",
+      "seed": 5303,
+      "prompt": "instrumental classic rock, blues-based, driving electric guitar, vintage 70s rock tone, fuzz lead, energetic drums, 120 bpm",
+      "duration": 94.92,
+      "gen_seconds": 26.62,
+      "wall_seconds": 38.4
+    },
+    {
+      "group": "D",
+      "id": 13,
+      "scene": "公路夜奔",
+      "seed": 5304,
+      "prompt": "instrumental classic rock, blues-based, driving electric guitar, vintage 70s rock tone, fuzz lead, energetic drums, 120 bpm",
+      "duration": 94.92,
+      "gen_seconds": 26.59,
+      "wall_seconds": 38.1
+    },
+    {
+      "group": "D",
+      "id": 13,
+      "scene": "公路夜奔",
+      "seed": 5305,
+      "prompt": "instrumental classic rock, blues-based, driving electric guitar, vintage 70s rock tone, fuzz lead, energetic drums, 120 bpm",
+      "duration": 94.92,
+      "gen_seconds": 26.45,
+      "wall_seconds": 37.7
+    },
+    {
+      "group": "D",
+      "id": 13,
+      "scene": "公路夜奔",
+      "seed": 5306,
+      "prompt": "instrumental classic rock, blues-based, driving electric guitar, vintage 70s rock tone, fuzz lead, energetic drums, 120 bpm",
+      "duration": 94.92,
+      "gen_seconds": 26.4,
+      "wall_seconds": 37.5
+    },
+    {
+      "group": "D",
+      "id": 14,
+      "scene": "老城酒吧",
+      "seed": 5311,
+      "prompt": "instrumental blues rock, slow 65 bpm, smoky late night bar jam, wah guitar, laid-back shuffle groove, relaxed",
+      "duration": 94.92,
+      "gen_seconds": 26.22,
+      "wall_seconds": 36.9
+    },
+    {
+      "group": "D",
+      "id": 14,
+      "scene": "老城酒吧",
+      "seed": 5312,
+      "prompt": "instrumental blues rock, slow 65 bpm, smoky late night bar jam, wah guitar, laid-back shuffle groove, relaxed",
+      "duration": 94.92,
+      "gen_seconds": 26.66,
+      "wall_seconds": 38.9
+    },
+    {
+      "group": "D",
+      "id": 14,
+      "scene": "老城酒吧",
+      "seed": 5313,
+      "prompt": "instrumental blues rock, slow 65 bpm, smoky late night bar jam, wah guitar, laid-back shuffle groove, relaxed",
+      "duration": 94.92,
+      "gen_seconds": 26.65,
+      "wall_seconds": 38.9
+    },
+    {
+      "group": "D",
+      "id": 14,
+      "scene": "老城酒吧",
+      "seed": 5314,
+      "prompt": "instrumental blues rock, slow 65 bpm, smoky late night bar jam, wah guitar, laid-back shuffle groove, relaxed",
+      "duration": 94.92,
+      "gen_seconds": 26.39,
+      "wall_seconds": 37.6
+    },
+    {
+      "group": "D",
+      "id": 14,
+      "scene": "老城酒吧",
+      "seed": 5315,
+      "prompt": "instrumental blues rock, slow 65 bpm, smoky late night bar jam, wah guitar, laid-back shuffle groove, relaxed",
+      "duration": 94.92,
+      "gen_seconds": 26.22,
+      "wall_seconds": 38.5
+    },
+    {
+      "group": "D",
+      "id": 14,
+      "scene": "老城酒吧",
+      "seed": 5316,
+      "prompt": "instrumental blues rock, slow 65 bpm, smoky late night bar jam, wah guitar, laid-back shuffle groove, relaxed",
+      "duration": 94.92,
+      "gen_seconds": 26.7,
+      "wall_seconds": 37.6
+    },
+    {
+      "group": "D",
+      "id": 15,
+      "scene": "逆光登台",
+      "seed": 5321,
+      "prompt": "instrumental rock anthem, mid-tempo 100 bpm, soaring electric guitar solo, triumphant, big finale",
+      "duration": 94.92,
+      "gen_seconds": 26.59,
+      "wall_seconds": 38.4
+    },
+    {
+      "group": "D",
+      "id": 15,
+      "scene": "逆光登台",
+      "seed": 5322,
+      "prompt": "instrumental rock anthem, mid-tempo 100 bpm, soaring electric guitar solo, triumphant, big finale",
+      "duration": 94.92,
+      "gen_seconds": 26.18,
+      "wall_seconds": 37.5
+    },
+    {
+      "group": "D",
+      "id": 15,
+      "scene": "逆光登台",
+      "seed": 5323,
+      "prompt": "instrumental rock anthem, mid-tempo 100 bpm, soaring electric guitar solo, triumphant, big finale",
+      "duration": 94.92,
+      "gen_seconds": 26.33,
+      "wall_seconds": 37.7
+    },
+    {
+      "group": "D",
+      "id": 15,
+      "scene": "逆光登台",
+      "seed": 5324,
+      "prompt": "instrumental rock anthem, mid-tempo 100 bpm, soaring electric guitar solo, triumphant, big finale",
+      "duration": 94.92,
+      "gen_seconds": 26.4,
+      "wall_seconds": 38.0
+    },
+    {
+      "group": "D",
+      "id": 15,
+      "scene": "逆光登台",
+      "seed": 5325,
+      "prompt": "instrumental rock anthem, mid-tempo 100 bpm, soaring electric guitar solo, triumphant, big finale",
+      "duration": 94.92,
+      "gen_seconds": 27.13,
+      "wall_seconds": 38.6
+    },
+    {
+      "group": "D",
+      "id": 15,
+      "scene": "逆光登台",
+      "seed": 5326,
+      "prompt": "instrumental rock anthem, mid-tempo 100 bpm, soaring electric guitar solo, triumphant, big finale",
+      "duration": 94.92,
+      "gen_seconds": 26.82,
+      "wall_seconds": 38.6
+    },
+    {
+      "group": "D",
+      "id": 16,
+      "scene": "天台烟花",
+      "seed": 5331,
+      "prompt": "instrumental guitar rock, slow 70 bpm, warm analog tube amp tone, emotional farewell, wistful soaring lead, bittersweet",
+      "duration": 94.92,
+      "gen_seconds": 26.73,
+      "wall_seconds": 38.2
+    },
+    {
+      "group": "D",
+      "id": 16,
+      "scene": "天台烟花",
+      "seed": 5332,
+      "prompt": "instrumental guitar rock, slow 70 bpm, warm analog tube amp tone, emotional farewell, wistful soaring lead, bittersweet",
+      "duration": 94.92,
+      "gen_seconds": 26.4,
+      "wall_seconds": 37.1
+    },
+    {
+      "group": "D",
+      "id": 16,
+      "scene": "天台烟花",
+      "seed": 5333,
+      "prompt": "instrumental guitar rock, slow 70 bpm, warm analog tube amp tone, emotional farewell, wistful soaring lead, bittersweet",
+      "duration": 94.92,
+      "gen_seconds": 27.01,
+      "wall_seconds": 38.5
+    },
+    {
+      "group": "D",
+      "id": 16,
+      "scene": "天台烟花",
+      "seed": 5334,
+      "prompt": "instrumental guitar rock, slow 70 bpm, warm analog tube amp tone, emotional farewell, wistful soaring lead, bittersweet",
+      "duration": 94.92,
+      "gen_seconds": 26.27,
+      "wall_seconds": 38.5
+    },
+    {
+      "group": "D",
+      "id": 16,
+      "scene": "天台烟花",
+      "seed": 5335,
+      "prompt": "instrumental guitar rock, slow 70 bpm, warm analog tube amp tone, emotional farewell, wistful soaring lead, bittersweet",
+      "duration": 94.92,
+      "gen_seconds": 26.09,
+      "wall_seconds": 37.2
+    },
+    {
+      "group": "D",
+      "id": 16,
+      "scene": "天台烟花",
+      "seed": 5336,
+      "prompt": "instrumental guitar rock, slow 70 bpm, warm analog tube amp tone, emotional farewell, wistful soaring lead, bittersweet",
+      "duration": 94.92,
+      "gen_seconds": 26.73,
+      "wall_seconds": 37.5
+    }
+  ]
+}
