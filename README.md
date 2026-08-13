@@ -93,8 +93,8 @@ v2 与 v1 的本质区别：v1 名为 Agent 实为固定脚本链+写死决策�
 │ ending_fix（尾奏手术）· fingerprint/CLAP 查重   │
 ├──────────────────────────────────────────────┤
 │ 引擎层（engines/base.py 契约隔离）             │
-│ DiffRhythm v1.2（主）· ACE-Step（备胎）·        │
-│ MusicGen（兜底）                               │
+│ DiffRhythm v1.2（唯一主力引擎）·                │
+│ MusicGen（兜底；ACE-Step 备胎 2026-08-03 已砍）  │
 └──────────────────────────────────────────────┘
 ```
 
@@ -161,7 +161,7 @@ v2 与 v1 的本质区别：v1 名为 Agent 实为固定脚本链+写死决策�
 |---|---|---|
 | 编排/LLM | Kimi（Anthropic 兼容 API） | 草稿、复盘、归因；每轮独立调用，历史显式拼入留痕 |
 | 主引擎 | DiffRhythm v1.2（95s 档，Apache-2.0） | 整曲直出；vendor 功能性补丁五项（seed 控制/时长放开等，台账见 docs/vendor-patches.md） |
-| 备胎/兜底 | ACE-Step v1-3.5B（摇滚格）· MusicGen-medium | 引擎接口契约隔离，可热插拔 |
+| 兜底 | MusicGen-medium（ACE-Step 备胎已于 2026-08-03 拍板整砍：依赖不补装、C 机筛选取消） | 引擎接口契约隔离，可热插拔 |
 | 检测链 | pyloudnorm · librosa · chromaprint · laion-clap · 自研 6 检测器 | 硬指标+结构+评审团+双层查重 |
 | 运行环境 | Linux · 双 venv（编排层/推理层隔离）· torch 2.11+cu130 | RTX 5060 Laptop 8GB；重建实录见 vendor-patches.md |
 
@@ -182,7 +182,7 @@ v2 与 v1 的本质区别：v1 名为 Agent 实为固定脚本链+写死决策�
 
 ## 九、项目进展
 
-- [x] **M0 引擎定型**（2026-07-28）：DiffRhythm v1.2 定型，95s 直出 ~18s/首；full/180s/120s 外推判死；ACE-Step 降备胎
+- [x] **M0 引擎定型**（2026-07-28）：DiffRhythm v1.2 定型，95s 直出 ~18s/首；full/180s/120s 外推判死；ACE-Step 降备胎（后于 2026-08-03 整砍）
 - [x] **M1 Agent MVP**（2026-07-28）：编排器端到端打通，批次 20/20
 - [x] **M1.5 机器耳朵**（2026-07-30）：评审团 6 检测器校准后转强制
 - [x] **20 场景定格**（2026-07-31）：五格全满贯，人评 83–90；含尾奏手术、策展批次等案例
