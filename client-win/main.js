@@ -58,6 +58,17 @@ async function testServer(baseUrl) {
   }
 }
 
+// 服务器可能正在启动（本地版服务端要几秒热身）：先试 6 轮再放弃
+async function testServerWithRetry(baseUrl, rounds = 6) {
+  let last = { ok: false, error: "未知错误" };
+  for (let i = 0; i < rounds; i++) {
+    last = await testServer(baseUrl);
+    if (last.ok) return last;
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  return last;
+}
+
 let win = null;
 
 function showConnectPage(errMsg) {
@@ -135,8 +146,8 @@ function createWindow() {
 
   const cfg = loadCfg();
   if (cfg.serverUrl) {
-    // 有记忆地址：直接试连，失败自动落回配置页（did-fail-load 兜底）
-    testServer(cfg.serverUrl).then((r) => {
+    // 有记忆地址：重试测活（服务端热身要几秒），失败自动落回配置页
+    testServerWithRetry(cfg.serverUrl).then((r) => {
       if (r.ok) win.loadURL(cfg.serverUrl + "/");
       else showConnectPage(r.error);
     });

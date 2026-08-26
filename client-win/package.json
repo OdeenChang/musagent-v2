@@ -1,6 +1,6 @@
 {
   "name": "musagent-client",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MusAgent 音乐工坊 Windows 客户端（连 B 机生成服务器）",
   "private": true,
   "main": "main.js",
