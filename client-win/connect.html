@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>连接服务器 · 音乐工坊</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #181b22;
+    --border: #2a2e39;
+    --text: #e8eaf0;
+    --dim: #8b91a1;
+    --accent: #7c6cf0;
+    --accent-hover: #8f7ff5;
+    --ok: #4ade80;
+    --err: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card {
+    width: 460px;
+    max-width: 92vw;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 36px 32px;
+    box-shadow: 0 24px 64px rgba(0,0,0,.45);
+  }
+  .logo { font-size: 44px; text-align: center; margin-bottom: 10px; }
+  h1 { font-size: 22px; text-align: center; font-weight: 600; letter-spacing: 1px; }
+  .sub { text-align: center; color: var(--dim); font-size: 13px; margin: 10px 0 28px; line-height: 1.7; }
+  label { display: block; font-size: 13px; color: var(--dim); margin-bottom: 8px; }
+  .row { display: flex; gap: 10px; }
+  input {
+    flex: 1;
+    background: #10131a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 15px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus { border-color: var(--accent); }
+  button {
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    padding: 12px 22px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s, opacity .15s;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  .primary { background: var(--accent); color: #fff; width: 100%; margin-top: 14px; font-weight: 600; }
+  .primary:not(:disabled):hover { background: var(--accent-hover); }
+  .ghost { background: transparent; color: var(--dim); border: 1px solid var(--border); }
+  .ghost:not(:disabled):hover { color: var(--text); border-color: var(--dim); }
+  #status {
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 22px;
+    word-break: break-all;
+  }
+  #status.ok { color: var(--ok); }
+  #status.err { color: var(--err); }
+  #status.busy { color: var(--dim); }
+  .tips {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.9;
+  }
+  .tips code {
+    background: #10131a;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 11px;
+    color: #c9b8ff;
+  }
+  .health { margin-top: 6px; font-size: 12px; color: var(--dim); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">🎵</div>
+    <h1>音乐工坊</h1>
+    <p class="sub">MusAgent 客户端 —— 连接到生成服务器（B 机）<br>同一局域网下输入服务器地址即可开始创作</p>
+
+    <label for="addr">服务器地址</label>
+    <div class="row">
+      <input id="addr" placeholder="例如 192.168.1.5 或 192.168.1.5:8000" autocomplete="off" spellcheck="false">
+      <button class="ghost" id="btn-test">测一下</button>
+    </div>
+    <button class="primary" id="btn-connect">连 接</button>
+    <div id="status"></div>
+    <div class="health" id="health"></div>
+
+    <div class="tips">
+      服务器没开？到 B 机项目目录跑：<br>
+      <code>MUSAGENT_HOST=0.0.0.0 .venv/bin/python musagent/web_api.py</code><br>
+      启动时终端会打印本机局域网地址，照抄到这里即可。
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const addr = $("addr"), status = $("status"), health = $("health");
+  const btnTest = $("btn-test"), btnConnect = $("btn-connect");
+
+  // 主进程跳转配置页时可能带了失败原因
+  const errFromMain = new URLSearchParams(location.search).get("err");
+  if (errFromMain) setStatus("上次连接失败：" + errFromMain, "err");
+
+  window.musagent.remembered().then((u) => { if (u) addr.value = u.replace(/^https?:\/\//, ""); });
+  addr.focus();
+
+  function setStatus(msg, kind) {
+    status.textContent = msg || "";
+    status.className = kind || "";
+    if (kind !== "ok") health.textContent = "";
+  }
+  function setBusy(b) {
+    btnTest.disabled = btnConnect.disabled = b;
+  }
+  function describeHealth(h) {
+    const bits = [];
+    bits.push(h.fake_engine ? "打桩模式（合成音频）" : "真引擎");
+    bits.push(h.brain_configured ? "大脑已配置" : "⚠ 大脑未配置");
+    if (!h.ffmpeg) bits.push("⚠ ffmpeg 缺失");
+    return bits.join(" · ");
+  }
+
+  btnTest.onclick = async () => {
+    setBusy(true); setStatus("正在连接……", "busy");
+    const r = await window.musagent.test(addr.value);
+    setBusy(false);
+    if (r.ok) {
+      setStatus("✅ 能连上", "ok");
+      health.textContent = describeHealth(r.health);
+    } else {
+      setStatus("❌ " + r.error, "err");
+    }
+  };
+
+  btnConnect.onclick = async () => {
+    setBusy(true); setStatus("正在连接……", "busy");
+    const r = await window.musagent.connect(addr.value);
+    // 成功时主进程已跳转工坊页，这里只剩失败要显示
+    if (!r.ok) { setBusy(false); setStatus("❌ " + r.error, "err"); }
+  };
+
+  addr.addEventListener("keydown", (e) => { if (e.key === "Enter") btnConnect.click(); });
+</script>
+</body>
+</html>

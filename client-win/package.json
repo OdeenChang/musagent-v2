@@ -1,0 +1,38 @@
+{
+  "name": "musagent-client",
+  "version": "0.1.0",
+  "description": "MusAgent 音乐工坊 Windows 客户端（连 B 机生成服务器）",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.musagent.client",
+    "productName": "音乐工坊",
+    "files": [
+      "main.js",
+      "preload.js",
+      "connect.html",
+      "icon.png"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "音乐工坊-MusAgent客户端-v${version}.exe"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "electronDownload": {
+      "mirror": "https://npmmirror.com/mirrors/electron/"
+    }
+  }
+}

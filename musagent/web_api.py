@@ -714,6 +714,9 @@ def main():
 
     import uvicorn
 
+    # 2026-08-26 Windows 客户端配套：MUSAGENT_HOST=0.0.0.0 允许局域网访问。
+    # 默认仍锁 127.0.0.1（单机软件口径不变）；0.0.0.0 时提示本机局域网 IP。
+    host = os.environ.get("MUSAGENT_HOST", "127.0.0.1")
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.settimeout(0.5)
         if s.connect_ex(("127.0.0.1", 8000)) == 0:
@@ -724,7 +727,15 @@ def main():
             sys.exit(0)
     if FAKE_ENGINE:
         print("⚠️  MUSAGENT_FAKE_ENGINE=1：开发打桩模式，音频为 ffmpeg 合成")
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    if host != "127.0.0.1":
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                s.connect(("8.8.8.8", 80))
+                lan_ip = s.getsockname()[0]
+            print(f"🌐 局域网模式：客户端访问 http://{lan_ip}:8000")
+        except OSError:
+            pass
+    uvicorn.run(app, host=host, port=8000)
 
 
 if __name__ == "__main__":
