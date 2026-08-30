@@ -46,6 +46,7 @@ from musagent.db import DB
 from musagent.orchestrator import tools
 from musagent.orchestrator.brain import Brain, BrainError, _load_credentials
 from musagent.orchestrator.loop import (
+    COPY_EXEMPT_GRIDS, GATE_COPY_PCT, GATE_UNIQUE_RATIO,
     DecisionLog, DRAFT_SCHEMA, REVIEW_SCHEMA, SYSTEM_PROMPT,
     TRIM_BUFFER_SEC, TRIM_MIN_SEC,
     as_bool, evaluate_candidate,
@@ -156,6 +157,28 @@ def _new_session(need: str) -> dict:
 def _audio_url(path: str | Path) -> str:
     from urllib.parse import quote
     return "/api/audio?path=" + quote(str(path))
+
+
+def _star_rating(ev: dict, grid_val: str | None, loop_based: bool) -> int:
+    """五星制评分（2026-08-30 用户拍板）：五项体检各值一星，一项不达标扣一星，
+    前端只显示星星不显示拒因（措辞太硬，红字劝退）。豁免口径与门槛完全一致：
+    copy 系两项在 loop_based/律动电子格不扣；mid_gap/hf_seg 的 fail_flags 本身
+    已按格控管（非强制格不置位），直接信任。floor=1 星：响了的歌不给零蛋。"""
+    m = ev.get("metrics") or {}
+    ff = ev.get("fail_flags") or {}
+    stars = 5
+    if not (loop_based or grid_val in COPY_EXEMPT_GRIDS):
+        if m.get("copy_pct", 0) > GATE_COPY_PCT:
+            stars -= 1
+        if m.get("unique_ratio", 1) < GATE_UNIQUE_RATIO:
+            stars -= 1
+    if ff.get("tail_dead"):
+        stars -= 1
+    if ff.get("mid_gap"):
+        stars -= 1
+    if ff.get("hf_seg"):
+        stars -= 1
+    return max(stars, 1)
 
 
 # ---------- 环境自检 ----------
@@ -405,9 +428,17 @@ def _generate_job_inner(job: dict, sess: dict, body: GenerateIn):
     confirm_rec = sess["log"].emit("confirm_draft", prompt=body.prompt, grid=body.grid)
     _db_call(sess, DB.confirm_draft, body.session_id, body.prompt)
     _db_call(sess, DB.add_event, body.session_id, "confirm_draft", confirm_rec)
-    for i in range(body.n):
-        seed = body.seed0 + i
-        job.update(current_seed=seed, message=f"候选 {i+1}/{body.n}（seed {seed}）生成中")
+    # 未过检自动补抽（2026-08-30 用户拍板：未达标作品不该端给用户拍板，
+    # 每个未过检候选换新 seed 补抽一次，上限 2N 抽防全灭场景无限烧卡；
+    # 不合格原曲仍完整留痕+入库，前端收进「草稿箱」折叠区）
+    seeds = [body.seed0 + i for i in range(body.n)]
+    max_attempts = body.n * 2
+    passes = 0
+    i = 0
+    while i < len(seeds):
+        seed = seeds[i]
+        job.update(current_seed=seed,
+                   message=f"第 {i+1}/{len(seeds)} 抽（seed {seed}）生成中")
         gdir = Path(sess["dir"]) / f"cand_{seed}"
         t0 = time.time()
         try:
@@ -465,11 +496,20 @@ def _generate_job_inner(job: dict, sess: dict, body: GenerateIn):
                     except Exception as se:  # 剪尾失败不炸批次
                         surgery = {"kind": "tail_trim", "error": str(se)[:300]}
                         sess["log"].emit("tail_trim", seed=seed, error=str(se)[:300])
+            stars = _star_rating(ev, grid_val, loop_based)
             cand = {"seed": seed, "wav_url": _audio_url(gen["audio_path"]),
-                    "gen_seconds": gen.get("gen_seconds"),
+                    "gen_seconds": gen.get("gen_seconds"), "stars": stars,
                     "metrics": ev["metrics"], "gates_why": ev["gates_why"],
                     "gates_ok": ev["gates_ok"], "surgery": surgery}
-            sess["log"].emit("candidate", seed=seed,
+            if ev["gates_ok"]:
+                passes += 1
+            elif len(seeds) < max_attempts:
+                retry_seed = body.seed0 + len(seeds)
+                seeds.append(retry_seed)
+                cand["retried_as"] = retry_seed
+                sess["log"].emit("auto_retry", seed=seed, retry_seed=retry_seed,
+                                 why=ev["gates_why"][:200])
+            sess["log"].emit("candidate", seed=seed, stars=stars,
                              gen_seconds=cand["gen_seconds"],
                              metrics=ev["metrics"], jury=ev.get("jury"),
                              gates_ok=ev["gates_ok"], gates_why=ev["gates_why"])
@@ -483,10 +523,12 @@ def _generate_job_inner(job: dict, sess: dict, body: GenerateIn):
         except Exception as e:  # 单抽失败不炸全批，留痕继续
             sess["log"].emit("generate_error", seed=seed, error=str(e)[:300])
             job["errors"].append({"seed": seed, "error": str(e)[:300]})
-        job["done"] = i + 1
+        i += 1
+        job["done"] = i
+        job["passes"] = passes
     job["status"] = "done" if job["candidates"] else "error"
-    job["message"] = (f"{len(job['candidates'])}/{body.n} 首完成"
-                      if job["candidates"] else "本批全部失败，看 decision_log")
+    job["message"] = (f"{passes}/{body.n} 首过检（未过检的也列出，听感你拍板）"
+                      if job["candidates"] else "本批全部生成失败，看 decision_log")
 
 
 @app.post("/api/chat/generate")
@@ -511,7 +553,8 @@ def chat_generate(body: GenerateIn):
             del JOBS[jid]
         job_id = uuid.uuid4().hex[:12]
         JOBS[job_id] = {"status": "running", "session_id": body.session_id,
-                        "total": n, "done": 0, "current_seed": body.seed0,
+                        "total": n, "target": n, "done": 0, "passes": 0,
+                        "current_seed": body.seed0,
                         "candidates": [], "errors": [], "started": time.time(),
                         "message": "排队中"}
     sess = {"id": body.session_id, "dir": str(sdir),
@@ -527,7 +570,9 @@ def job_status(job_id: str):
     if not job:
         raise HTTPException(404, "job 不存在或已过期")
     elapsed = time.time() - job["started"]
-    eta = max(0.0, PER_SONG_SEC * (job["total"] - job["done"]) )
+    # ETA 按"还欠几首过检"估（补抽是概率事件，按最乐观算；宁少报不多报）
+    remaining = max(0, job.get("target", job["total"]) - job.get("passes", 0))
+    eta = max(0.0, PER_SONG_SEC * remaining)
     return {**job, "elapsed": round(elapsed), "eta": round(eta)}
 
 
@@ -555,14 +600,20 @@ def chat_pick(body: PickIn):
     sdir = _session_dir(body.session_id)
     # 候选 wav 从 DB 取（权威）；DB 挂了退回目录扫描
     wav = None
+    gates_why = None
     try:  # 2026-08-10 自检：裸查走安全壳口径，DB 故障不许 500，落目录扫描兜底
         d = _get_db()
         if d:
             row = d.conn.execute(
-                "SELECT wav_path FROM candidates WHERE session_id=? AND seed=?",
+                "SELECT wav_path, gates_ok, gates_why FROM candidates "
+                "WHERE session_id=? AND seed=?",
                 (body.session_id, body.seed)).fetchone()
             if row:
                 wav = row["wav_path"]
+                # 2026-08-30 用户拍板（当日反转"未过检不许交付"）：任何候选都可
+                # 拍板交付，机检只做建议不封锁；人压过机检要留痕供评审溯源
+                if not row["gates_ok"]:
+                    gates_why = row["gates_why"]
     except Exception:
         pass
     if not wav:  # 兜底：目录约定（先剪尾版/手术版后原版，ADR-0011）
@@ -584,7 +635,9 @@ def chat_pick(body: PickIn):
         raise HTTPException(500, f"交付处理失败：{str(e)[:300]}")
     mp3 = _to_mp3(fixed)
     rec = sess["log"].emit("deliver", chosen_seed=body.seed,
-                           final_wav=str(fixed), probe=probe)
+                           final_wav=str(fixed), probe=probe,
+                           **({"override_gates": True, "gates_why": gates_why}
+                              if gates_why else {}))
     _db_call(sess, DB.mark_chosen, body.session_id, body.seed)
     _db_call(sess, DB.add_delivery, body.session_id, str(fixed),
              chosen_seed=body.seed, probe=probe)
@@ -596,6 +649,7 @@ def chat_pick(body: PickIn):
     (sdir / "final_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"seed": body.seed, "probe": probe,
+            "override_gates": bool(gates_why), "gates_why": gates_why,
             "wav_url": _audio_url(fixed),
             "mp3_url": _audio_url(mp3) if mp3 else None}
 
@@ -668,6 +722,7 @@ def chat_history(sid: str):
             msgs.append({"role": "agent", "kind": "candidate",
                          "seed": r.get("seed"), "gates_ok": r.get("gates_ok"),
                          "gates_why": r.get("gates_why", ""),
+                         "stars": r.get("stars"),
                          "metrics": r.get("metrics") or {},
                          "surgery": surg_by_seed.get(r.get("seed")),
                          "wav_url": _audio_url(use) if use.exists() else None})
@@ -679,6 +734,8 @@ def chat_history(sid: str):
             mp3 = sdir / "final.mp3"
             msgs.append({"role": "agent", "kind": "deliver",
                          "seed": r.get("chosen_seed"), "probe": r.get("probe") or {},
+                         "override_gates": bool(r.get("override_gates")),
+                         "gates_why": r.get("gates_why"),
                          "wav_url": _audio_url(wav) if wav.exists() else None,
                          "mp3_url": _audio_url(mp3) if mp3.exists() else None})
     return {"session_id": sid, "messages": msgs}
