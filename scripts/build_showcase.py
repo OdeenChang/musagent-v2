@@ -27,14 +27,18 @@ PHASE_STYLE = {
     "revise": ("#9b6dd6", "修订"),
     "confirm_draft": ("#4caf87", "简报确认"),
     "candidate": ("#c9923a", "候选"),
+    "auto_retry": ("#c9923a", "↻ 补抽"),
+    "tail_trim": ("#3a9bc9", "✂ 剪尾"),
     "generate_error": ("#d9534f", "生成失败"),
     "deliver": ("#3aa655", "交付"),
 }
 
 
 def rel(p: str | Path) -> str:
-    """仓库内绝对路径 → 相对 showcase/ 的 URL（中文转义）。"""
-    r = Path(p).resolve().relative_to(ROOT)
+    """仓库内绝对路径 → 相对 showcase/ 的 URL（中文转义）。
+    不 resolve()：outputs/ 下的 submission-pack/m1-batch 是指向完整包/旧项目的
+    符号链接，resolve 会解析出仓库外真实路径导致 relative_to 报错（2026-08-31 踩坑）。"""
+    r = Path(p).relative_to(ROOT)
     return quote(str(Path("..") / r))
 
 
@@ -132,13 +136,35 @@ def render_event(e: dict, sdir: Path) -> str:
     elif ph == "candidate":
         m = e.get("metrics", {})
         ok = e.get("gates_ok")
+        stars = e.get("stars")
+        star_badge = (f"<span style='color:#e8b84b'>{'★' * stars}{'☆' * (5 - stars)}</span>　"
+                      if stars is not None else "")
         badge = ("<span class=ok>✅ 过门槛</span>" if ok
                  else f"<span class=bad>⛔ {esc(e.get('gates_why',''))}</span>")
+        # 过检候选优先放剪尾/手术版（与 web 历史回放同口径，ADR-0011）
         wav = sdir / f"cand_{e.get('seed')}" / "output.wav"
+        if ok:
+            for alt in (sdir / f"cand_{e.get('seed')}" / "tail_trimmed.wav",
+                        sdir / f"cand_{e.get('seed')}" / "ending_fixed.wav"):
+                if alt.exists():
+                    wav = alt
+                    break
         player = (f'<audio controls preload="none" src="{rel(wav)}"></audio>'
                   if wav.exists() else "")
-        body = (f"seed {e.get('seed')} · {e.get('gen_seconds')}s 生成　"
+        body = (f"{star_badge}seed {e.get('seed')} · {e.get('gen_seconds')}s 生成　"
                 f"copy%={m.get('copy_pct')} unique={m.get('unique_ratio')}<br>{badge}{player}")
+    elif ph == "auto_retry":
+        body = (f"seed {e.get('seed')} 未满五星 → 自动换新 seed {e.get('retry_seed')} 补抽<br>"
+                f"<span class=dim>{esc(e.get('why', '')[:150])}</span>")
+    elif ph == "tail_trim":
+        if e.get("after_ok"):
+            body = (f"seed {e.get('seed')} 尾寂剪尾救活："
+                    f"{e.get('trim_from_sec')}s → {e.get('trim_to_sec')}s，复检 ✅ 过门槛")
+        elif e.get("skipped"):
+            body = (f"seed {e.get('seed')} 不剪：<span class=dim>{esc(e.get('note', ''))}</span>")
+        else:
+            body = (f"seed {e.get('seed')} 剪尾后仍未过检"
+                    + (f"：<span class=dim>{esc(e.get('error', ''))}</span>" if e.get("error") else ""))
     elif ph == "generate_error":
         body = f"<span class=bad>seed {e.get('seed')}：{esc(e.get('error','')[:120])}…</span>"
     elif ph == "deliver":
@@ -146,10 +172,13 @@ def render_event(e: dict, sdir: Path) -> str:
         wav = sdir / "final.wav"
         player = (f'<audio controls preload="none" src="{rel(wav)}"></audio>'
                   if wav.exists() else "")
+        override = ("<br><span class=dim>💡 人评压过机检的交付（override_gates 留痕）："
+                    f"{esc(e.get('gates_why') or '')[:120]}</span>"
+                    if e.get("override_gates") else "")
         body = (f"当选 seed {e.get('chosen_seed')}　"
                 f"响度 {pr.get('loudness_lufs')} LUFS · 峰值 {pr.get('true_peak_dbtp')} dBTP · "
                 f"时长 {pr.get('duration_sec')}s　"
-                f"硬指标{'✅ 全过' if pr.get('overall_pass') else '⛔'}<br>{player}")
+                f"硬指标{'✅ 全过' if pr.get('overall_pass') else '⛔'}{override}<br>{player}")
     return (f'<div class=ev><span class=tag style="background:{color}">{label}</span>'
             f'<span class=ts>{esc(ts)}</span><div class=evb>{body}</div></div>')
 
@@ -242,6 +271,8 @@ footer{{margin-top:40px;color:#8b929e;font-size:13px;border-top:1px solid #2a2e3
 <span class=stat><b>81.7%</b> 同题盲测偏好率（6 卡；剔低辨别力随机卡有效口径 88%）</span>
 <span class=stat><b>0</b> 疑似抄袭（双层查重）</span>
 <span class=stat><b>{n_delivered}</b> 次交互层交付 / {len(sessions)} 会话</span>
+<span class=stat><b><a href="https://www.synnovator.com/xuxuyang/1/releases/tag/v2.1"
+  style="color:#7ea6f0">▶ 演示视频</a></b> v2.1 全流程实录（4 分 33 秒）</span>
 </div>
 
 <h2>一、它在推理 —— 大脑复盘原文</h2>
@@ -253,7 +284,7 @@ footer{{margin-top:40px;color:#8b929e;font-size:13px;border-top:1px solid #2a2e3
 
 <h2>二、交互层实战会话（过程可视化）</h2>
 <p class=dim>对话式界面的真实会话全程留痕：需求 → 大脑草稿 → 人工确认 → 候选抽卡
-（含被门槛拦下的⛔）→ 拍板交付。展开可见完整决策链与候选试听。</p>
+（五星制体检，未满星自动补抽新 seed）→ 拍板交付。展开可见完整决策链与候选试听。</p>
 {session_html}
 
 <h2>三、20 首定格成品（五风格格满贯，人评 83–90）</h2>
@@ -270,7 +301,9 @@ footer{{margin-top:40px;color:#8b929e;font-size:13px;border-top:1px solid #2a2e3
 </div>
 
 <footer>
-MusAgent v2.0 · AIGC 技术赛道 音乐大模型子赛道 方向一<br>
+MusAgent v2.1 · AIGC 技术赛道 音乐大模型子赛道 方向一 ·
+<a href="https://www.synnovator.com/xuxuyang/1" style="color:#7ea6f0">比赛库</a> ·
+<a href="https://www.synnovator.com/xuxuyang/1/releases/tag/v2.1" style="color:#7ea6f0">演示视频</a><br>
 评测方法学与盲测设计见 README.md §五；决策记录见 docs/adr/；
 本页由留痕资产自动生成，可重复构建（scripts/build_showcase.py）。
 </footer>
