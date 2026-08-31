@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -437,8 +438,12 @@ def _generate_job_inner(job: dict, sess: dict, body: GenerateIn):
     i = 0
     while i < len(seeds):
         seed = seeds[i]
-        job.update(current_seed=seed,
-                   message=f"第 {i+1}/{len(seeds)} 抽（seed {seed}）生成中")
+        # i >= body.n 的是补抽签（seeds 前 n 个是原始抽，后面全是 retry 追加）。
+        # 2026-08-31 用户拍板：补抽不对用户说"未过检重抽"，统一讲"为冲五星多试一次"
+        msg = f"第 {i+1}/{len(seeds)} 抽（seed {seed}）生成中"
+        if i >= body.n:
+            msg += " · ✨ 为冲五星多试一次"
+        job.update(current_seed=seed, message=msg)
         gdir = Path(sess["dir"]) / f"cand_{seed}"
         t0 = time.time()
         try:
@@ -507,6 +512,7 @@ def _generate_job_inner(job: dict, sess: dict, body: GenerateIn):
                 retry_seed = body.seed0 + len(seeds)
                 seeds.append(retry_seed)
                 cand["retried_as"] = retry_seed
+                job["retries"] = job.get("retries", 0) + 1  # 前端据此弹"为冲五星多试"气泡
                 sess["log"].emit("auto_retry", seed=seed, retry_seed=retry_seed,
                                  why=ev["gates_why"][:200])
             sess["log"].emit("candidate", seed=seed, stars=stars,
@@ -554,6 +560,7 @@ def chat_generate(body: GenerateIn):
         job_id = uuid.uuid4().hex[:12]
         JOBS[job_id] = {"status": "running", "session_id": body.session_id,
                         "total": n, "target": n, "done": 0, "passes": 0,
+                        "retries": 0,
                         "current_seed": body.seed0,
                         "candidates": [], "errors": [], "started": time.time(),
                         "message": "排队中"}
@@ -739,6 +746,30 @@ def chat_history(sid: str):
                          "wav_url": _audio_url(wav) if wav.exists() else None,
                          "mp3_url": _audio_url(mp3) if mp3.exists() else None})
     return {"session_id": sid, "messages": msgs}
+
+
+@app.delete("/api/chat/{sid}")
+def delete_chat_session(sid: str):
+    """删除整条历史会话（2026-08-31 用户要）：DB 级联删 + 会话目录连 wav 一起清。
+    幂等——目录已不在但 DB 还有行也照删；正在生成的会话不许删
+    （GPU 子进程还在往里写文件，删了炸批次）。"""
+    if not _SID_RE.fullmatch(sid or ""):
+        raise HTTPException(400, "非法 session_id")
+    with JOBS_LOCK:
+        for j in JOBS.values():
+            if j.get("status") == "running" and j.get("session_id") == sid:
+                raise HTTPException(409, "这个会话正在生成中，跑完再删")
+    sdir = (SESSIONS / sid).resolve()
+    if not sdir.is_relative_to(SESSIONS.resolve()):
+        raise HTTPException(400, "非法 session_id")
+    d = _get_db()
+    if d:
+        try:
+            d.delete_session(sid)
+        except Exception as e:
+            raise HTTPException(500, f"DB 删除失败：{str(e)[:200]}")
+    shutil.rmtree(sdir, ignore_errors=True)
+    return {"ok": True}
 
 
 @app.get("/api/audio")
