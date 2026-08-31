@@ -75,6 +75,13 @@ class DiffRhythmEngine(Engine):
         # 直接抛 ValueError（httpx 只认 socks5://），子进程剥离之（https_proxy 已够用）
         for k in ("ALL_PROXY", "all_proxy", "FTP_PROXY", "ftp_proxy"):
             env.pop(k, None)
+        # MusAgent patch: torch cu130 的 NVRTC JIT 需要 libnvrtc-builtins.so.13.0，
+        # 系统 CUDA 库抢先加载时按 soname 找不到它（2026-08-28 冒烟全灭=此因）。
+        # 把 diffrhythm venv 内 nvidia/cu13/lib 前置进 LD_LIBRARY_PATH 兜底
+        _sp_lib = Path(DIFFRHYTHM_PYTHON).parent.parent / "lib"
+        for _cand in _sp_lib.glob("python*/site-packages/nvidia/cu13/lib"):
+            env["LD_LIBRARY_PATH"] = str(_cand) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
+            break
         # 桌面环境（Wayland/浏览器）会占 1-2.5GB 显存，8GB 卡上余量紧张；
         # expandable_segments 防碎片，避免模型装载期假性 OOM
         env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")

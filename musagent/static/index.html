@@ -52,7 +52,7 @@
   #newChat:hover { background: var(--glass-strong); border-color: rgba(255,143,199,.5); }
   #sessionList { flex: 1; overflow-y: auto; padding: 0 10px; }
   .sess-item {
-    padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    position: relative; padding: 10px 30px 10px 12px; border-radius: 10px; cursor: pointer;
     font-size: 13.5px; color: var(--dim); margin-bottom: 3px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: .15s;
   }
@@ -60,6 +60,14 @@
   .sess-item.active { background: var(--glass-strong); color: var(--text);
     box-shadow: inset 2px 0 0 var(--accent); }
   .sess-item .meta { font-size: 11px; color: var(--faint); margin-top: 3px; }
+  /* 删除按钮：默认隐身，悬停该条才浮现（2026-08-31 用户要的删历史功能） */
+  .sess-item .del {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; opacity: 0; transition: .15s; padding: 3px 5px;
+    border-radius: 6px; color: var(--faint);
+  }
+  .sess-item:hover .del { opacity: 1; }
+  .sess-item .del:hover { background: rgba(220,80,100,.18); color: var(--danger); }
   #sidebar .foot { padding: 12px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
   .foot button {
     flex: 1; padding: 8px; background: var(--glass); border: 1px solid var(--border);
@@ -113,6 +121,7 @@
     padding: 16px 18px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   }
   .card .card-title { font-size: 13px; color: var(--dim); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .stars { color: var(--warn); font-size: 15px; letter-spacing: 2px; }  /* 五星制（2026-08-30）：只显示星星不显示拒因 */
   .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11.5px; }
   .badge.ok { background: rgba(95,207,184,.18); color: var(--ok); }
   .badge.bad { background: rgba(255,125,156,.16); color: var(--danger); }
@@ -358,7 +367,7 @@ function draftCard(d, interactive = true) {
       格 <select id="gridSel">${d.grid_choices.map(g =>
         `<option ${g === d.grid ? "selected" : ""}>${g}</option>`).join("")}</select>
       抽几首 <input id="nIn" type="number" value="3" min="1" max="6">
-      起始 seed <input id="seedIn" type="number" value="4200">
+      起始 seed <input id="seedIn" type="number" value="${Math.floor(Math.random() * 90000) + 10000}">
     </div>
     <div class="btn-row"><button class="btn btn-primary" id="genBtn">🎲 确认，开始生成</button></div>` : ""}
   </div>`);
@@ -369,13 +378,15 @@ function draftCard(d, interactive = true) {
       cur.prompt = card.querySelector("textarea").value.trim();
       cur.grid = card.querySelector("#gridSel").value;
       startGenerate(+card.querySelector("#nIn").value || 3,
-                    +card.querySelector("#seedIn").value || 4200);
+                    +card.querySelector("#seedIn").value || Math.floor(Math.random() * 90000) + 10000);
     };
   }
   return card;
 }
 
-// 候选卡（播放器主角，指标一行小字）
+// 候选卡（播放器主角）
+// 2026-08-30 用户拍板：不显示"未过检"红字和具体拒因——改五星制（五项体检
+// 各值一星），技术细节收进折叠区保留可查。老会话无 stars 字段时退回旧徽章。
 function candidateCard(c, interactive = true) {
   const m = c.metrics || {};
   // 手术/剪尾徽章（ADR-0011：剪尾治死寂，ending_fix 治戛然而止）
@@ -388,15 +399,21 @@ function candidateCard(c, interactive = true) {
       : s.skipped ? `<span class="badge warn">✂ 不剪：剪后不足75s</span>`
       : s.kind === "tail_trim" ? `<span class="badge warn">✂ 剪尾未过检</span>`
       : `<span class="badge warn">🔧 手术未过检</span>`) : "";
+  const starHtml = c.stars != null
+    ? `<span class="stars" title="评审团体检 ${c.stars}/5">${"★".repeat(c.stars)}${"☆".repeat(5 - c.stars)}</span>`
+    : (c.gates_ok ? `<span class="badge ok">✅ 过门槛</span>`
+                  : `<span class="badge warn">⚠ 未过检</span>`);
   const card = el(`<div class="card">
-    <div class="card-title">🎵 候选 #${c.seed}
-      ${c.gates_ok ? `<span class="badge ok">✅ 过门槛</span>`
-                   : `<span class="badge bad">未过检</span>`}${surg}</div>
+    <div class="card-title">🎵 候选 #${c.seed} ${starHtml}${surg}</div>
     ${c.wav_url ? `<audio controls src="${c.wav_url}"></audio>` : `<div class="kv">音频文件缺失</div>`}
-    <div class="kv">copy%=${m.copy_pct ?? "?"} · unique=${m.unique_ratio ?? "?"} · 生成 ${c.gen_seconds ?? "?"}s
-      ${c.gates_ok ? "" : ` · <span style="color:var(--danger)">${esc(c.gates_why || "")}</span>`}</div>
+    <div class="kv">生成 ${c.gen_seconds ?? "?"}s${c.retried_as != null ? ` · ↻ 没到五星，已为你多试一次 → 新候选 #${c.retried_as}` : ""}</div>
+    <details class="fold"><summary>技术细节</summary>
+      <div class="fold-body">
+        <div class="kv"><b>结构</b> copy%=${m.copy_pct ?? "?"} · unique=${m.unique_ratio ?? "?"}</div>
+        ${c.gates_why ? `<div class="kv"><b>门槛</b> ${esc(c.gates_why)}</div>` : ""}
+      </div></details>
     ${interactive ? `<div class="btn-row">
-      <button class="btn btn-primary">🏆 就这首，交付</button></div>` : ""}
+      <button class="btn ${c.gates_ok ? "btn-primary" : "btn-ghost"}">🏆 就这首，交付</button></div>` : ""}
   </div>`);
   if (interactive) card.querySelector("button").onclick = (ev) => {
     ev.target.disabled = true;  // 防双击：重复响度归一 + 转码会产出两张交付卡
@@ -415,6 +432,7 @@ function deliverCard(d, defaultName = "") {
                        : `<span class="badge warn">有不合格项</span>`}</div>
     ${d.mp3_url || d.wav_url ? `<audio controls src="${d.mp3_url || d.wav_url}"></audio>` : ""}
     <div class="kv">响度 ${p.loudness_lufs ?? "?"} LUFS · 峰值 ${p.true_peak_dbtp ?? "?"} dBTP · 时长 ${p.duration_sec ?? "?"}s</div>
+    ${d.override_gates ? `<div class="kv" style="color:var(--warn)">💡 此候选评审团星级未满，按你的拍板交付——人评压过机检已留痕</div>` : ""}
     <div class="name-row"><span>🎵 歌名</span>
       <input class="nameIn" value="${esc(defaultName || `候选${d.seed}`)}" maxlength="60" placeholder="给这首歌起个名字"></div>
     <div class="btn-row">
@@ -479,6 +497,7 @@ async function pollJob(job_id, pw) {
   const bar = pw.querySelector(".progress-bar > div");
   const txt = pw.querySelector("#pvText");
   const shown = new Set();
+  let retriesSeen = 0;
   let fails = 0;
   while (true) {
     await new Promise(r => setTimeout(r, 2000));
@@ -493,11 +512,17 @@ async function pollJob(job_id, pw) {
       }
       await new Promise(r => setTimeout(r, 3000)); continue;
     }
-    bar.style.width = (j.done / j.total * 100) + "%";
-    txt.textContent = `⏳ ${j.message} · 已用 ${j.elapsed}s · 预计还需 ~${j.eta}s`;
+    bar.style.width = (j.target ? (j.passes / j.target * 100) : (j.done / j.total * 100)) + "%";
+    txt.textContent = `⏳ ${j.message} · 已过检 ${j.passes ?? 0}/${j.target ?? j.total} · 已用 ${j.elapsed}s · 预计还需 ~${j.eta}s`;
     scrollBottom();
     for (const c of j.candidates) {
       if (!shown.has(c.seed)) { shown.add(c.seed); addAgentBlock(candidateCard(c)); }
+    }
+    // 补抽叙事（2026-08-31 用户拍板）：不跟用户说"未过检重抽"，
+    // 说"我想尽量为你做出五星推荐的作品，所以多试几次"
+    if ((j.retries ?? 0) > retriesSeen) {
+      retriesSeen = j.retries;
+      addStatus("✨ 这首还没到五星——我想尽量为你做出五星推荐的作品，所以多为你试几次");
     }
     for (const err of j.errors) {
       const k = "e" + err.seed;
@@ -535,6 +560,18 @@ async function refreshSessions() {
         <div class="meta">${s.id} · ${s.n_candidates}候选${s.chosen_seed != null ? " · 🏆" : ""}</div>
       </div>`);
       item.onclick = () => loadHistory(s.id);
+      // 删除这条历史（2026-08-31 用户要）：连候选音频+留痕一起删，二次确认防手滑
+      const del = el(`<span class="del" title="删除这条历史">🗑</span>`);
+      del.onclick = async (ev) => {
+        ev.stopPropagation();  // 别触发 loadHistory
+        if (!confirm(`删除历史会话「${s.need || s.id}」？\n候选音频和留痕会一起删掉，不可恢复。`)) return;
+        try {
+          await api(`/api/chat/${s.id}`, {method: "DELETE"});
+          if (cur.session_id === s.id) $("newChat").click();  // 删的是正在看的：回欢迎页
+          refreshSessions();
+        } catch (e) { alert("⛔ 删除失败：" + e.message); }
+      };
+      item.appendChild(del);
       $("sessionList").appendChild(item);
     }
   } catch { /* DB 挂了侧栏静默 */ }
@@ -647,13 +684,18 @@ $("sendBtn").onclick = () => {
 $("newChat").onclick = () => {
   cur = {session_id: null, prompt: "", grid: "自由", loop_based: false,
          job_id: null, readOnly: false, need: ""};
-  $("threadCol").innerHTML = `<div id="welcome">
-    <h1>说一句话，还你一首歌</h1>
-    <p>95 秒原创纯音乐 · 机器评审团初筛 · 你拍板才交付</p></div>`;
+  // 2026-08-30 修复：原重建只写了 h1+p，推荐提示卡片丢失——改用首次加载时
+  // 捕获的完整欢迎页快照（含 4 张 ex-card），恢复后重新绑定点击
+  $("threadCol").innerHTML = WELCOME_HTML;
+  bindExamples();
   input.focus(); refreshSessions();
 };
-document.querySelectorAll(".ex-card").forEach(c =>
-  c.onclick = () => { input.value = c.dataset.say; $("sendBtn").click(); });
+const WELCOME_HTML = $("welcome").outerHTML;  // 在首次渲染后捕获完整快照
+function bindExamples() {
+  document.querySelectorAll(".ex-card").forEach(c =>
+    c.onclick = () => { input.value = c.dataset.say; $("sendBtn").click(); });
+}
+bindExamples();
 
 // ---------- 音律背景（Vanta RIPPLE 水波纹 · MIT · github.com/tengbao/vanta）----------
 // 2026-08-10 全换：GitHub 搬 Vanta（6870 star, MIT）。本地 vendor，无 CDN 离线可跑；
