@@ -23,6 +23,7 @@
 | 流程图 | 3.1 系统架构 / 3.2 核心业务流程 | ✅ |
 | 逐轮迭代计划 | [docs/adr/](docs/adr/) 十条 ADR + 各轮听判记录（决策留痕即迭代史） | ✅ |
 | 演示证据 | 同题盲测 6 卡 81.7%（剔低辨别力卡 88%，[结果档案](docs/m2-同题盲测结果.md)）+ 大脑决策留痕直出（[showcase/index.html](showcase/index.html)）；20 首定格成品与提交包在 B 机 `outputs/`（音频体积原因未入库，可按赛事要求补传） | ✅ |
+| 演示视频 | **[v2.1 全流程实录（4 分 33 秒）](https://www.synnovator.com/xuxuyang/1/releases/tag/v2.1)**：一句话 → 对话式生成 → 五星制候选 → 拍板交付（2560×1600 原画含系统音，Release 附件可直接下载） | ✅ 2026-08-31 |
 | M1 端到端成功率 ≥70%（20 条全量） | M1 收官批次 **20/20 端到端打通**（2026-07-28）；20 场景定格五格全满贯、人评 83–90（[进度快照](docs/进度快照-2026-08-02.md)） | ✅ 已达成 |
 | 对话式交互界面 | ✅ 全交付：对话式网页「音乐工坊」（`web_api/` :8000 + 管理台 :8010，N 抽+用户拍板流程）· Gradio 版（`musagent/ui/app.py` :7860）· 物料包（`musagent/tools/release_pack.py`）· 展示页（[showcase/index.html](showcase/index.html)） | ✅ |
 
